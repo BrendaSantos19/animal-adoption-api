@@ -414,3 +414,9 @@ Estrutura principal:
 - Listagem de animais
 - Consulta de detalhe de animal
 - Integração com os endpoints GET /api/animals e GET /api/animals/{id}
+
+### Autenticação
+
+- Integração com POST /api/login
+- Armazenamento do token Sanctum no localStorage
+- Gestão de estados de loading e erro

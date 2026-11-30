@@ -29,6 +29,7 @@
 | 07/11 | Claude | Preparar este registo de uso de IA | Pedi um relatório de IA com a tabela e as perguntas da reflexão final. | A IA preencheu a tabela com o que aconteceu nesta conversa e escreveu um rascunho da reflexão. **Tenho de rever e reescrever a reflexão com as minhas palavras e experiência.** | Comparei cada linha com o histórico da conversa. |
 | 30/11 | Copilot GPT-5 | Perceber a estrutura inicial da SPA React | "Qual a estrutura inicial da SPA React para o projeto Animal Adoption?" | Aceitei a estrutura de pastas, configuração das rotas e organização em componentes e páginas | Com npm run dev sem erros, navegação entre rotas funcional e comparando a estrutura com os requisitos funcionais definidos |
 | 30/11 | Copilot GPT-5 | Ligar SPA React |"Como ligar a SPA React ao endpoint GET /api/animals utilizando Vite?" | Aceitei a variável VITE, serviço api.js, estados loading e erro | Listagem carregada através da API, servidor desligado |
+| 30/11 | Copilot GPT-5 | Implementar login em react | "Como implementar o login em React utilizando o endpoint POST /api/login?" | Aceitei a utilização de localstorage e armazenamento de token, user e role | Verifiquei fazendo um login válido e na consola o conteúdo do localStorage |
 
 ## Reflexão final (projeto)
 

@@ -36,16 +36,18 @@ function Animals() {
   }
 
   return (
-    <div>
-      <h1>Animais</h1>
+    <>
+      <h1>Animais para adoção</h1>
 
-      {animals.map((animal) => (
-        <AnimalCard
-          key={animal.id}
-          animal={animal}
-        />
-      ))}
-    </div>
+      <div className="animals-grid">
+        {animals.map((animal) => (
+          <AnimalCard
+            key={animal.id}
+            animal={animal}
+          />
+        ))}
+      </div>
+    </>
   );
 }
 

@@ -403,11 +403,15 @@ Estrutura principal:
 
 ## **Estado de Desenvolvimento**
 
-### 2026-11-30
-
 - Projeto React criado com Vite.
 - React Router instalado.
 - Estrutura inicial da SPA criada.
+- Listagem de animais ligada à API.
+- Página de detalhe de animal.
+- Login e registo de utilizadores.
+- Navbar com navegação principal.
+- Página de candidaturas preparada para implementação futura.
+- Layout responsivo inicial baseado nos wireframes definidos na proposta.
 
 ## Funcionalidades Implementadas
 

@@ -375,3 +375,29 @@ A API foi estruturada para ser intuitiva e segura, utilizando grupos de rotas pr
 **Nota:** Toda a comunicação protegida exige o envio de um header Authorization: Bearer \<token\>.
 
 
+# **Front-End (React)**
+
+## **Arquitetura**
+
+A SPA foi criada com React e Vite.
+
+Estrutura principal:
+
+- components
+- pages
+- routes
+- services
+
+## **Decisões Técnicas**
+
+- Utilização de React Router para navegação.
+- Separação entre páginas e componentes reutilizáveis.
+- Estrutura preparada para integração com a API Laravel.
+
+## **Estado de Desenvolvimento**
+
+### 2026-11-30
+
+- Projeto React criado com Vite.
+- React Router instalado.
+- Estrutura inicial da SPA criada.

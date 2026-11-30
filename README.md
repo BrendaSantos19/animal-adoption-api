@@ -408,3 +408,9 @@ Estrutura principal:
 - Projeto React criado com Vite.
 - React Router instalado.
 - Estrutura inicial da SPA criada.
+
+## Funcionalidades Implementadas
+
+- Listagem de animais
+- Consulta de detalhe de animal
+- Integração com os endpoints GET /api/animals e GET /api/animals/{id}

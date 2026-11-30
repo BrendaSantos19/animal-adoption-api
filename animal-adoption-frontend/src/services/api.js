@@ -40,3 +40,25 @@ export async function login(email, password) {
 
   return response.json();
 }
+
+export async function register(name, email, phone, password, passwordConfirmation) {
+  const response = await fetch(`${API_URL}/register`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      name,
+      email,
+      phone,
+      password,
+      password_confirmation: passwordConfirmation,
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error('Erro ao registar utilizador');
+  }
+
+  return response.json();
+}

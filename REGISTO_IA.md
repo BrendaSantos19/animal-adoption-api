@@ -28,7 +28,7 @@
 | 07/11 | Claude | Remover o wireframe «Comparar animais» | «Remove o wireframe 7.» | A IA retirou a página e também as referências ao comparador no PDF completo (lista de funcionalidades e divisão do trabalho). | Confirmei que o PDF dos wireframes tem 6 páginas e que o PDF completo já não menciona o comparador. |
 | 07/11 | Claude | Preparar este registo de uso de IA | Pedi um relatório de IA com a tabela e as perguntas da reflexão final. | A IA preencheu a tabela com o que aconteceu nesta conversa e escreveu um rascunho da reflexão. **Tenho de rever e reescrever a reflexão com as minhas palavras e experiência.** | Comparei cada linha com o histórico da conversa. |
 | 30/11 | Copilot GPT-5 | Perceber a estrutura inicial da SPA React | "Qual a estrutura inicial da SPA React para o projeto Animal Adoption?" | Aceitei a estrutura de pastas, configuração das rotas e organização em componentes e páginas | Com npm run dev sem erros, navegação entre rotas funcional e comparando a estrutura com os requisitos funcionais definidos |
-
+| 30/11 | Copilot GPT-5 | Ligar SPA React |"Como ligar a SPA React ao endpoint GET /api/animals utilizando Vite?" | Aceitei a variável VITE, serviço api.js, estados loading e erro | Listagem carregada através da API, servidor desligado |
 
 ## Reflexão final (projeto)
 

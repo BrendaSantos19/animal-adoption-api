@@ -388,6 +388,13 @@ Estrutura principal:
 - routes
 - services
 
+## Integração inicial
+
+- Configurada variável VITE_API_URL
+- Criado serviço de comunicação com a API
+- Ligação ao endpoint GET /api/animals
+- Implementados estados de loading, erro e vazio
+
 ## **Decisões Técnicas**
 
 - Utilização de React Router para navegação.

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Candidatura de Adoção | Abrigo</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-bar">
+      <a class="brand" href="index.html">[NOME DO ABRIGO]</a>
+      <nav aria-label="Navegação">
+        <ul class="nav-links">
+          <li><a href="animais.html">Animais</a></li>
+          <li><a href="minhas-candidaturas.html">As minhas candidaturas</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container section-space">
+    <h1>Candidatura de adoção — <span id="nome-animal-cand">Luna</span></h1>
+    <div id="aviso-regra" class="quiz-resultado" hidden></div>
+
+    <form id="form-candidatura" class="quiz-form">
+      <label class="quiz-pergunta"><span>Nome completo</span><input type="text" name="nome" required value="Alexandra Martins" /></label>
+      <label class="quiz-pergunta"><span>Telefone</span><input type="tel" name="telefone" required placeholder="9XX XXX XXX" /></label>
+      <label class="quiz-pergunta">
+        <span>Tipo de habitação</span>
+        <select name="habitacao" required>
+          <option value="Apartamento">Apartamento</option>
+          <option value="Moradia">Moradia</option>
+        </select>
+      </label>
+      <label class="quiz-pergunta"><span>Porque queres adotar este animal?</span><textarea name="motivo" rows="3" required></textarea></label>
+      <label><input type="checkbox" required /> Aceito os termos e condições de adoção</label>
+      <div class="hero-cta">
+        <button type="submit" class="btn btn-solid">Submeter candidatura</button>
+        <a class="btn btn-outline" href="animais.html">Cancelar</a>
+      </div>
+    </form>
+  </main>
+
+  <script>
+    const animal = new URLSearchParams(location.search).get("animal") || "Luna";
+    document.getElementById("nome-animal-cand").textContent = animal;
+
+    const quiz = JSON.parse(localStorage.getItem("quizPreAvaliacao") || "null");
+    const utilizador = localStorage.getItem("utilizadorAtivo");
+    const aviso = document.getElementById("aviso-regra");
+    const form = document.getElementById("form-candidatura");
+
+    if (!utilizador) {
+      aviso.hidden = false;
+      aviso.innerHTML = `<h2>Autenticação obrigatória</h2><p>Precisas de entrar na tua conta de adotante antes de submeter uma candidatura.</p><a class="btn btn-solid" href="auth.html?modo=login">Ir para Entrar</a>`;
+      form.hidden = true;
+    } else if (!quiz || !quiz.apto || Date.now() > quiz.validoAte) {
+      aviso.hidden = false;
+      aviso.innerHTML = `<h2>Quiz de pré-avaliação obrigatório</h2><p>Segundo as regras do abrigo, tens de concluir o quiz (validade de 6 meses) antes de te candidatares.</p><a class="btn btn-solid" href="quiz.html">Fazer o quiz agora</a>`;
+      form.hidden = true;
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const lista = JSON.parse(localStorage.getItem("minhasCandidaturas") || "[]");
+      lista.unshift({
+        animal,
+        data: new Date().toLocaleDateString("pt-PT"),
+        estado: "Submetida"
+      });
+      localStorage.setItem("minhasCandidaturas", JSON.stringify(lista));
+      location.href = "minhas-candidaturas.html?sucesso=1";
+    });
+  </script>
+</body>
+</html>

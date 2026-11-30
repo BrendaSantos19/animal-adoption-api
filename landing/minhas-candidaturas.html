@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>As Minhas Candidaturas | Abrigo</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-bar">
+      <a class="brand" href="index.html">[NOME DO ABRIGO]</a>
+      <nav aria-label="Navegação">
+        <ul class="nav-links">
+          <li><a href="animais.html">Animais</a></li>
+          <li><a href="quiz.html">Quiz</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container section-space">
+    <h1>As minhas candidaturas</h1>
+    <p id="banner-sucesso" class="quiz-resultado" role="status" hidden>Candidatura submetida com sucesso.</p>
+    <div id="lista-candidaturas" class="quiz-form"></div>
+  </main>
+
+  <script>
+    if (new URLSearchParams(location.search).get("sucesso") === "1") {
+      document.getElementById("banner-sucesso").hidden = false;
+    }
+    const base = [
+      { animal: "Bolt", data: "12/11/2026", estado: "Em análise" },
+      { animal: "Mia", data: "02/11/2026", estado: "Aprovada" }
+    ];
+    const guardadas = JSON.parse(localStorage.getItem("minhasCandidaturas") || "[]");
+    const todas = [...guardadas, ...base];
+
+    document.getElementById("lista-candidaturas").innerHTML = todas.map((c) => `
+      <article class="quiz-pergunta">
+        <div class="header-bar">
+          <div><h2 style="margin:0;">${c.animal}</h2><p style="margin:0; color:var(--text-muted);">Submetida a ${c.data}</p></div>
+          <span class="status-pill">${c.estado}</span>
+        </div>
+        <p style="margin:0.5rem 0 0;"><strong>Etapas:</strong> Submetida → Em análise → Aprovada (Estado atual: <strong>${c.estado}</strong>)</p>
+      </article>
+    `).join("");
+  </script>
+</body>
+</html>

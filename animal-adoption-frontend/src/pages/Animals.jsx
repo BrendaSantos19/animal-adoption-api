@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getAnimals } from '../services/api';
+import AnimalCard from '../components/AnimalCard';
 
 function Animals() {
   const [animals, setAnimals] = useState([]);
@@ -39,9 +40,10 @@ function Animals() {
       <h1>Animais</h1>
 
       {animals.map((animal) => (
-        <p key={animal.id}>
-          {animal.name}
-        </p>
+        <AnimalCard
+          key={animal.id}
+          animal={animal}
+        />
       ))}
     </div>
   );

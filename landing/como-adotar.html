@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Como Adotar | Abrigo de Adoção</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Saltar para o conteúdo</a>
+
+  <header class="site-header">
+    <div class="container header-bar">
+      <a class="brand" href="index.html">[NOME DO ABRIGO]</a>
+      <nav aria-label="Navegação principal">
+        <ul class="nav-links">
+          <li><a href="animais.html">Animais</a></li>
+          <li><a href="como-adotar.html" aria-current="page">Como adotar</a></li>
+          <li><a href="quiz.html">Quiz</a></li>
+          <li><a href="index.html#contactos">Contactos</a></li>
+        </ul>
+      </nav>
+      <div class="auth-actions">
+        <a class="btn btn-outline" href="auth.html?modo=login">Entrar</a>
+        <a class="btn btn-solid" href="auth.html?modo=registar">Registar</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo" class="container section-space">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <h1>Como adotar</h1>
+        <p class="hero-lead" style="display: block;">Quatro passos simples, do primeiro olhar à chegada a casa.</p>
+      </div>
+      <div class="hero-illustration" role="img" aria-label="Ilustração de gato laranja">
+        <svg viewBox="0 0 220 150" width="160" height="110" aria-hidden="true">
+          <polygon points="62,55 76,12 100,45" fill="#e69d5a" />
+          <polygon points="158,55 144,12 120,45" fill="#e69d5a" />
+          <ellipse cx="110" cy="84" rx="52" ry="44" fill="#e69d5a" />
+          <circle cx="91" cy="76" r="4.5" fill="#18181b" />
+          <circle cx="129" cy="76" r="4.5" fill="#18181b" />
+          <polygon points="110,87 104,94 116,94" fill="#c96f5b" />
+        </svg>
+      </div>
+    </div>
+
+    <section class="section-space" aria-label="Passos da adoção">
+      <ol class="steps-grid">
+        <li class="step-card">
+          <span class="step-badge">1</span>
+          <h2>Escolha o animal</h2>
+          <p>Consulta a lista de animais disponíveis e conhece o perfil de cada um.</p>
+        </li>
+        <li class="step-card">
+          <span class="step-badge">2</span>
+          <h2>Faça o quiz</h2>
+          <p>Completa a pré-avaliação rápida de 5 perguntas para validar a tua aptidão.</p>
+        </li>
+        <li class="step-card">
+          <span class="step-badge">3</span>
+          <h2>Submeta a candidatura</h2>
+          <p>Inicia sessão, preenche os dados da tua habitação e envia o pedido.</p>
+        </li>
+        <li class="step-card">
+          <span class="step-badge">4</span>
+          <h2>Conheça e leve para casa</h2>
+          <p>Após aprovação da equipa, agenda a visita ao abrigo e dá-lhe um novo lar.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="section-space" aria-labelledby="faq-title">
+      <h2 id="faq-title" class="section-heading">Perguntas frequentes</h2>
+      <div class="faq-list">
+        <div class="faq-item">
+          <button type="button" class="faq-btn" aria-expanded="false">
+            <span>Quanto custa adotar?</span>
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-panel" hidden>
+            <p>A adoção é gratuita; apenas pedimos compromisso responsável com alimentação, vacinas e bem-estar.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-btn" aria-expanded="false">
+            <span>Posso devolver o animal?</span>
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-panel" hidden>
+            <p>A adoção deve ser definitiva. Em casos excecionais de força maior, o animal regressa sempre ao nosso abrigo.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-btn" aria-expanded="false">
+            <span>Preciso de visitar antes de adotar?</span>
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-panel" hidden>
+            <p>Sim! Após a candidatura ser analisada, marcamos uma visita presencial para conheceres o animal.</p>
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-btn" aria-expanded="false">
+            <span>Quanto tempo demora o processo?</span>
+            <span class="faq-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="faq-panel" hidden>
+            <p>Normalmente entre 2 a 5 dias úteis após a submissão da candidatura.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-cta" style="margin-top: 1.5rem;">
+        <a class="btn btn-solid" href="animais.html">Ver animais</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-col" style="display:block;"><h2>Morada</h2><p>Rua exemplo, Lisboa</p></div>
+      <div class="footer-col" style="display:block;"><h2>Horário</h2><p>Ter–Dom · 10h–18h</p></div>
+      <div class="footer-col" style="display:block;"><h2>Contactos</h2><p><a href="mailto:geral@abrigo.pt">geral@abrigo.pt</a></p></div>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll(".faq-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const aberto = btn.getAttribute("aria-expanded") === "true";
+        btn.setAttribute("aria-expanded", String(!aberto));
+        btn.querySelector(".faq-icon").textContent = aberto ? "+" : "−";
+        btn.nextElementSibling.hidden = aberto;
+      });
+    });
+  </script>
+</body>
+</html>

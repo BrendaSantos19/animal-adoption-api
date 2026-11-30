@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dá um lar a quem precisa | Abrigo de Adoção</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body id="topo">
+  <a class="skip-link" href="#conteudo">Saltar para o conteúdo</a>
+
+  <header class="site-header">
+    <div class="container header-bar">
+      <a class="brand" href="#topo">[NOME DO ABRIGO]</a>
+
+      <button
+        type="button"
+        class="menu-toggle"
+        aria-expanded="false"
+        aria-controls="menu-principal"
+        aria-label="Abrir menu de navegação"
+      >
+        <span class="hamburger-icon" aria-hidden="true"></span>
+      </button>
+        <div class="header-menu" id="menu-principal">
+        <nav aria-label="Navegação principal">
+          <ul class="nav-links">
+            <li><a href="animais.html">Animais</a></li>
+            <li><a href="como-adotar.html">Como adotar</a></li>
+            <li><a href="quiz.html">Quiz</a></li>
+            <li><a href="index.html#testemunhos">Testemunhos</a></li>
+            <li><a href="index.html#contactos">Contactos</a></li>
+          </ul>
+        </nav>
+
+        <div class="auth-actions">
+          <a class="btn btn-outline" href="auth.html?modo=login">Entrar</a>
+          <a class="btn btn-solid" href="auth.html?modo=registar">Registar</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <!-- HERO + MÉTRICAS -->
+    <section class="hero container" aria-labelledby="hero-title">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <h1 id="hero-title">Dá um lar a quem precisa</h1>
+          <p class="hero-lead">Adota, não compres. Conhece os nossos animais.</p>
+          <div class="hero-cta">
+            <a class="btn btn-solid btn-hero-main" href="http://localhost:5173/animais">Ver animais</a>
+            <a class="btn btn-outline btn-hero-quiz" href="quiz.html">Fazer o quiz</a>
+          </div>
+        </div>
+
+        <div class="hero-illustration" role="img" aria-label="Ilustração de um gato laranja do abrigo">
+          <svg viewBox="0 0 220 150" width="180" height="124" aria-hidden="true">
+            <polygon points="62,55 76,12 100,45" fill="#e69d5a" />
+            <polygon points="158,55 144,12 120,45" fill="#e69d5a" />
+            <ellipse cx="110" cy="84" rx="52" ry="44" fill="#e69d5a" />
+            <circle cx="91" cy="76" r="4.5" fill="#18181b" />
+            <circle cx="129" cy="76" r="4.5" fill="#18181b" />
+            <polygon points="110,87 104,94 116,94" fill="#c96f5b" />
+            <path d="M101 101 Q110 107 119 101" stroke="#18181b" stroke-width="2.5" fill="none" />
+            <line x1="46" y1="84" x2="76" y2="87" stroke="#18181b" stroke-width="2" />
+            <line x1="46" y1="94" x2="76" y2="93" stroke="#18181b" stroke-width="2" />
+            <line x1="144" y1="87" x2="174" y2="84" stroke="#18181b" stroke-width="2" />
+            <line x1="144" y1="93" x2="174" y2="94" stroke="#18181b" stroke-width="2" />
+          </svg>
+        </div>
+      </div>
+
+      <dl class="stats-grid" aria-label="Indicadores do abrigo">
+        <div class="stat-card">
+          <dd>+500</dd>
+          <dt>
+            <span class="label-mobile">adotados</span>
+            <span class="label-desktop">animais adotados</span>
+          </dt>
+        </div>
+        <div class="stat-card">
+          <dd>+10</dd>
+          <dt>
+            <span class="label-mobile">anos</span>
+            <span class="label-desktop">anos de atividade</span>
+          </dt>
+        </div>
+        <div class="stat-card">
+          <dd>+300</dd>
+          <dt>
+            <span class="label-mobile">voluntários</span>
+            <span class="label-desktop">voluntários</span>
+          </dt>
+        </div>
+      </dl>
+    </section>
+
+    <!-- HISTÓRIAS DE ADOÇÃO (VÍDEO + WEBVTT) -->
+    <section class="container section-space video-section" aria-labelledby="video-title">
+      <h2 id="video-title" class="section-heading">Histórias de adoção (vídeo)</h2>
+
+      <div class="video-layout">
+        <div class="video-wrapper">
+          <video controls preload="metadata">
+            <source src="assets/media/historia-adocao.mp4" type="video/mp4" />
+            <track
+              kind="captions"
+              src="assets/media/historia-adocao.vtt"
+              srclang="pt"
+              label="Português"
+              default
+            />
+            O teu navegador não suporta a reprodução de vídeo HTML5.
+          </video>
+        </div>
+
+        <aside class="video-notes" aria-labelledby="testemunho-video-title">
+          <h3 id="testemunho-video-title">Testemunho de um adotante</h3>
+          <p>
+            Acompanha a adaptação do Bolt na sua nova família após a adoção responsável no nosso abrigo.
+          </p>
+          <ul class="video-meta">
+            <li>Legendas sincronizadas (WebVTT)</li>
+            <li>Controlos acessíveis por teclado</li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- FAIXA DO QUIZ -->
+    <section id="quiz" class="container section-space" aria-labelledby="quiz-title-desktop">
+      <div class="quiz-banner">
+        <div>
+          <h2 id="quiz-title-desktop" class="quiz-title-desktop">
+            Quiz de pré-avaliação: estás pronto para adotar?
+          </h2>
+          <p class="quiz-title-mobile" aria-hidden="true">Quiz: estás pronto?</p>
+          <p class="quiz-subtitle">5 perguntas · resultado imediato</p>
+        </div>
+
+        <a class="btn btn-solid" id="btn-quiz" href="quiz.html">
+          <span class="label-mobile">Iniciar</span>
+          <span class="label-desktop">Começar</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- HISTÓRIAS DE SUCESSO -->
+    <section id="testemunhos" class="container section-space" aria-labelledby="stories-title">
+      <h2 id="stories-title" class="section-heading">Histórias de sucesso</h2>
+
+      <div class="stories-grid" id="stories-list">
+        <article class="story-card is-active">
+          <div class="story-avatar avatar-mint" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="44" height="44">
+              <circle cx="16" cy="28" r="8" fill="#8c583a" />
+              <circle cx="48" cy="28" r="8" fill="#8c583a" />
+              <circle cx="32" cy="34" r="16" fill="#b3754e" />
+              <circle cx="26" cy="31" r="2.2" fill="#18181b" />
+              <circle cx="38" cy="31" r="2.2" fill="#18181b" />
+              <ellipse cx="32" cy="38" rx="5" ry="4" fill="#f3e6d8" />
+              <circle cx="32" cy="36" r="2" fill="#18181b" />
+            </svg>
+          </div>
+          <div class="story-body">
+            <h3>Família Sousa &amp; Bolt</h3>
+            <p>Encontraram o companheiro ideal para os passeios diários.</p>
+          </div>
+        </article>
+
+        <article class="story-card">
+          <div class="story-avatar avatar-peach" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="44" height="44">
+              <polygon points="18,26 22,12 30,22" fill="#e69d5a" />
+              <polygon points="46,26 42,12 34,22" fill="#e69d5a" />
+              <circle cx="32" cy="35" r="15" fill="#e69d5a" />
+              <circle cx="26" cy="32" r="2.2" fill="#18181b" />
+              <circle cx="38" cy="32" r="2.2" fill="#18181b" />
+              <polygon points="32,36 29,40 35,40" fill="#c96f5b" />
+            </svg>
+          </div>
+          <div class="story-body">
+            <h3>Inês &amp; Mia</h3>
+            <p>A adaptação em casa foi tranquila e cheia de carinho desde o primeiro dia.</p>
+          </div>
+        </article>
+
+        <article class="story-card">
+          <div class="story-avatar avatar-lavender" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="44" height="44">
+              <circle cx="16" cy="28" r="8" fill="#7c828d" />
+              <circle cx="48" cy="28" r="8" fill="#7c828d" />
+              <circle cx="32" cy="34" r="16" fill="#9ca3af" />
+              <circle cx="26" cy="31" r="2.2" fill="#18181b" />
+              <circle cx="38" cy="31" r="2.2" fill="#18181b" />
+              <ellipse cx="32" cy="38" rx="5" ry="4" fill="#e5e7eb" />
+              <circle cx="32" cy="36" r="2" fill="#18181b" />
+            </svg>
+          </div>
+          <div class="story-body">
+            <h3>Tiago &amp; Thor</h3>
+            <p>Um amigo fiel que trouxe nova energia à rotina da família.</p>
+          </div>
+        </article>
+      </div>
+
+      <div class="story-dots" role="tablist" aria-label="Selecionar história de sucesso">
+        <button type="button" class="dot is-active" data-slide="0" aria-label="História 1" aria-selected="true"></button>
+        <button type="button" class="dot" data-slide="1" aria-label="História 2" aria-selected="false"></button>
+        <button type="button" class="dot" data-slide="2" aria-label="História 3" aria-selected="false"></button>
+      </div>
+    </section>
+  </main>
+
+  <!-- RODAPÉ: Morada · Horário · Contactos -->
+  <footer id="contactos" class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-mobile-summary">
+        <h2>Morada · Horário</h2>
+        <p>Rua exemplo, Lisboa · Ter–Dom · 10h–18h</p>
+        <p><a href="mailto:geral@abrigo.pt">geral@abrigo.pt</a></p>
+      </div>
+
+      <div class="footer-col">
+        <h2>Morada</h2>
+        <p>Rua exemplo, Lisboa</p>
+      </div>
+      <div class="footer-col">
+        <h2>Horário</h2>
+        <p>Ter–Dom · 10h–18h</p>
+      </div>
+      <div class="footer-col">
+        <h2>Contactos</h2>
+        <p><a href="mailto:geral@abrigo.pt">geral@abrigo.pt</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const menuBtn = document.querySelector(".menu-toggle");
+    const menuBox = document.querySelector(".header-menu");
+
+    if (menuBtn && menuBox) {
+      menuBtn.addEventListener("click", () => {
+        const aberto = menuBtn.getAttribute("aria-expanded") === "true";
+        menuBtn.setAttribute("aria-expanded", String(!aberto));
+        headerMenu.classList.toggle("is-open", !aberto);
+      });
+    }
+
+    const dots = document.querySelectorAll(".story-dots .dot");
+    const cards = document.querySelectorAll(".stories-grid .story-card");
+
+    dots.forEach((dot) => {
+      dot.addEventListener("click", () => {
+        const idx = Number(dot.dataset.slide);
+        dots.forEach((d, i) => {
+          d.classList.toggle("is-active", i === idx);
+          d.setAttribute("aria-selected", String(i === idx));
+        });
+        cards.forEach((c, i) => c.classList.toggle("is-active", i === idx));
+      });
+    });
+    
+  </script>
+</body>
+</html>

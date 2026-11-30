@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz de Pré-Avaliação | Abrigo de Adoção</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body id="topo">
+  <a class="skip-link" href="#conteudo">Saltar para o conteúdo</a>
+
+  <header class="site-header">
+    <div class="container header-bar">
+      <a class="brand" href="index.html">[NOME DO ABRIGO]</a>
+
+      <nav aria-label="Navegação do quiz">
+        <ul class="nav-links">
+          <li><a href="index.html">Início</a></li>
+          <li><a href="http://localhost:5173/animais">Animais</a></li>
+          <li><a href="index.html#testemunhos">Testemunhos</a></li>
+          <li><a href="index.html#contactos">Contactos</a></li>
+        </ul>
+      </nav>
+
+      <div class="auth-actions">
+        <a class="btn btn-outline" href="http://localhost:5173/login">Entrar</a>
+        <a class="btn btn-solid" href="http://localhost:5173/registar">Registar</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo" class="container section-space quiz-page">
+    <section aria-labelledby="quiz-heading">
+      <h1 id="quiz-heading">Quiz de pré-avaliação</h1>
+      <p class="hero-lead" style="display: block;">
+        Responde às 5 perguntas para avaliar a tua preparação para adotar com responsabilidade.
+      </p>
+
+      <form id="form-quiz" class="quiz-form" novalidate>
+        <fieldset class="quiz-pergunta">
+          <legend>1. Todos os membros da casa concordam com a adoção?</legend>
+          <label><input type="radio" name="p1" value="sim" required /> Sim, todos estão de acordo</label>
+          <label><input type="radio" name="p1" value="nao" /> Não, alguém se opõe</label>
+        </fieldset>
+
+        <fieldset class="quiz-pergunta">
+          <legend>2. Tens disponibilidade diária de tempo e rotina para passeios, companhia e cuidados?</legend>
+          <label><input type="radio" name="p2" value="sim" required /> Sim, tenho tempo e estabilidade de rotina</label>
+          <label><input type="radio" name="p2" value="nao" /> Tenho pouco tempo ou viagens frequentes</label>
+        </fieldset>
+
+        <fieldset class="quiz-pergunta">
+          <legend>3. A tua habitação permite animais e oferece condições seguras?</legend>
+          <label><input type="radio" name="p3" value="sim" required /> Sim, é permitido e seguro</label>
+          <label><input type="radio" name="p3" value="nao" /> Não é permitido ou falta segurança</label>
+        </fieldset>
+
+        <fieldset class="quiz-pergunta">
+          <legend>4. Estás preparado(a) para assumir despesas regulares (alimentação, vacinas, veterinário)?</legend>
+          <label><input type="radio" name="p4" value="sim" required /> Sim, tenho orçamento previsto</label>
+          <label><input type="radio" name="p4" value="nao" /> Ainda não avaliei os custos</label>
+        </fieldset>
+
+        <fieldset class="quiz-pergunta">
+          <legend>5. O que farás se surgirem desafios de adaptação nos primeiros meses?</legend>
+          <label><input type="radio" name="p5" value="sim" required /> Procurar paciência, rotina e apoio veterinário/treino</label>
+          <label><input type="radio" name="p5" value="nao" /> Devolver ou entregar o animal de imediato</label>
+        </fieldset>
+
+        <div class="hero-cta" style="margin-top: 1.25rem;">
+          <button type="submit" class="btn btn-solid">Ver resultado</button>
+          <button type="reset" class="btn btn-outline" id="btn-limpar-quiz">Limpar respostas</button>
+          <a class="btn btn-outline" href="index.html">Voltar à apresentação</a>
+        </div>
+      </form>
+
+      <section id="resultado-quiz" class="quiz-resultado" aria-live="polite" hidden></section>
+    </section>
+  </main>
+
+  <script>
+    const formQuiz = document.getElementById("form-quiz");
+    const resultadoBox = document.getElementById("resultado-quiz");
+    const btnLimpar = document.getElementById("btn-limpar-quiz");
+
+    const SEIS_MESES_MS = 1000 * 60 * 60 * 24 * 30 * 6;
+
+    formQuiz.addEventListener("submit", (evento) => {
+      evento.preventDefault();
+
+      const respostas = ["p1", "p2", "p3", "p4", "p5"].map((nome) => {
+        const marcada = formQuiz.querySelector(`input[name="${nome}"]:checked`);
+        return marcada ? marcada.value : null;
+      });
+
+      if (respostas.includes(null)) {
+        resultadoBox.hidden = false;
+        resultadoBox.innerHTML = `
+          <h2>Responde a todas as 5 perguntas</h2>
+          <p>Seleciona uma opção em cada pergunta antes de ver o resultado.</p>
+        `;
+        return;
+      }
+
+      const pontos = respostas.filter((v) => v === "sim").length;
+      const apto = pontos >= 4;
+
+      if (apto) {
+        const agora = Date.now();
+        localStorage.setItem(
+          "quizPreAvaliacao",
+          JSON.stringify({
+            apto: true,
+            pontuacao: pontos,
+            dataConclusao: agora,
+            validoAte: agora + SEIS_MESES_MS
+          })
+        );
+      }
+
+      resultadoBox.hidden = false;
+      resultadoBox.innerHTML = apto
+        ? `
+          <h2>Resultado: Apto(a) para adotar (${pontos}/5)</h2>
+          <p>O teu perfil indica boas condições para uma adoção responsável. A pré-avaliação fica válida por 6 meses.</p>
+          <div class="hero-cta">
+            <a class="btn btn-solid" href="http://localhost:5173/animais">Escolher animal</a>
+          </div>
+        `
+        : `
+          <h2>Resultado: Atenção a alguns pontos (${pontos}/5)</h2>
+          <p>Convém rever as condições de tempo, habitação, orçamento ou adaptação antes de avançar com a candidatura.</p>
+          <div class="hero-cta">
+            <button type="button" class="btn btn-outline" id="btn-refazer-quiz">Tentar novamente</button>
+          </div>
+        `;
+
+      const btnRefazer = document.getElementById("btn-refazer-quiz");
+      if (btnRefazer) {
+        btnRefazer.addEventListener("click", () => {
+          formQuiz.reset();
+          resultadoBox.hidden = true;
+          resultadoBox.innerHTML = "";
+          formQuiz.querySelector("input[type='radio']").focus();
+        });
+      }
+
+      resultadoBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+
+    btnLimpar.addEventListener("click", () => {
+      resultadoBox.hidden = true;
+      resultadoBox.innerHTML = "";
+    });
+  </script>
+</body>
+</html>

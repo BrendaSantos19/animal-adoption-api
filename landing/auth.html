@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Entrar / Registar | Abrigo</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-bar">
+      <a class="brand" href="index.html">[NOME DO ABRIGO]</a>
+      <nav aria-label="Navegação">
+        <ul class="nav-links">
+          <li><a href="animais.html">Animais</a></li>
+          <li><a href="como-adotar.html">Como adotar</a></li>
+          <li><a href="quiz.html">Quiz</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container section-space" style="max-width:32rem;">
+    <h1 id="titulo">Entrar</h1>
+    <p id="mensagem" class="quiz-resultado" role="status" hidden></p>
+
+    <form id="form-auth" class="quiz-form">
+      <label class="quiz-pergunta" id="campo-nome" hidden>
+        <span>Nome completo</span>
+        <input type="text" name="nome" />
+      </label>
+      <label class="quiz-pergunta">
+        <span>Email</span>
+        <input type="email" name="email" required placeholder="nome@email.pt" />
+      </label>
+      <label class="quiz-pergunta">
+        <span>Palavra-passe</span>
+        <input type="password" name="password" required minlength="6" />
+      </label>
+
+      <div class="hero-cta">
+        <button type="submit" class="btn btn-solid" id="btn-submeter">Entrar</button>
+        <a class="btn btn-outline" href="index.html">Cancelar</a>
+      </div>
+    </form>
+
+    <p id="troca-modo" style="margin-top:1rem;"></p>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const modo = params.get("modo") === "registar" ? "registar" : "login";
+
+    const titulo = document.getElementById("titulo");
+    const campoNome = document.getElementById("campo-nome");
+    const btn = document.getElementById("btn-submeter");
+    const troca = document.getElementById("troca-modo");
+    const form = document.getElementById("form-auth");
+    const msg = document.getElementById("mensagem");
+
+    if (modo === "registar") {
+      titulo.textContent = "Criar conta";
+      btn.textContent = "Registar";
+      campoNome.hidden = false;
+      campoNome.querySelector("input").required = true;
+      troca.innerHTML = `Já tens conta? <a href="auth.html?modo=login">Entrar</a>`;
+    } else {
+      troca.innerHTML = `Ainda não tens conta? <a href="auth.html?modo=registar">Registar</a>`;
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const dados = new FormData(form);
+      const nome = dados.get("nome") || dados.get("email");
+
+      // Simulação (wireframe): guarda o utilizador no browser
+      localStorage.setItem("utilizadorAtivo", nome);
+
+      msg.hidden = false;
+      msg.textContent = modo === "registar"
+        ? "Conta criada com sucesso! A redirecionar..."
+        : "Sessão iniciada! A redirecionar...";
+
+      setTimeout(() => { location.href = "animais.html"; }, 800);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Animais para Adoção | Abrigo</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Saltar para o conteúdo</a>
+
+  <header class="site-header">
+    <div class="container header-bar">
+      <a class="brand" href="index.html">[NOME DO ABRIGO]</a>
+      <nav aria-label="Navegação principal">
+        <ul class="nav-links">
+          <li><a href="animais.html" aria-current="page">Animais</a></li>
+          <li><a href="como-adotar.html">Como adotar</a></li>
+          <li><a href="quiz.html">Quiz</a></li>
+          <li><a href="minhas-candidaturas.html">Candidaturas</a></li>
+        </ul>
+      </nav>
+      <div class="auth-actions">
+        <a class="btn btn-outline" href="auth.html?modo=login">Entrar</a>
+        <a class="btn btn-solid" href="auth.html?modo=registar">Registar</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="conteudo" class="container section-space">
+    <div class="header-bar">
+      <h1 style="margin:0;">Animais para adoção</h1>
+      <p id="contagem-resultados" style="margin:0; color:var(--text-muted);">6 resultados</p>
+    </div>
+
+    <form class="filters-bar" aria-label="Filtrar animais">
+      <label>
+        <span>Espécie</span>
+        <select id="filtro-especie">
+          <option value="">Todas</option>
+          <option value="Cão">Cão</option>
+          <option value="Gato">Gato</option>
+        </select>
+      </label>
+
+      <label>
+        <span>Tamanho</span>
+        <select id="filtro-tamanho">
+          <option value="">Todos</option>
+          <option value="Pequeno">Pequeno</option>
+          <option value="Médio">Médio</option>
+          <option value="Grande">Grande</option>
+        </select>
+      </label>
+
+      <label>
+        <span>Estado</span>
+        <select id="filtro-estado">
+          <option value="">Todos</option>
+          <option value="Disponível" selected>Disponível</option>
+          <option value="Reservado">Reservado</option>
+        </select>
+      </label>
+
+      <button type="button" class="btn btn-outline" id="btn-limpar-filtros">Limpar filtros</button>
+    </form>
+
+    <div class="animals-grid" id="lista-animais"></div>
+  </main>
+
+  <script>
+    const ANIMAIS = [
+      { id: 1, nome: "Luna", especie: "Cão", idade: "2 anos", tamanho: "Médio", estado: "Disponível", cor: "#d7ece5" },
+      { id: 2, nome: "Bobi", especie: "Cão", idade: "4 anos", tamanho: "Grande", estado: "Disponível", cor: "#e4e2f0" },
+      { id: 3, nome: "Mia", especie: "Gato", idade: "1 ano", tamanho: "Pequeno", estado: "Disponível", cor: "#fde2c4" },
+      { id: 4, nome: "Rex", especie: "Cão", idade: "3 anos", tamanho: "Grande", estado: "Disponível", cor: "#d7ece5" },
+      { id: 5, nome: "Nina", especie: "Gato", idade: "2 anos", tamanho: "Pequeno", estado: "Disponível", cor: "#fde2c4" },
+      { id: 6, nome: "Tico", especie: "Cão", idade: "5 anos", tamanho: "Médio", estado: "Reservado", cor: "#e4e2f0" }
+    ];
+
+    let favoritos = JSON.parse(localStorage.getItem("favoritosAnimais") || "[]");
+
+    const grid = document.getElementById("lista-animais");
+    const contagem = document.getElementById("contagem-resultados");
+    const fEspecie = document.getElementById("filtro-especie");
+    const fTamanho = document.getElementById("filtro-tamanho");
+    const fEstado = document.getElementById("filtro-estado");
+
+    function renderizar() {
+      const filtrados = ANIMAIS.filter((a) =>
+        (!fEspecie.value || a.especie === fEspecie.value) &&
+        (!fTamanho.value || a.tamanho === fTamanho.value) &&
+        (!fEstado.value || a.estado === fEstado.value)
+      );
+
+      contagem.textContent = `${filtrados.length} resultados`;
+      grid.innerHTML = filtrados.length
+        ? filtrados.map((a) => {
+            const fav = favoritos.includes(a.id);
+            return `
+              <article class="animal-card">
+                <div class="animal-thumb" style="background:${a.cor}">
+                  <button type="button" class="fav-btn" data-fav="${a.id}" aria-label="Favorito ${a.nome}" aria-pressed="${fav}">
+                    ${fav ? "♥" : "♡"}
+                  </button>
+                  <span style="font-weight:700; font-size:1.25rem;">${a.nome}</span>
+                </div>
+                <div class="animal-body">
+                  <h2>${a.nome}</h2>
+                  <p class="meta">${a.especie} · ${a.idade} · ${a.tamanho}</p>
+                  <span class="status-pill">${a.estado}</span>
+                  <a class="btn btn-solid" style="width:100%; margin-top:0.75rem;" href="detalhe.html?id=${a.id}">Ver detalhe</a>
+                </div>
+              </article>
+            `;
+          }).join("")
+        : `<p>Sem resultados para os filtros selecionados.</p>`;
+
+      grid.querySelectorAll("[data-fav]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.dataset.fav);
+          favoritos = favoritos.includes(id) ? favoritos.filter((x) => x !== id) : [...favoritos, id];
+          localStorage.setItem("favoritosAnimais", JSON.stringify(favoritos));
+          renderizar();
+        });
+      });
+    }
+
+    [fEspecie, fTamanho, fEstado].forEach((el) => el.addEventListener("change", renderizar));
+    document.getElementById("btn-limpar-filtros").addEventListener("click", () => {
+      fEspecie.value = "";
+      fTamanho.value = "";
+      fEstado.value = "";
+      renderizar();
+    });
+
+    renderizar();
+  </script>
+</body>
+</html>

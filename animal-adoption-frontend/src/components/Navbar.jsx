@@ -5,7 +5,7 @@ function Navbar() {
     <nav className="navbar">
       <div className="logo">
         <Link to="/">
-          NOME DO ABRIGO
+          NOVO LAR
         </Link>
       </div>
 

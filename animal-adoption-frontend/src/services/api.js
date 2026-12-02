@@ -1,3 +1,4 @@
+const API_URL = import.meta.env.VITE_API_URL;// Onde é feito o pedido à API?
 
 export async function getAnimals() {
   const response = await fetch(`${API_URL}/animals`);

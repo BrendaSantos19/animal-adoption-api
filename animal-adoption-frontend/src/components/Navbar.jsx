@@ -18,7 +18,7 @@ function Navbar() {
 
         <a href="#">Testemunhos</a>
 
-        <a href="#">Contactos</a>
+       
       </div>
 
       <div className="auth-links">

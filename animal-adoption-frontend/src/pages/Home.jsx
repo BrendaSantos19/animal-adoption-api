@@ -83,6 +83,21 @@ function Home() {
           <span>voluntários</span>
         </div>
       </section>
+      
+      <section aria-labelledby="titulo-video-testemunho">
+  <h2 id="titulo-video-testemunho">Histórias de adoção (vídeo)</h2>
+  <video controls preload="metadata" style={{ width: '100%', maxWidth: '560px', borderRadius: '12px' }}>
+    <source src="/media/testemunho-max.mp4" type="video/mp4" />
+    <track
+      kind="captions"
+      src="/media/testemunho-max.vtt"
+      srcLang="pt"
+      label="Português"
+      default
+    />
+    O seu navegador não suporta a reprodução de vídeo.
+  </video>
+</section>
 
       <section className="stories container" aria-labelledby="titulo-historias">
         <div className="stories-header">
@@ -148,6 +163,8 @@ function Home() {
           </div>
         </div>
       </footer>
+
+      
     </main>
   );
 }

@@ -424,3 +424,38 @@ Estrutura principal:
 - Integração com POST /api/login
 - Armazenamento do token Sanctum no localStorage
 - Gestão de estados de loading e erro
+
+
+## **Trabalho Realizado (landing/ e Home.jsx)**
+
+### **Pasta `landing/` — Páginas Estáticas, Multimédia, Quiz e Integração (Novo Lar)**
+
+- **Identidade e navegação nas páginas estáticas:**
+  - Atualização das páginas estáticas da pasta `landing/` (`index.html`, `animais.html`, `como-adotar.html`, `quiz.html`, `detalhe.html`, `candidatura.html`, `minhas-candidaturas.html` e `auth.html`) com a identidade **Novo Lar** nos títulos e cabeçalhos.
+  - Remoção de **Contactos** da barra de navegação superior (`<nav>`), mantendo morada, horário e contactos no rodapé (`<footer>`) no final das páginas, tal como na página inicial.
+- **Integração de `animais.html` com a API:**
+  - Ligação ao endpoint `GET /api/animals` (`http://127.0.0.1:8000/api`) para carregar a lista de animais a partir da API Laravel.
+  - Normalização dos campos devolvidos pelo `AnimalResource` (`breed`, `species`, `age`, `size`, `status` e fallback para `id` quando não existe `name`), filtros dinâmicos e gestão de favoritos em `localStorage`.
+- **Quiz de pré-avaliação em JavaScript puro (`quiz.html`):**
+  - Implementação em JavaScript puro (DOM e eventos) com 5 perguntas de preparação para adoção, validação de respostas, cálculo de aptidão e validade de 6 meses guardada em `localStorage`, verificada antes da submissão em `candidatura.html`.
+- **Secção de testemunhos e multimédia (`index.html`):**
+  - Estruturação da secção de histórias de adoção com elemento `<video>`, legendas sincronizadas via `<track kind="captions" src="assets/media/testemunho-adocao.vtt">`, histórias de sucesso e rodapé com morada, horário e contactos.
+
+### **Front-End React (`Home.jsx`)**
+
+- Implementação e ajuste da vista inicial (`Home.jsx`) na aplicação React + Vite, alinhada com a navegação da aplicação e sem **Contactos** na barra superior.
+
+### **Comandos Usados para Ligar a API e Ver o Site**
+
+- **Arrancar a API Laravel (PHP 8.5 em `http://127.0.0.1:8000`):**
+  ```powershell
+  $env:Path = "C:\php-8.5;" + $env:Path
+  php artisan serve
+  ```
+- **Arrancar o servidor do site / React no PowerShell:**
+  ```powershell
+  Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+  cd animal-adoption-frontend
+  npm run dev
+  ```
+- **Visualização no navegador:** abertura da aplicação no endereço local indicado pelo servidor (ex.: `http://localhost:5173/`) para verificar as alterações no site e a resposta da API.[cite: 5, 6]

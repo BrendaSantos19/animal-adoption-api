@@ -109,3 +109,153 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+/* Ajuste das estatísticas na Home */
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+/* Ajuste dos cartões e imagens das histórias na Home */
+.story-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 0.65rem;
+}
+
+.story-avatar {
+  width: 100% !important;
+  height: 160px !important;
+  border-radius: 8px;
+  overflow: hidden;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.story-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.story-card h3,
+.story-card p {
+  margin: 0;
+  width: 100%;
+}
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  text-align: center;
+}
+
+.story-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  gap: 0.6rem;
+}
+
+.story-media {
+  width: 100%;
+  height: 150px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.story-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+  display: block;
+}
+
+.story-media img.foto-topo-cima {
+  object-position: center 15%;
+}
+
+.story-card h3,
+.story-card p {
+  margin: 0;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+/* Ajustes de layout específicos para a Home do React */
+.home-page.container,
+.home-page .container {
+  max-width: 1100px !important;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  box-sizing: border-box;
+}
+
+.home-page .hero {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  align-items: center;
+  gap: 2rem;
+  text-align: left;
+}
+
+.home-page .stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.home-page .stat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+}
+
+.home-page .stories-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.home-page .story-card {
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.home-page .story-media {
+  width: 100%;
+  height: 160px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.home-page .story-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+@media (max-width: 768px) {
+  .home-page .hero,
+  .home-page .stats,
+  .home-page .stories-grid {
+    grid-template-columns: 1fr;
+  }
+}

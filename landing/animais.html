@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Animais para Adoção | Abrigo</title>
+  <title>Animais para Adoção | Novo Lar</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -11,7 +11,7 @@
 
   <header class="site-header">
     <div class="container header-bar">
-      <a class="brand" href="index.html">[NOME DO ABRIGO]</a>
+      <a class="brand" href="index.html">Novo Lar</a>
       <nav aria-label="Navegação principal">
         <ul class="nav-links">
           <li><a href="animais.html" aria-current="page">Animais</a></li>
@@ -30,7 +30,7 @@
   <main id="conteudo" class="container section-space">
     <div class="header-bar">
       <h1 style="margin:0;">Animais para adoção</h1>
-      <p id="contagem-resultados" style="margin:0; color:var(--text-muted);">6 resultados</p>
+      <p id="contagem-resultados" style="margin:0; color:var(--text-muted);" aria-live="polite">A carregar...</p>
     </div>
 
     <form class="filters-bar" aria-label="Filtrar animais">
@@ -38,8 +38,6 @@
         <span>Espécie</span>
         <select id="filtro-especie">
           <option value="">Todas</option>
-          <option value="Cão">Cão</option>
-          <option value="Gato">Gato</option>
         </select>
       </label>
 
@@ -47,9 +45,6 @@
         <span>Tamanho</span>
         <select id="filtro-tamanho">
           <option value="">Todos</option>
-          <option value="Pequeno">Pequeno</option>
-          <option value="Médio">Médio</option>
-          <option value="Grande">Grande</option>
         </select>
       </label>
 
@@ -57,27 +52,22 @@
         <span>Estado</span>
         <select id="filtro-estado">
           <option value="">Todos</option>
-          <option value="Disponível" selected>Disponível</option>
-          <option value="Reservado">Reservado</option>
         </select>
       </label>
 
       <button type="button" class="btn btn-outline" id="btn-limpar-filtros">Limpar filtros</button>
     </form>
 
-    <div class="animals-grid" id="lista-animais"></div>
+    <div class="animals-grid" id="lista-animais" role="status" aria-busy="true">
+      <p>A carregar animais da API...</p>
+    </div>
   </main>
 
   <script>
-    const ANIMAIS = [
-      { id: 1, nome: "Luna", especie: "Cão", idade: "2 anos", tamanho: "Médio", estado: "Disponível", cor: "#d7ece5" },
-      { id: 2, nome: "Bobi", especie: "Cão", idade: "4 anos", tamanho: "Grande", estado: "Disponível", cor: "#e4e2f0" },
-      { id: 3, nome: "Mia", especie: "Gato", idade: "1 ano", tamanho: "Pequeno", estado: "Disponível", cor: "#fde2c4" },
-      { id: 4, nome: "Rex", especie: "Cão", idade: "3 anos", tamanho: "Grande", estado: "Disponível", cor: "#d7ece5" },
-      { id: 5, nome: "Nina", especie: "Gato", idade: "2 anos", tamanho: "Pequeno", estado: "Disponível", cor: "#fde2c4" },
-      { id: 6, nome: "Tico", especie: "Cão", idade: "5 anos", tamanho: "Médio", estado: "Reservado", cor: "#e4e2f0" }
-    ];
+    const API_URL = "http://127.0.0.1:8000/api";
+    const CORES = ["#d7ece5", "#e4e2f0", "#fde2c4"];
 
+    let animaisApi = [];
     let favoritos = JSON.parse(localStorage.getItem("favoritosAnimais") || "[]");
 
     const grid = document.getElementById("lista-animais");
@@ -86,34 +76,73 @@
     const fTamanho = document.getElementById("filtro-tamanho");
     const fEstado = document.getElementById("filtro-estado");
 
+    function normalizarAnimal(item, indice) {
+      const idadeRaw = item.age ?? item.idade ?? "";
+      const idadeTexto =
+        typeof idadeRaw === "number"
+          ? `${idadeRaw} ${idadeRaw === 1 ? "ano" : "anos"}`
+          : String(idadeRaw || "Idade não indicada");
+
+      return {
+        id: item.id ?? indice + 1,
+        nome: item.name ?? item.nome ?? "Sem nome",
+        especie: item.species ?? item.especie ?? "",
+        idade: idadeTexto,
+        tamanho: item.size ?? item.tamanho ?? "",
+        estado: item.status ?? item.estado ?? "",
+        cor: CORES[indice % CORES.length]
+      };
+    }
+
+    function preencherOpcoesSelect(selectEl, valores, rotuloTodos) {
+      const valorAnterior = selectEl.value;
+      const unicos = [...new Set(valores.filter(Boolean))];
+      selectEl.innerHTML =
+        `<option value="">${rotuloTodos}</option>` +
+        unicos.map((v) => `<option value="${v}">${v}</option>`).join("");
+      if (unicos.includes(valorAnterior)) {
+        selectEl.value = valorAnterior;
+      }
+    }
+
+    function atualizarFiltrosDisponiveis() {
+      preencherOpcoesSelect(fEspecie, animaisApi.map((a) => a.especie), "Todas");
+      preencherOpcoesSelect(fTamanho, animaisApi.map((a) => a.tamanho), "Todos");
+      preencherOpcoesSelect(fEstado, animaisApi.map((a) => a.estado), "Todos");
+    }
+
     function renderizar() {
-      const filtrados = ANIMAIS.filter((a) =>
+      const filtrados = animaisApi.filter((a) =>
         (!fEspecie.value || a.especie === fEspecie.value) &&
         (!fTamanho.value || a.tamanho === fTamanho.value) &&
         (!fEstado.value || a.estado === fEstado.value)
       );
 
       contagem.textContent = `${filtrados.length} resultados`;
+      grid.removeAttribute("aria-busy");
       grid.innerHTML = filtrados.length
-        ? filtrados.map((a) => {
-            const fav = favoritos.includes(a.id);
-            return `
-              <article class="animal-card">
-                <div class="animal-thumb" style="background:${a.cor}">
-                  <button type="button" class="fav-btn" data-fav="${a.id}" aria-label="Favorito ${a.nome}" aria-pressed="${fav}">
-                    ${fav ? "♥" : "♡"}
-                  </button>
-                  <span style="font-weight:700; font-size:1.25rem;">${a.nome}</span>
-                </div>
-                <div class="animal-body">
-                  <h2>${a.nome}</h2>
-                  <p class="meta">${a.especie} · ${a.idade} · ${a.tamanho}</p>
-                  <span class="status-pill">${a.estado}</span>
-                  <a class="btn btn-solid" style="width:100%; margin-top:0.75rem;" href="detalhe.html?id=${a.id}">Ver detalhe</a>
-                </div>
-              </article>
-            `;
-          }).join("")
+        ? filtrados
+            .map((a) => {
+              const fav = favoritos.includes(a.id);
+              const metaPartes = [a.especie, a.idade, a.tamanho].filter(Boolean).join(" · ");
+              return `
+                <article class="animal-card">
+                  <div class="animal-thumb" style="background:${a.cor}">
+                    <button type="button" class="fav-btn" data-fav="${a.id}" aria-label="Favorito ${a.nome}" aria-pressed="${fav}">
+                      ${fav ? "♥" : "♡"}
+                    </button>
+                    <span style="font-weight:700; font-size:1.25rem;">${a.nome}</span>
+                  </div>
+                  <div class="animal-body">
+                    <h2>${a.nome}</h2>
+                    <p class="meta">${metaPartes}</p>
+                    ${a.estado ? `<span class="status-pill">${a.estado}</span>` : ""}
+                    <a class="btn btn-solid" style="width:100%; margin-top:0.75rem;" href="detalhe.html?id=${a.id}">Ver detalhe</a>
+                  </div>
+                </article>
+              `;
+            })
+            .join("")
         : `<p>Sem resultados para os filtros selecionados.</p>`;
 
       grid.querySelectorAll("[data-fav]").forEach((btn) => {
@@ -126,6 +155,30 @@
       });
     }
 
+    async function carregarAnimaisDaApi() {
+      contagem.textContent = "A carregar...";
+      grid.setAttribute("aria-busy", "true");
+      grid.innerHTML = `<p>A carregar animais da API...</p>`;
+
+      try {
+        const resposta = await fetch(`${API_URL}/animals`, {
+          headers: { Accept: "application/json" }
+        });
+        if (!resposta.ok) {
+          throw new Error(`HTTP ${resposta.status}`);
+        }
+        const json = await resposta.json();
+        const lista = Array.isArray(json) ? json : Array.isArray(json.data) ? json.data : [];
+        animaisApi = lista.map(normalizarAnimal);
+        atualizarFiltrosDisponiveis();
+        renderizar();
+      } catch {
+        contagem.textContent = "0 resultados";
+        grid.removeAttribute("aria-busy");
+        grid.innerHTML = `<p role="alert">Não foi possível carregar os animais da API. Verifica se o servidor Laravel está ativo em ${API_URL}.</p>`;
+      }
+    }
+
     [fEspecie, fTamanho, fEstado].forEach((el) => el.addEventListener("change", renderizar));
     document.getElementById("btn-limpar-filtros").addEventListener("click", () => {
       fEspecie.value = "";
@@ -134,7 +187,7 @@
       renderizar();
     });
 
-    renderizar();
+    carregarAnimaisDaApi();
   </script>
 </body>
 </html>

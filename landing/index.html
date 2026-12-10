@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dá um lar a quem precisa | Abrigo de Adoção</title>
+  <title>Dá um lar a quem precisa | Novo Lar</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body id="topo">
@@ -11,7 +11,7 @@
 
   <header class="site-header">
     <div class="container header-bar">
-      <a class="brand" href="#topo">[NOME DO ABRIGO]</a>
+      <a class="brand" href="#topo">Novo Lar</a>
 
       <button
         type="button"
@@ -22,10 +22,10 @@
       >
         <span class="hamburger-icon" aria-hidden="true"></span>
       </button>
-        <div class="header-menu" id="menu-principal">
+
+      <div class="header-menu" id="menu-principal">
         <nav aria-label="Navegação principal">
           <ul class="nav-links">
-            <li><a href="animais.html">Animais</a></li>
             <li><a href="como-adotar.html">Como adotar</a></li>
             <li><a href="quiz.html">Quiz</a></li>
             <li><a href="index.html#testemunhos">Testemunhos</a></li>
@@ -47,14 +47,14 @@
       <div class="hero-grid">
         <div class="hero-copy">
           <h1 id="hero-title">Dá um lar a quem precisa</h1>
-          <p class="hero-lead">Adota, não compres. Conhece os nossos animais.</p>
+          <p class="hero-lead">Adota, não compres. Conhece os nossos animais no Novo Lar.</p>
           <div class="hero-cta">
-            <a class="btn btn-solid btn-hero-main" href="animais.html">Ver animais</a>
+            <a class="btn btn-solid btn-hero-main" href="como-adotar.html">Como adotar</a>
             <a class="btn btn-outline btn-hero-quiz" href="quiz.html">Fazer o quiz</a>
           </div>
         </div>
 
-        <div class="hero-illustration" role="img" aria-label="Ilustração de um gato laranja do abrigo">
+        <div class="hero-illustration" role="img" aria-label="Ilustração de um gato laranja do abrigo Novo Lar">
           <svg viewBox="0 0 220 150" width="180" height="124" aria-hidden="true">
             <polygon points="62,55 76,12 100,45" fill="#e69d5a" />
             <polygon points="158,55 144,12 120,45" fill="#e69d5a" />
@@ -71,7 +71,7 @@
         </div>
       </div>
 
-      <dl class="stats-grid" aria-label="Indicadores do abrigo">
+      <dl class="stats-grid" aria-label="Indicadores do abrigo Novo Lar">
         <div class="stat-card">
           <dd>+500</dd>
           <dt>
@@ -118,7 +118,7 @@
         <aside class="video-notes" aria-labelledby="testemunho-video-title">
           <h3 id="testemunho-video-title">Testemunho de um adotante</h3>
           <p>
-            Acompanha a adaptação do Bolt na sua nova família após a adoção responsável no nosso abrigo.
+            Acompanha a adaptação do Bolt na sua nova família após a adoção responsável no abrigo Novo Lar.
           </p>
           <ul class="video-meta">
             <li>Legendas sincronizadas (WebVTT)</li>
@@ -217,9 +217,9 @@
   <footer id="contactos" class="site-footer">
     <div class="container footer-grid">
       <div class="footer-mobile-summary">
-        <h2>Morada · Horário</h2>
+        <h2>Novo Lar · Morada &amp; Horário</h2>
         <p>Rua exemplo, Lisboa · Ter–Dom · 10h–18h</p>
-        <p><a href="mailto:geral@abrigo.pt">geral@abrigo.pt</a></p>
+        <p><a href="mailto:geral@novolar.pt">geral@novolar.pt</a></p>
       </div>
 
       <div class="footer-col">
@@ -232,7 +232,7 @@
       </div>
       <div class="footer-col">
         <h2>Contactos</h2>
-        <p><a href="mailto:geral@abrigo.pt">geral@abrigo.pt</a></p>
+        <p><a href="mailto:geral@novolar.pt">geral@novolar.pt</a></p>
       </div>
     </div>
   </footer>
@@ -245,7 +245,7 @@
       menuBtn.addEventListener("click", () => {
         const aberto = menuBtn.getAttribute("aria-expanded") === "true";
         menuBtn.setAttribute("aria-expanded", String(!aberto));
-        headerMenu.classList.toggle("is-open", !aberto);
+        menuBox.classList.toggle("is-open", !aberto);
       });
     }
 
@@ -261,6 +261,26 @@
         });
         cards.forEach((c, i) => c.classList.toggle("is-active", i === idx));
       });
+      function normalizarAnimal(item, indice) {
+      const idadeRaw = item.age ?? item.idade ?? "";
+      const idadeTexto =
+        typeof idadeRaw === "number"
+          ? `${idadeRaw} ${idadeRaw === 1 ? "ano" : "anos"}`
+          : String(idadeRaw || "Idade não indicada");
+
+      const id = item.id ?? indice + 1;
+      const nome = item.name ?? item.nome ?? item.breed ?? `Animal #${id}`;
+
+      return {
+        id,
+        nome,
+        especie: item.species ?? item.especie ?? "",
+        idade: idadeTexto,
+        tamanho: item.size ?? item.tamanho ?? "",
+        estado: item.status ?? item.estado ?? "",
+        cor: CORES[indice % CORES.length]
+      };
+    }
     });
     
   </script>

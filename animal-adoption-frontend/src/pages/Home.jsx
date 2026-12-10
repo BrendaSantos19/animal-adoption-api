@@ -222,6 +222,11 @@ function Home() {
             <p>
               <a href="mailto:geral@novolar.pt">geral@novolar.pt</a>
             </p>
+            <p>
+              <a href="/landing/index.html" target="_blank" rel="noopener noreferrer">
+                Página de apresentação
+              </a>
+            </p>
           </div>
 
           <div className="footer-col">
@@ -236,6 +241,11 @@ function Home() {
             <h2>Contactos</h2>
             <p>
               <a href="mailto:geral@novolar.pt">geral@novolar.pt</a>
+            </p>
+            <p>
+              <a href="/landing/index.html" target="_blank" rel="noopener noreferrer">
+                Página de apresentação
+              </a>
             </p>
           </div>
         </div>

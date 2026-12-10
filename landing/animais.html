@@ -186,6 +186,26 @@
       fEstado.value = "";
       renderizar();
     });
+    function normalizarAnimal(item, indice) {
+      const idadeRaw = item.age ?? item.idade ?? "";
+      const idadeTexto =
+        typeof idadeRaw === "number"
+          ? `${idadeRaw} ${idadeRaw === 1 ? "ano" : "anos"}`
+          : String(idadeRaw || "Idade não indicada");
+
+      const id = item.id ?? indice + 1;
+      const titulo = item.name ?? item.nome ?? item.breed ?? item.raca ?? `Animal #${id}`;
+
+      return {
+        id,
+        nome: titulo,
+        especie: item.species ?? item.especie ?? "",
+        idade: idadeTexto,
+        tamanho: item.size ?? item.tamanho ?? "",
+        estado: item.status ?? item.estado ?? "",
+        cor: CORES[indice % CORES.length]
+      };
+    }
 
     carregarAnimaisDaApi();
   </script>

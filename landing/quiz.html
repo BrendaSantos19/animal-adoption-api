@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quiz de Pré-Avaliação | Abrigo de Adoção</title>
+  <title>Quiz de Pré-Avaliação | Novo Lar</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body id="topo">
@@ -11,163 +11,197 @@
 
   <header class="site-header">
     <div class="container header-bar">
-      <a class="brand" href="index.html">[NOME DO ABRIGO]</a>
+      <a class="brand" href="index.html">Novo Lar</a>
 
-      <nav aria-label="Navegação do quiz">
-        <ul class="nav-links">
-          <li><a href="index.html">Início</a></li>
-          <li><a href="animais.html">Animais</a></li>
-          <li><a href="como-adotar.html">Como adotar</a></li>
-          <li><a href="index.html#contactos">Contactos</a></li>
-        </ul>
-      </nav>
+      <button
+        type="button"
+        class="menu-toggle"
+        aria-expanded="false"
+        aria-controls="menu-principal"
+        aria-label="Abrir menu de navegação"
+      >
+        <span class="hamburger-icon" aria-hidden="true"></span>
+      </button>
 
-      <div class="auth-actions">
-        <a class="btn btn-outline" href="auth.html?modo=login">Entrar</a>
-        <a class="btn btn-solid" href="auth.html?modo=registar">Registar</a>
+      <div class="header-menu" id="menu-principal">
+        <nav aria-label="Navegação principal">
+          <ul class="nav-links">
+            <li><a href="animais.html">Animais</a></li>
+            <li><a href="como-adotar.html">Como adotar</a></li>
+            <li><a href="quiz.html" aria-current="page">Quiz</a></li>
+            <li><a href="minhas-candidaturas.html">Candidaturas</a></li>
+          </ul>
+        </nav>
+
+        <div class="auth-actions">
+          <a class="btn btn-outline" href="auth.html?modo=login">Entrar</a>
+          <a class="btn btn-solid" href="auth.html?modo=registar">Registar</a>
+        </div>
       </div>
     </div>
   </header>
 
-  <main id="conteudo" class="container section-space quiz-page">
-    <section aria-labelledby="quiz-heading">
-      <h1 id="quiz-heading">Quiz de pré-avaliação</h1>
-      <p class="hero-lead" style="display: block;">
-        Responde às 5 perguntas para avaliar a tua preparação para adotar com responsabilidade.
-      </p>
+  <main id="conteudo" class="container section-space">
+    <h1>Quiz de pré-avaliação</h1>
+    <p class="hero-lead" style="display: block;">
+      Responde às 5 perguntas para avaliar a tua preparação para adotar com responsabilidade.
+    </p>
 
-      <form id="form-quiz" class="quiz-form" novalidate>
-        <fieldset class="quiz-pergunta">
-          <legend>1. Todos os membros da casa concordam com a adoção?</legend>
-          <label><input type="radio" name="p1" value="sim" required /> Sim, todos estão de acordo</label>
-          <label><input type="radio" name="p1" value="nao" /> Não, alguém se opõe</label>
-        </fieldset>
+    <form id="quiz-form" class="quiz-form" novalidate>
+      <fieldset class="quiz-card">
+        <legend>1. Todos os membros da casa concordam com a adoção?</legend>
+        <label class="quiz-option">
+          <input type="radio" name="p1" value="1" />
+          <span>Sim, todos estão de acordo</span>
+        </label>
+        <label class="quiz-option">
+          <input type="radio" name="p1" value="0" />
+          <span>Não, alguém se opõe</span>
+        </label>
+      </fieldset>
 
-        <fieldset class="quiz-pergunta">
-          <legend>2. Tens disponibilidade diária de tempo e rotina para passeios, companhia e cuidados?</legend>
-          <label><input type="radio" name="p2" value="sim" required /> Sim, tenho tempo e estabilidade de rotina</label>
-          <label><input type="radio" name="p2" value="nao" /> Tenho pouco tempo ou viagens frequentes</label>
-        </fieldset>
+      <fieldset class="quiz-card">
+        <legend>2. Tens disponibilidade diária de tempo e rotina para passeios, companhia e cuidados?</legend>
+        <label class="quiz-option">
+          <input type="radio" name="p2" value="1" />
+          <span>Sim, tenho tempo e estabilidade de rotina</span>
+        </label>
+        <label class="quiz-option">
+          <input type="radio" name="p2" value="0" />
+          <span>Tenho pouco tempo ou viagens frequentes</span>
+        </label>
+      </fieldset>
 
-        <fieldset class="quiz-pergunta">
-          <legend>3. A tua habitação permite animais e oferece condições seguras?</legend>
-          <label><input type="radio" name="p3" value="sim" required /> Sim, é permitido e seguro</label>
-          <label><input type="radio" name="p3" value="nao" /> Não é permitido ou falta segurança</label>
-        </fieldset>
+      <fieldset class="quiz-card">
+        <legend>3. A tua habitação permite animais e oferece condições seguras?</legend>
+        <label class="quiz-option">
+          <input type="radio" name="p3" value="1" />
+          <span>Sim, é permitido e seguro</span>
+        </label>
+        <label class="quiz-option">
+          <input type="radio" name="p3" value="0" />
+          <span>Não é permitido ou falta segurança</span>
+        </label>
+      </fieldset>
 
-        <fieldset class="quiz-pergunta">
-          <legend>4. Estás preparado(a) para assumir despesas regulares (alimentação, vacinas, veterinário)?</legend>
-          <label><input type="radio" name="p4" value="sim" required /> Sim, tenho orçamento previsto</label>
-          <label><input type="radio" name="p4" value="nao" /> Ainda não avaliei os custos</label>
-        </fieldset>
+      <fieldset class="quiz-card">
+        <legend>4. Estás preparado(a) para assumir despesas regulares (alimentação, vacinas, veterinário)?</legend>
+        <label class="quiz-option">
+          <input type="radio" name="p4" value="1" />
+          <span>Sim, tenho orçamento previsto</span>
+        </label>
+        <label class="quiz-option">
+          <input type="radio" name="p4" value="0" />
+          <span>Ainda não avaliei os custos</span>
+        </label>
+      </fieldset>
 
-        <fieldset class="quiz-pergunta">
-          <legend>5. O que farás se surgirem desafios de adaptação nos primeiros meses?</legend>
-          <label><input type="radio" name="p5" value="sim" required /> Procurar paciência, rotina e apoio veterinário/treino</label>
-          <label><input type="radio" name="p5" value="nao" /> Devolver ou entregar o animal de imediato</label>
-        </fieldset>
+      <fieldset class="quiz-card">
+        <legend>5. Comprometes-te a cuidar do animal durante toda a sua vida (10 a 15+ anos)?</legend>
+        <label class="quiz-option">
+          <input type="radio" name="p5" value="1" />
+          <span>Sim, assumo esse compromisso</span>
+        </label>
+        <label class="quiz-option">
+          <input type="radio" name="p5" value="0" />
+          <span>Não tenho certeza a longo prazo</span>
+        </label>
+      </fieldset>
 
-        <div class="hero-cta" style="margin-top: 1.25rem;">
-          <button type="submit" class="btn btn-solid">Ver resultado</button>
-          <button type="reset" class="btn btn-outline" id="btn-limpar-quiz">Limpar respostas</button>
-          <a class="btn btn-outline" href="index.html">Voltar à apresentação</a>
-        </div>
-      </form>
+      <div class="hero-cta" style="margin-top: 1.25rem;">
+        <button type="submit" class="btn btn-solid">Ver resultado</button>
+        <button type="reset" class="btn btn-outline" id="btn-limpar-quiz">Limpar respostas</button>
+      </div>
+    </form>
 
-      <section id="resultado-quiz" class="quiz-resultado" aria-live="polite" hidden></section>
-    </section>
+    <section id="resultado-quiz" class="quiz-result" aria-live="polite" hidden style="margin-top: 1.5rem;"></section>
   </main>
 
+  <footer id="contactos" class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-col">
+        <h2>Morada</h2>
+        <p>Rua exemplo, Lisboa</p>
+      </div>
+      <div class="footer-col">
+        <h2>Horário</h2>
+        <p>Ter–Dom · 10h–18h</p>
+      </div>
+      <div class="footer-col">
+        <h2>Contactos</h2>
+        <p><a href="mailto:geral@novolar.pt">geral@novolar.pt</a></p>
+      </div>
+    </div>
+  </footer>
+
   <script>
-    const formQuiz = document.getElementById("form-quiz");
+    const menuBtn = document.querySelector(".menu-toggle");
+    const menuBox = document.querySelector(".header-menu");
+
+    if (menuBtn && menuBox) {
+      menuBtn.addEventListener("click", () => {
+        const aberto = menuBtn.getAttribute("aria-expanded") === "true";
+        menuBtn.setAttribute("aria-expanded", String(!aberto));
+        menuBox.classList.toggle("is-open", !aberto);
+      });
+    }
+
+    const form = document.getElementById("quiz-form");
     const resultadoBox = document.getElementById("resultado-quiz");
     const btnLimpar = document.getElementById("btn-limpar-quiz");
+    const SEIS_MESES_MS = 180 * 24 * 60 * 60 * 1000;
 
-    function calcularValidadeSeisMeses(timestampBase) {
-      const data = new Date(timestampBase);
-      data.setMonth(data.getMonth() + 6);
-      return data.getTime();
-    }
-
-    function guardarResultadoQuiz(payload) {
-      try {
-        localStorage.setItem("quizPreAvaliacao", JSON.stringify(payload));
-        return true;
-      } catch {
-        return false;
-      }
-    }
-
-    formQuiz.addEventListener("submit", (evento) => {
+    form.addEventListener("submit", (evento) => {
       evento.preventDefault();
 
-      const nomesPerguntas = ["p1", "p2", "p3", "p4", "p5"];
-      const respostas = nomesPerguntas.map((nome) => {
-        const marcada = formQuiz.querySelector(`input[name="${nome}"]:checked`);
-        return marcada ? marcada.value : null;
-      });
-
-      const indiceEmFalta = respostas.indexOf(null);
-      if (indiceEmFalta !== -1) {
-        resultadoBox.hidden = false;
-        resultadoBox.innerHTML = `
-          <h2>Responde a todas as 5 perguntas</h2>
-          <p>Seleciona uma opção em cada pergunta antes de ver o resultado.</p>
-        `;
-        const primeiraRadioEmFalta = formQuiz.querySelector(
-          `input[name="${nomesPerguntas[indiceEmFalta]}"]`
-        );
-        if (primeiraRadioEmFalta) {
-          primeiraRadioEmFalta.focus();
+      const respostas = [];
+      for (let i = 1; i <= 5; i++) {
+        const selecionada = form.querySelector(`input[name="p${i}"]:checked`);
+        if (!selecionada) {
+          resultadoBox.hidden = false;
+          resultadoBox.innerHTML = `<p role="alert">Por favor, responde a todas as 5 perguntas antes de ver o resultado.</p>`;
+          resultadoBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          return;
         }
-        resultadoBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        return;
+        respostas.push(Number(selecionada.value));
       }
 
-      const pontos = respostas.filter((v) => v === "sim").length;
-      const apto = pontos >= 4;
+      const pontuacao = respostas.reduce((soma, valor) => soma + valor, 0);
+      const apto = pontuacao >= 4;
+      const agora = Date.now();
+      const validoAte = agora + SEIS_MESES_MS;
 
-      if (apto) {
-        const agora = Date.now();
-        guardarResultadoQuiz({
-          apto: true,
-          pontuacao: pontos,
-          dataConclusao: agora,
-          validoAte: calcularValidadeSeisMeses(agora)
-        });
-      }
+      localStorage.setItem(
+        "quizPreAvaliacao",
+        JSON.stringify({
+          apto,
+          pontuacao,
+          total: 5,
+          concluidoEm: agora,
+          validoAte
+        })
+      );
 
       resultadoBox.hidden = false;
-      resultadoBox.innerHTML = apto
-        ? `
-          <h2>Resultado: Apto(a) para adotar (${pontos}/5)</h2>
-          <p>O teu perfil indica boas condições para uma adoção responsável. A pré-avaliação fica válida por 6 meses.</p>
-          <div class="hero-cta">
+      if (apto) {
+        const dataValidade = new Date(validoAte).toLocaleDateString("pt-PT");
+        resultadoBox.innerHTML = `
+          <h2>Resultado: Apto para adotar (${pontuacao}/5)</h2>
+          <p>A tua pré-avaliação está concluída e é válida durante 6 meses (até ${dataValidade}).</p>
+          <div class="hero-cta" style="margin-top: 1rem;">
             <a class="btn btn-solid" href="animais.html">Escolher animal</a>
-          </div>
-        `
-        : `
-          <h2>Resultado: Atenção a alguns pontos (${pontos}/5)</h2>
-          <p>Convém rever as condições de tempo, habitação, orçamento ou adaptação antes de avançar com a candidatura.</p>
-          <div class="hero-cta">
-            <button type="button" class="btn btn-outline" id="btn-refazer-quiz">Tentar novamente</button>
+            <a class="btn btn-outline" href="candidatura.html">Ir para candidatura</a>
           </div>
         `;
-
-      const btnRefazer = document.getElementById("btn-refazer-quiz");
-      if (btnRefazer) {
-        btnRefazer.addEventListener("click", () => {
-          formQuiz.reset();
-          resultadoBox.hidden = true;
-          resultadoBox.innerHTML = "";
-          const primeiraRadio = formQuiz.querySelector("input[type='radio']");
-          if (primeiraRadio) {
-            primeiraRadio.focus();
-          }
-        });
+      } else {
+        resultadoBox.innerHTML = `
+          <h2>Resultado: Ainda não estás totalmente preparado(a) (${pontuacao}/5)</h2>
+          <p>Recomendamos rever as condições de tempo, habitação ou compromisso antes de submeter uma candidatura.</p>
+          <div class="hero-cta" style="margin-top: 1rem;">
+            <a class="btn btn-outline" href="como-adotar.html">Ler guia de adoção</a>
+          </div>
+        `;
       }
-
-      resultadoBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
 
     btnLimpar.addEventListener("click", () => {

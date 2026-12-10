@@ -3,86 +3,172 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Entrar / Registar | Abrigo</title>
+  <title>Conta | Novo Lar</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
+<body id="topo">
+  <a class="skip-link" href="#conteudo">Saltar para o conteúdo</a>
+
   <header class="site-header">
     <div class="container header-bar">
-      <a class="brand" href="index.html">[NOME DO ABRIGO]</a>
-      <nav aria-label="Navegação">
-        <ul class="nav-links">
-          <li><a href="animais.html">Animais</a></li>
-          <li><a href="como-adotar.html">Como adotar</a></li>
-          <li><a href="quiz.html">Quiz</a></li>
-        </ul>
-      </nav>
+      <a class="brand" href="index.html">Novo Lar</a>
+
+      <button
+        type="button"
+        class="menu-toggle"
+        aria-expanded="false"
+        aria-controls="menu-principal"
+        aria-label="Abrir menu de navegação"
+      >
+        <span class="hamburger-icon" aria-hidden="true"></span>
+      </button>
+
+      <div class="header-menu" id="menu-principal">
+        <nav aria-label="Navegação principal">
+          <ul class="nav-links">
+            <li><a href="animais.html">Animais</a></li>
+            <li><a href="como-adotar.html">Como adotar</a></li>
+            <li><a href="quiz.html">Quiz</a></li>
+            <li><a href="minhas-candidaturas.html">Candidaturas</a></li>
+          </ul>
+        </nav>
+
+        <div class="auth-actions">
+          <a class="btn btn-outline" href="auth.html?modo=login">Entrar</a>
+          <a class="btn btn-solid" href="auth.html?modo=registar">Registar</a>
+        </div>
+      </div>
     </div>
   </header>
 
-  <main class="container section-space" style="max-width:32rem;">
-    <h1 id="titulo">Entrar</h1>
-    <p id="mensagem" class="quiz-resultado" role="status" hidden></p>
+  <main id="conteudo" class="container section-space">
+    <h1 id="titulo-auth">Entrar</h1>
 
-    <form id="form-auth" class="quiz-form">
-      <label class="quiz-pergunta" id="campo-nome" hidden>
+    <div class="hero-cta" style="margin-bottom: 1.25rem;">
+      <button type="button" class="btn btn-solid" id="tab-login">Entrar</button>
+      <button type="button" class="btn btn-outline" id="tab-registar">Registar</button>
+    </div>
+
+    <form id="form-auth" class="quiz-form" novalidate>
+      <label id="campo-nome" hidden>
         <span>Nome completo</span>
-        <input type="text" name="nome" />
-      </label>
-      <label class="quiz-pergunta">
-        <span>Email</span>
-        <input type="email" name="email" required placeholder="nome@email.pt" />
-      </label>
-      <label class="quiz-pergunta">
-        <span>Palavra-passe</span>
-        <input type="password" name="password" required minlength="6" />
+        <input type="text" id="auth-nome" name="name" autocomplete="name" />
       </label>
 
-      <div class="hero-cta">
-        <button type="submit" class="btn btn-solid" id="btn-submeter">Entrar</button>
-        <a class="btn btn-outline" href="index.html">Cancelar</a>
+      <label>
+        <span>Email</span>
+        <input type="email" id="auth-email" name="email" autocomplete="email" required />
+      </label>
+
+      <label>
+        <span>Palavra-passe</span>
+        <input type="password" id="auth-password" name="password" autocomplete="current-password" required />
+      </label>
+
+      <div class="hero-cta" style="margin-top: 1.25rem;">
+        <button type="submit" class="btn btn-solid" id="btn-auth-submit">Entrar</button>
+        <a class="btn btn-outline" href="animais.html">Voltar aos animais</a>
       </div>
     </form>
 
-    <p id="troca-modo" style="margin-top:1rem;"></p>
+    <div id="feedback-auth" aria-live="polite" hidden style="margin-top: 1.25rem;"></div>
   </main>
 
   <script>
-    const params = new URLSearchParams(location.search);
-    const modo = params.get("modo") === "registar" ? "registar" : "login";
+    const API_URL = "http://127.0.0.1:8000/api";
+    const menuBtn = document.querySelector(".menu-toggle");
+    const menuBox = document.querySelector(".header-menu");
 
-    const titulo = document.getElementById("titulo");
-    const campoNome = document.getElementById("campo-nome");
-    const btn = document.getElementById("btn-submeter");
-    const troca = document.getElementById("troca-modo");
-    const form = document.getElementById("form-auth");
-    const msg = document.getElementById("mensagem");
-
-    if (modo === "registar") {
-      titulo.textContent = "Criar conta";
-      btn.textContent = "Registar";
-      campoNome.hidden = false;
-      campoNome.querySelector("input").required = true;
-      troca.innerHTML = `Já tens conta? <a href="auth.html?modo=login">Entrar</a>`;
-    } else {
-      troca.innerHTML = `Ainda não tens conta? <a href="auth.html?modo=registar">Registar</a>`;
+    if (menuBtn && menuBox) {
+      menuBtn.addEventListener("click", () => {
+        const aberto = menuBtn.getAttribute("aria-expanded") === "true";
+        menuBtn.setAttribute("aria-expanded", String(!aberto));
+        menuBox.classList.toggle("is-open", !aberto);
+      });
     }
 
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const dados = new FormData(form);
-      const nome = dados.get("nome") || dados.get("email");
+    const params = new URLSearchParams(window.location.search);
+    let modo = params.get("modo") === "registar" ? "registar" : "login";
 
-      // Simulação (wireframe): guarda o utilizador no browser
-      localStorage.setItem("utilizadorAtivo", nome);
+    const tituloAuth = document.getElementById("titulo-auth");
+    const tabLogin = document.getElementById("tab-login");
+    const tabRegistar = document.getElementById("tab-registar");
+    const campoNome = document.getElementById("campo-nome");
+    const inputNome = document.getElementById("auth-nome");
+    const inputEmail = document.getElementById("auth-email");
+    const inputPassword = document.getElementById("auth-password");
+    const btnSubmit = document.getElementById("btn-auth-submit");
+    const formAuth = document.getElementById("form-auth");
+    const feedbackAuth = document.getElementById("feedback-auth");
 
-      msg.hidden = false;
-      msg.textContent = modo === "registar"
-        ? "Conta criada com sucesso! A redirecionar..."
-        : "Sessão iniciada! A redirecionar...";
+    function aplicarModo(novoModo) {
+      modo = novoModo;
+      const eRegistar = modo === "registar";
+      tituloAuth.textContent = eRegistar ? "Registar" : "Entrar";
+      document.title = `${eRegistar ? "Registar" : "Entrar"} | Novo Lar`;
+      campoNome.hidden = !eRegistar;
+      inputPassword.autocomplete = eRegistar ? "new-password" : "current-password";
+      btnSubmit.textContent = eRegistar ? "Criar conta" : "Entrar";
+      tabLogin.className = eRegistar ? "btn btn-outline" : "btn btn-solid";
+      tabRegistar.className = eRegistar ? "btn btn-solid" : "btn btn-outline";
+      feedbackAuth.hidden = true;
+      feedbackAuth.innerHTML = "";
+    }
 
-      setTimeout(() => { location.href = "animais.html"; }, 800);
+    tabLogin.addEventListener("click", () => aplicarModo("login"));
+    tabRegistar.addEventListener("click", () => aplicarModo("registar"));
+
+    formAuth.addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      feedbackAuth.hidden = false;
+
+      const name = inputNome.value.trim();
+      const email = inputEmail.value.trim();
+      const password = inputPassword.value;
+
+      if (!email || !password || (modo === "registar" && !name)) {
+        feedbackAuth.innerHTML = `<p role="alert">Preenche todos os campos obrigatórios.</p>`;
+        return;
+      }
+
+      btnSubmit.disabled = true;
+      btnSubmit.textContent = "A processar...";
+
+      try {
+        const endpoint = modo === "registar" ? "/register" : "/login";
+        const payload = modo === "registar" ? { name, email, password } : { email, password };
+
+        const resp = await fetch(`${API_URL}${endpoint}`, {
+          method: "POST",
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const json = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          throw new Error(json.message || `HTTP ${resp.status}`);
+        }
+
+        const token = json.token || json.data?.token || json.access_token || "";
+        if (token) {
+          localStorage.setItem("token", token);
+        }
+
+        feedbackAuth.innerHTML = `
+          <p role="status">${modo === "registar" ? "Conta criada com sucesso." : "Sessão iniciada com sucesso."} <a href="animais.html">Ver animais</a></p>
+        `;
+      } catch (err) {
+        feedbackAuth.innerHTML = `<p role="alert">Não foi possível concluir o pedido (${err.message}).</p>`;
+      } finally {
+        btnSubmit.disabled = false;
+        btnSubmit.textContent = modo === "registar" ? "Criar conta" : "Entrar";
+      }
     });
+
+    aplicarModo(modo);
   </script>
 </body>
 </html>

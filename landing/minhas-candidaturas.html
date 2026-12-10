@@ -3,48 +3,168 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>As Minhas Candidaturas | Abrigo</title>
+  <title>As Minhas Candidaturas | Novo Lar</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
+<body id="topo">
+  <a class="skip-link" href="#conteudo">Saltar para o conteúdo</a>
+
   <header class="site-header">
     <div class="container header-bar">
-      <a class="brand" href="index.html">[NOME DO ABRIGO]</a>
-      <nav aria-label="Navegação">
-        <ul class="nav-links">
-          <li><a href="animais.html">Animais</a></li>
-          <li><a href="quiz.html">Quiz</a></li>
-        </ul>
-      </nav>
+      <a class="brand" href="index.html">Novo Lar</a>
+
+      <button
+        type="button"
+        class="menu-toggle"
+        aria-expanded="false"
+        aria-controls="menu-principal"
+        aria-label="Abrir menu de navegação"
+      >
+        <span class="hamburger-icon" aria-hidden="true"></span>
+      </button>
+
+      <div class="header-menu" id="menu-principal">
+        <nav aria-label="Navegação principal">
+          <ul class="nav-links">
+            <li><a href="animais.html">Animais</a></li>
+            <li><a href="como-adotar.html">Como adotar</a></li>
+            <li><a href="quiz.html">Quiz</a></li>
+            <li><a href="minhas-candidaturas.html" aria-current="page">Candidaturas</a></li>
+          </ul>
+        </nav>
+
+        <div class="auth-actions">
+          <a class="btn btn-outline" href="auth.html?modo=login">Entrar</a>
+          <a class="btn btn-solid" href="auth.html?modo=registar">Registar</a>
+        </div>
+      </div>
     </div>
   </header>
 
-  <main class="container section-space">
+  <main id="conteudo" class="container section-space">
     <h1>As minhas candidaturas</h1>
-    <p id="banner-sucesso" class="quiz-resultado" role="status" hidden>Candidatura submetida com sucesso.</p>
-    <div id="lista-candidaturas" class="quiz-form"></div>
+    <div id="estado-candidaturas" role="status" aria-live="polite" style="margin-bottom: 1rem;"></div>
+    <div id="lista-candidaturas" style="display: grid; gap: 1rem;"></div>
   </main>
 
   <script>
-    if (new URLSearchParams(location.search).get("sucesso") === "1") {
-      document.getElementById("banner-sucesso").hidden = false;
-    }
-    const base = [
-      { animal: "Bolt", data: "12/11/2026", estado: "Em análise" },
-      { animal: "Mia", data: "02/11/2026", estado: "Aprovada" }
-    ];
-    const guardadas = JSON.parse(localStorage.getItem("minhasCandidaturas") || "[]");
-    const todas = [...guardadas, ...base];
+    const API_URL = "http://127.0.0.1:8000/api";
+    const menuBtn = document.querySelector(".menu-toggle");
+    const menuBox = document.querySelector(".header-menu");
 
-    document.getElementById("lista-candidaturas").innerHTML = todas.map((c) => `
-      <article class="quiz-pergunta">
-        <div class="header-bar">
-          <div><h2 style="margin:0;">${c.animal}</h2><p style="margin:0; color:var(--text-muted);">Submetida a ${c.data}</p></div>
-          <span class="status-pill">${c.estado}</span>
-        </div>
-        <p style="margin:0.5rem 0 0;"><strong>Etapas:</strong> Submetida → Em análise → Aprovada (Estado atual: <strong>${c.estado}</strong>)</p>
-      </article>
-    `).join("");
+    if (menuBtn && menuBox) {
+      menuBtn.addEventListener("click", () => {
+        const aberto = menuBtn.getAttribute("aria-expanded") === "true";
+        menuBtn.setAttribute("aria-expanded", String(!aberto));
+        menuBox.classList.toggle("is-open", !aberto);
+      });
+    }
+
+    const estadoBox = document.getElementById("estado-candidaturas");
+    const listaBox = document.getElementById("lista-candidaturas");
+
+    function obterToken() {
+      return localStorage.getItem("token") || localStorage.getItem("authToken") || "";
+    }
+
+    function traduzirEstado(status) {
+      const s = String(status || "").toLowerCase();
+      if (s === "approved" || s === "aprovada") return { texto: "Aprovada", passo: 3 };
+      if (s === "rejected" || s === "rejeitada") return { texto: "Rejeitada", passo: 2 };
+      if (s === "in_review" || s === "em analise" || s === "em análise") return { texto: "Em análise", passo: 2 };
+      return { texto: "Submetida", passo: 1 };
+    }
+
+    function renderizarLinhaTemporal(passoAtual, textoFinal) {
+      const passos = ["Submetida", "Em análise", textoFinal === "Rejeitada" ? "Rejeitada" : "Aprovada"];
+      return `
+        <ol style="list-style:none; padding:0; margin:0.75rem 0; display:grid; gap:0.35rem;">
+          ${passos
+            .map((nome, idx) => {
+              const num = idx + 1;
+              const situacao = num < passoAtual ? "Concluído" : num === passoAtual ? "Atual" : "Por fazer";
+              return `<li><strong>${nome}</strong> — ${situacao}</li>`;
+            })
+            .join("")}
+        </ol>
+      `;
+    }
+
+    async function carregarCandidaturas() {
+      const token = obterToken();
+      if (!token) {
+        estadoBox.innerHTML = `<p role="alert">Inicia sessão para ver as tuas candidaturas (<a href="auth.html?modo=login">Entrar</a>).</p>`;
+        listaBox.innerHTML = "";
+        return;
+      }
+
+      estadoBox.innerHTML = `<p>A carregar candidaturas...</p>`;
+
+      try {
+        const resp = await fetch(`${API_URL}/my-applications`, {
+          headers: {
+            Accept: "application/json",
+            Authorization: `Bearer ${token}`
+          }
+        });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const json = await resp.json();
+        const lista = Array.isArray(json) ? json : Array.isArray(json.data) ? json.data : [];
+
+        estadoBox.innerHTML = "";
+        if (!lista.length) {
+          listaBox.innerHTML = `<p>Ainda não tens candidaturas submetidas. <a href="animais.html">Ver animais</a>.</p>`;
+          return;
+        }
+
+        listaBox.innerHTML = lista
+          .map((item) => {
+            const animal = item.animal || {};
+            const tituloAnimal = animal.name || animal.breed || `Animal #${item.animal_id ?? item.id}`;
+            const data = item.created_at ? new Date(item.created_at).toLocaleDateString("pt-PT") : "-";
+            const { texto, passo } = traduzirEstado(item.status);
+
+            return `
+              <article class="story-card is-active" style="display:block;">
+                <div class="header-bar">
+                  <div>
+                    <h2 style="margin:0;">${tituloAnimal}</h2>
+                    <p class="meta" style="margin:0.25rem 0 0;">Submetida a ${data}</p>
+                  </div>
+                  <span class="status-pill">${texto}</span>
+                </div>
+                ${renderizarLinhaTemporal(passo, texto)}
+                <button type="button" class="btn btn-outline" data-apagar="${item.id}">Cancelar candidatura</button>
+              </article>
+            `;
+          })
+          .join("");
+
+        listaBox.querySelectorAll("[data-apagar]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const id = btn.dataset.apagar;
+            if (!window.confirm("Tens a certeza de que queres cancelar esta candidatura?")) return;
+            try {
+              const del = await fetch(`${API_URL}/applications/${id}`, {
+                method: "DELETE",
+                headers: {
+                  Accept: "application/json",
+                  Authorization: `Bearer ${token}`
+                }
+              });
+              if (!del.ok) throw new Error(`HTTP ${del.status}`);
+              carregarCandidaturas();
+            } catch {
+              estadoBox.innerHTML = `<p role="alert">Não foi possível cancelar a candidatura.</p>`;
+            }
+          });
+        });
+      } catch {
+        estadoBox.innerHTML = `<p role="alert">Não foi possível carregar as candidaturas. Verifica se o servidor Laravel está ativo.</p>`;
+      }
+    }
+
+    carregarCandidaturas();
   </script>
 </body>
 </html>

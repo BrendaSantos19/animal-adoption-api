@@ -93,12 +93,8 @@ form.addEventListener("submit", (evento) => {
       </p>
 
       <div class="hero-cta" style="margin-top: 1rem;">
-        <a class="btn btn-solid" href="animais.html">
+        <a class="btn btn-solid" href="/animals">
           Escolher animal
-        </a>
-
-        <a class="btn btn-outline" href="candidatura.html">
-          Ir para candidatura
         </a>
       </div>
     `;

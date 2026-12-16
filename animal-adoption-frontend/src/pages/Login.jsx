@@ -1,3 +1,4 @@
+import AuthLayout from '../components/AuthLayout';
 import { useState } from 'react';
 import { login } from '../services/api';
 
@@ -30,48 +31,50 @@ function Login() {
 
       setSuccess('Login efetuado com sucesso.');
     } catch {
-      setError('Email ou password inválidos.');
+      setError('Não foi possível entrar. Verifica os teus dados e tenta novamente.');
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <>
-      <h1>Login</h1>
-
-      <form onSubmit={handleSubmit}>
+    <AuthLayout>
+      <form className="auth-form" onSubmit={handleSubmit}>
         <div>
           <label htmlFor="email">Email</label>
-
           <input
             id="email"
+            name="email"
             type="email"
+            autoComplete="email"
+            placeholder="nome@exemplo.pt"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
+            required
           />
         </div>
 
         <div>
-          <label htmlFor="password">Password</label>
-
+          <label htmlFor="password">Palavra-passe</label>
           <input
             id="password"
+            name="password"
             type="password"
+            autoComplete="current-password"
+            placeholder="A tua palavra-passe"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
+            required
           />
         </div>
 
-        <button type="submit" disabled={loading}>
+        {error && <p className="auth-error" role="alert">{error}</p>}
+        {success && <p className="auth-success" role="status">{success}</p>}
+        <button className="btn" type="submit" disabled={loading}>
           {loading ? 'A entrar...' : 'Entrar'}
         </button>
       </form>
-
-      {error && <p>{error}</p>}
-
-      {success && <p>{success}</p>}
-    </>
+    </AuthLayout>
   );
 }
 

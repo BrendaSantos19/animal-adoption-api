@@ -1,0 +1,94 @@
+/* Cartão de autenticação partilhado pelo login e pelo registo */
+.auth-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 62rem;
+  margin-bottom: 1.75rem;
+  background: var(--bg-card);
+  border-radius: 1.25rem;
+  box-shadow: 0 12px 36px rgb(54 47 35 / 9%);
+}
+
+.auth-photo {
+  position: relative;
+  height: clamp(7rem, 34vw, 12rem);
+}
+
+.auth-photo img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 38%;
+  border-radius: 1.25rem 1.25rem 0 0;
+}
+
+.auth-photo p { display: none; }
+
+.auth-panel {
+  min-width: 0;
+  padding: clamp(1.15rem, 5vw, 3.25rem);
+}
+
+.auth-paw {
+  display: block;
+  width: 2rem;
+  color: var(--brand-green);
+  margin-bottom: .85rem;
+  transform: rotate(-12deg);
+}
+
+.auth-panel h1 {
+  font-size: clamp(1.55rem, 3vw, 2rem);
+  letter-spacing: -.035em;
+  color: #173e35;
+  margin-bottom: .35rem;
+}
+
+.auth-intro, .auth-switch, .auth-form label span {
+  color: var(--text-muted);
+  font-size: .95rem;
+  font-weight: 400;
+}
+
+.auth-intro { margin-bottom: 1.4rem; }
+.auth-form { display: grid; gap: .95rem; }
+.auth-form label { display: block; font-size: .92rem; font-weight: 600; }
+
+.auth-form input {
+  display: block;
+  width: 100%;
+  margin-top: .3rem;
+  padding: .68rem .85rem;
+  border-radius: .55rem;
+  border: 1px solid #899b94;
+  color: var(--text-main);
+  background: white;
+}
+
+.auth-form input::placeholder { color: #65746f; }
+.auth-form input:focus { outline: 2px solid var(--brand-green); outline-offset: 1px; }
+.auth-form button { min-height: 3rem; margin-top: .3rem; }
+.auth-form button:disabled { opacity: .75; cursor: wait; }
+.auth-form p { margin: 0; padding: .7rem; border-radius: .5rem; }
+.auth-error { color: #922c25; background: #fff0ed; }
+.auth-success { color: #185c43; background: var(--bg-quiz); }
+.auth-switch { margin: 1.35rem 0 0; text-align: center; }
+.auth-switch a { font-weight: bold; text-underline-offset: .2em; }
+
+@media (min-width: 48rem) {
+  .auth-page { grid-template-columns: 44% 56%; }
+  .auth-photo { height: auto; }
+  .auth-photo img { border-radius: 1.25rem 0 0 1.25rem; }
+  .auth-photo p {
+    display: block;
+    position: absolute;
+    inset: auto 0 0;
+    margin: 0;
+    padding: 7rem 2rem 2.25rem;
+    color: white;
+    background: linear-gradient(transparent, rgb(9 34 26 / 90%));
+    border-radius: 0 0 0 1.25rem;
+    font: bold clamp(1.85rem, 3.2vw, 2.65rem)/1.08 Georgia, serif;
+  }
+}

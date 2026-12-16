@@ -377,53 +377,200 @@ A API foi estruturada para ser intuitiva e segura, utilizando grupos de rotas pr
 
 # **Front-End (React)**
 
-## **Arquitetura**
+# Front-End — Novo Lar
 
-A SPA foi criada com React e Vite.
+O front-end do projeto Novo Lar consiste numa aplicação de adoção
+de animais desenvolvida com React e Vite, integrada com uma API
+REST desenvolvida anteriormente em Laravel.
 
-Estrutura principal:
+O projeto inclui também páginas de apresentação desenvolvidas
+em HTML, CSS e JavaScript puro, de acordo com os requisitos
+definidos no enunciado.
 
-- components
-- pages
-- routes
-- services
+## Tecnologias utilizadas
 
-## Integração inicial
+- HTML5
+- CSS3
+- JavaScript
+- React
+- Vite
+- React Router DOM
+- Fetch API
+- Laravel Sanctum
+- Git e GitHub
+- Netlify
 
-- Configurada variável VITE_API_URL
-- Criado serviço de comunicação com a API
-- Ligação ao endpoint GET /api/animals
-- Implementados estados de loading, erro e vazio
+## Estrutura do front-end
 
-## **Decisões Técnicas**
+```text
+animal-adoption-frontend/
+├── public/
+│   ├── img/
+│   ├── media/
+│   ├── landing/
+│   └── _redirects
+├── src/
+│   ├── components/
+│   ├── context/
+│   ├── css/
+│   ├── pages/
+│   ├── routes/
+│   ├── services/
+│   ├── App.jsx
+│   └── main.jsx
+├── index.html
+├── package.json
+└── vite.config.js
+```
 
-- Utilização de React Router para navegação.
-- Separação entre páginas e componentes reutilizáveis.
-- Estrutura preparada para integração com a API Laravel.
+## Organização e integração das páginas
 
-## **Estado de Desenvolvimento**
+- Reorganização das páginas estáticas para a pasta public/landing,
+  permitindo a sua inclusão na compilação de produção do Vite.
+- Remoção de imagens e ficheiros multimédia duplicados.
+- Separação da lógica JavaScript do quiz, menu e carrossel.
+- Integração da navegação entre páginas HTML e rotas React.
+- Uniformização dos estilos visuais entre HTML e React.
+- Correção de problemas de scroll horizontal em dispositivos móveis.
+- Configuração do ficheiro _redirects para suportar as rotas
+  da aplicação React no Netlify.
 
-- Projeto React criado com Vite.
-- React Router instalado.
-- Estrutura inicial da SPA criada.
-- Listagem de animais ligada à API.
-- Página de detalhe de animal.
-- Login e registo de utilizadores.
-- Navbar com navegação principal.
-- Página de candidaturas preparada para implementação futura.
-- Layout responsivo inicial baseado nos wireframes definidos na proposta.
+## Componentes reutilizáveis
 
-## Funcionalidades Implementadas
+| Componente | Responsabilidade |
+|---|---|
+| Navbar.jsx | Navegação principal e menu responsivo |
+| Footer.jsx | Rodapé comum às páginas React |
+| AnimalCard.jsx | Apresentação individual dos animais |
+| AuthLayout.jsx | Estrutura visual partilhada pelo login e registo |
 
-- Listagem de animais
-- Consulta de detalhe de animal
-- Integração com os endpoints GET /api/animals e GET /api/animals/{id}
+## Rotas React
 
-### Autenticação
+| Rota | Página |
+|---|---|
+| / | Página inicial |
+| /animals | Listagem de animais |
+| /animals/:id | Detalhe de um animal |
+| /login | Autenticação |
+| /register | Registo de utilizador |
+| /perfil | Perfil do utilizador autenticado |
+| * | Página não encontrada |
 
-- Integração com POST /api/login
-- Armazenamento do token Sanctum no localStorage
-- Gestão de estados de loading e erro
+## Comunicação com a API
+
+A comunicação com a API Laravel é realizada através da Fetch API.
+
+As funções responsáveis pelos pedidos HTTP encontram-se
+centralizadas no ficheiro src/services/api.js para a aplicação React.
+
+O endereço da API é configurado através da variável de ambiente
+VITE_API_URL.
+
+Exemplo de configuração para desenvolvimento local:
+
+```env
+VITE_API_URL=http://127.0.0.1:8000/api
+```
+
+### Endpoints integrados
+
+| Método | Endpoint | Funcionalidade |
+|---|---|---|
+| GET | /api/animals | Listagem de animais |
+| GET | /api/animals/{id} | Consulta de um animal |
+| POST | /api/login | Autenticação |
+| POST | /api/register | Registo de adotante |
+| GET | /api/me | Consulta do perfil |
+| GET | /api/my-applications | Consulta de candidaturas em HTML |
+| POST | /api/applications | Submissão de candidaturas em HTML |
+
+## Autenticação e gestão de sessões
+
+- Implementação dos formulários de login e registo.
+- Criação de um componente reutilizável para o layout de autenticação.
+- Validação de campos obrigatórios e confirmação da palavra-passe.
+- Armazenamento do token, utilizador e tipo de conta no localStorage.
+- Centralização dos dados da sessão através da Context API do React.
+- Redirecionamento para a página inicial após autenticação ou registo.
+- Consulta dos dados pessoais através do endpoint GET /api/me.
+- Apresentação diferenciada dos dados de adotantes e funcionários.
+- Atualização da Navbar React em função da sessão iniciada.
+- Utilização do Bearer Token nos pedidos protegidos implementados.
+
+## Candidaturas
+
+As páginas de consulta e submissão de candidaturas encontram-se
+atualmente implementadas em HTML e JavaScript, estando prevista
+a sua migração para React.
+
+Foram realizadas as seguintes melhorias:
+
+- Uniformização da leitura da sessão entre React e HTML.
+- Verificação do tipo de utilizador.
+- Contagem das candidaturas ativas.
+- Apresentação do botão de criação de candidatura quando existem
+  menos de três candidaturas ativas.
+- Validação da existência de um animal selecionado antes da submissão.
+- Tratamento de respostas de sessão expirada e acesso não autorizado.
+
+Para efeitos do limite de três candidaturas, são considerados
+os estados submitted e under-review, de acordo com a regra
+implementada na API Laravel.
+
+## Responsividade
+
+- Utilização de Flexbox, CSS Grid e media queries.
+- Menu de navegação adaptado a dispositivos móveis.
+- Imagens e vídeos ajustados à largura disponível.
+- Apresentação das histórias de sucesso em carrossel no mobile.
+- Adaptação dos formulários de autenticação a diferentes dimensões
+  de ecrã.
+
+## Execução local do front-end
+
+Com a API Laravel em execução, aceder à pasta do front-end:
+
+```bash
+cd animal-adoption-frontend
+```
+
+Instalar as dependências:
+
+```bash
+npm install
+```
+
+Iniciar o servidor de desenvolvimento:
+
+```bash
+npm run dev
+```
+
+Verificar o código:
+
+```bash
+npm run lint
+```
+
+Gerar a versão de produção:
+
+```bash
+npm run build
+```
+
+## Funcionalidades em desenvolvimento
+
+- Terminar sessão através da API.
+- Edição e eliminação da conta.
+- Proteção centralizada de rotas por tipo de utilizador.
+- Filtros e paginação na listagem React.
+- Apresentação do estado de disponibilidade dos animais.
+- Melhoria da página de detalhe e acesso à candidatura.
+- Migração das candidaturas para React.
+- Associação do resultado do quiz ao perfil do utilizador.
+- Dashboard e gestão de candidaturas pelo staff.
+- Disponibilização da API num servidor público.
+- Testes finais de acessibilidade e responsividade.
 
 
 ## **Trabalho Realizado (landing/ e Home.jsx)**
@@ -437,9 +584,9 @@ Estrutura principal:
   - Ligação ao endpoint `GET /api/animals` (`http://127.0.0.1:8000/api`) para carregar a lista de animais a partir da API Laravel.
   - Normalização dos campos devolvidos pelo `AnimalResource` (`breed`, `species`, `age`, `size`, `status` e fallback para `id` quando não existe `name`), filtros dinâmicos e gestão de favoritos em `localStorage`.
 - **Quiz de pré-avaliação em JavaScript puro (`quiz.html`):**
-  - Implementação em JavaScript puro (DOM e eventos) com 5 perguntas de preparação para adoção, validação de respostas, cálculo de aptidão e validade de 6 meses guardada em `localStorage`, verificada antes da submissão em `candidatura.html`.
+  - Implementação em JavaScript puro (DOM e eventos) com 5 perguntas de preparação para adoção, validação de respostas, cálculo de aptidão e validade de 180 dias guardada em `localStorage` do navegador, ainda sem associação individual à conta do utilizador.
 - **Secção de testemunhos e multimédia (`index.html`):**
-  - Estruturação da secção de histórias de adoção com elemento `<video>`, legendas sincronizadas via `<track kind="captions" src="assets/media/testemunho-adocao.vtt">`, histórias de sucesso e rodapé com morada, horário e contactos.
+  - Estruturação da secção de histórias de adoção com elemento `<video>`, legendas sincronizadas via `<track kind="captions" src="assets/media/testemunho-max.vtt">`, histórias de sucesso e rodapé com morada, horário e contactos.
 
 ### **Front-End React (`Home.jsx`)**
 

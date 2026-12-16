@@ -67,14 +67,14 @@
     const API_URL = "http://127.0.0.1:8000/api";
     const CORES = ["#d7ece5", "#e4e2f0", "#fde2c4"];
     const IMAGENS_LOCAIS = [
-      "img/Labrador Retriever.jpg",
-      "img/Beagle.jpg",
-      "img/German Shepherd.jpg",
-      "img/Poodle.jpg",
-      "img/Siamese.jpg",
-      "img/Persian.jpg",
-      "img/Maine Coon.jpg",
-      "img/British Shorthair.jpg"
+      "/img/Labrador Retriever.jpg",
+      "/img/Beagle.jpg",
+      "/img/German Shepherd.jpg",
+      "/img/Poodle.jpg",
+      "/img/Siamese.jpg",
+      "/img/Persian.jpg",
+      "/img/Maine Coon.jpg",
+      "/img/British Shorthair.jpg"
     ];
 
     let animaisApi = [];
@@ -88,14 +88,14 @@
 
     function obterImagemAnimal(item, indice) {
       const texto = `${item.breed ?? ""} ${item.raca ?? ""} ${item.name ?? ""} ${item.nome ?? ""}`.toLowerCase();
-      if (texto.includes("labrador")) return "img/Labrador Retriever.jpg";
-      if (texto.includes("beagle")) return "img/Beagle.jpg";
-      if (texto.includes("german") || texto.includes("pastor")) return "img/German Shepherd.jpg";
-      if (texto.includes("poodle")) return "img/Poodle.jpg";
-      if (texto.includes("siamese") || texto.includes("siam")) return "img/Siamese.jpg";
-      if (texto.includes("persian") || texto.includes("persa")) return "img/Persian.jpg";
-      if (texto.includes("maine")) return "img/Maine Coon.jpg";
-      if (texto.includes("british")) return "img/British Shorthair.jpg";
+      if (texto.includes("labrador")) return "/img/Labrador Retriever.jpg";
+      if (texto.includes("beagle")) return "/img/Beagle.jpg";
+      if (texto.includes("german") || texto.includes("pastor")) return "/img/German Shepherd.jpg";
+      if (texto.includes("poodle")) return "/img/Poodle.jpg";
+      if (texto.includes("siamese") || texto.includes("siam")) return "/img/Siamese.jpg";
+      if (texto.includes("persian") || texto.includes("persa")) return "/img/Persian.jpg";
+      if (texto.includes("maine")) return "/img/Maine Coon.jpg";
+      if (texto.includes("british")) return "/img/British Shorthair.jpg";
       return IMAGENS_LOCAIS[indice % IMAGENS_LOCAIS.length];
     }
 

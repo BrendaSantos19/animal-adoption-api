@@ -1,8 +1,15 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 function Navbar() {
   const [aberto, setAberto] = useState(false);
+
+    const { sessao } = useAuth();
+
+    const inicial = sessao?.user?.name
+      ?.charAt(0)
+      .toUpperCase() || '?';
 
   function fecharMenu() {
     setAberto(false);
@@ -40,8 +47,21 @@ function Navbar() {
             </ul>
           </nav>
           <div className="auth-actions">
+
+            {sessao ? (<Link to="/perfil"
+                className="nav-profile" onClick={fecharMenu}
+              >
+                <span
+                  className="nav-avatar" aria-hidden="true"
+                >
+                  {inicial} </span>
+                <span>Meu perfil</span></Link>
+            ) : (
+            <>
             <Link className="btn btn-outline" to="/login" onClick={fecharMenu}>Entrar</Link>
             <Link className="btn btn-solid" to="/register" onClick={fecharMenu}>Registar</Link>
+            </>
+            )}
           </div>
         </div>
       </div>

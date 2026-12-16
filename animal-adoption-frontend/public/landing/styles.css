@@ -373,3 +373,58 @@ fieldset, legend, .filters-bar > * { max-width: 100%; }
   .header-menu nav { margin-inline: auto; }
   .nav-links { display: flex; gap: 1rem; flex-wrap: wrap; }
 }
+
+   /* PERFIL DO UTILIZADOR NA NAVBAR */
+.nav-profile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+
+  padding: 0.35rem 0.9rem 0.35rem 0.4rem;
+
+  background-color: var(--bg-quiz);
+  color: var(--brand-green-dark);
+
+  border: 1px solid var(--border-soft);
+  border-radius: 30px;
+
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 600;
+
+  transition: background-color 0.2s ease;
+}
+
+.nav-profile:hover {
+  background-color: #d7ece5;
+}
+
+.nav-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 36px;
+  height: 36px;
+
+  flex-shrink: 0;
+
+  background-color: var(--brand-green);
+  color: white;
+
+  border-radius: 50%;
+
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+/* Versão mobile */
+
+@media (max-width: 1023px) {
+  .nav-profile {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 0.5rem;
+  }
+}

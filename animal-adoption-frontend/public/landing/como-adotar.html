@@ -18,7 +18,7 @@
         class="menu-toggle"
         aria-expanded="false"
         aria-controls="menu-principal"
-        aria-label="Abrir menu de navegação"
+        aria-label="Menu de navegação"
       >
         <span class="hamburger-icon" aria-hidden="true"></span>
       </button>
@@ -30,6 +30,7 @@
             <li><a href="como-adotar.html" aria-current="page">Como adotar</a></li>
             <li><a href="quiz.html">Quiz</a></li>
             <li><a href="minhas-candidaturas.html">Candidaturas</a></li>
+            <li><a href="index.html#testemunhos">Testemunhos</a></li>
           </ul>
         </nav>
 
@@ -136,17 +137,9 @@
     </div>
   </footer>
 
+  <script src="menu.js"></script>
   <script>
-    const menuBtn = document.querySelector(".menu-toggle");
-    const menuBox = document.querySelector(".header-menu");
 
-    if (menuBtn && menuBox) {
-      menuBtn.addEventListener("click", () => {
-        const aberto = menuBtn.getAttribute("aria-expanded") === "true";
-        menuBtn.setAttribute("aria-expanded", String(!aberto));
-        menuBox.classList.toggle("is-open", !aberto);
-      });
-    }
 
     document.querySelectorAll(".faq-question").forEach((btn) => {
       btn.addEventListener("click", () => {

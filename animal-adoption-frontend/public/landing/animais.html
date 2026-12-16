@@ -12,17 +12,32 @@
   <header class="site-header">
     <div class="container header-bar">
       <a class="brand" href="index.html">Novo Lar</a>
-      <nav aria-label="Navegação principal">
-        <ul class="nav-links">
-          <li><a href="animais.html" aria-current="page">Animais</a></li>
-          <li><a href="como-adotar.html">Como adotar</a></li>
-          <li><a href="quiz.html">Quiz</a></li>
-          <li><a href="minhas-candidaturas.html">Candidaturas</a></li>
-        </ul>
-      </nav>
-      <div class="auth-actions">
-        <a class="btn btn-outline" href="auth.html?modo=login">Entrar</a>
-        <a class="btn btn-solid" href="auth.html?modo=registar">Registar</a>
+
+      <button
+        type="button"
+        class="menu-toggle"
+        aria-expanded="false"
+        aria-controls="menu-principal"
+        aria-label="Menu de navegação"
+      >
+        <span class="hamburger-icon" aria-hidden="true"></span>
+      </button>
+
+      <div class="header-menu" id="menu-principal">
+        <nav aria-label="Navegação principal">
+          <ul class="nav-links">
+            <li><a href="animais.html">Animais</a></li>
+            <li><a href="como-adotar.html">Como adotar</a></li>
+            <li><a href="quiz.html">Quiz</a></li>
+            <li><a href="minhas-candidaturas.html">Candidaturas</a></li>
+            <li><a href="index.html#testemunhos">Testemunhos</a></li>
+          </ul>
+        </nav>
+
+        <div class="auth-actions">
+          <a class="btn btn-outline" href="auth.html?modo=login">Entrar</a>
+          <a class="btn btn-solid" href="auth.html?modo=registar">Registar</a>
+        </div>
       </div>
     </div>
   </header>
@@ -63,6 +78,24 @@
     </div>
   </main>
 
+  <footer id="contactos" class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-col">
+        <h2>Morada</h2>
+        <p>Rua exemplo, Lisboa</p>
+      </div>
+      <div class="footer-col">
+        <h2>Horário</h2>
+        <p>Ter–Dom · 10h–18h</p>
+      </div>
+      <div class="footer-col">
+        <h2>Contactos</h2>
+        <p><a href="mailto:geral@novolar.pt">geral@novolar.pt</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="menu.js"></script>
   <script>
     const API_URL = "http://127.0.0.1:8000/api";
     const CORES = ["#d7ece5", "#e4e2f0", "#fde2c4"];

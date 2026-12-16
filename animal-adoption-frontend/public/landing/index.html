@@ -11,14 +11,14 @@
 
   <header class="site-header">
     <div class="container header-bar">
-      <a class="brand" href="index.html">Novo Lar</a>
+      <a class="brand" href="index.html" aria-current="page">Novo Lar</a>
 
       <button
         type="button"
         class="menu-toggle"
         aria-expanded="false"
         aria-controls="menu-principal"
-        aria-label="Abrir menu de navegação"
+        aria-label="Menu de navegação"
       >
         <span class="hamburger-icon" aria-hidden="true"></span>
       </button>
@@ -30,6 +30,7 @@
             <li><a href="como-adotar.html">Como adotar</a></li>
             <li><a href="quiz.html">Quiz</a></li>
             <li><a href="minhas-candidaturas.html">Candidaturas</a></li>
+            <li><a href="index.html#testemunhos">Testemunhos</a></li>
           </ul>
         </nav>
 
@@ -41,14 +42,14 @@
     </div>
   </header>
 
-  <main id="conteudo">
+  <main id="conteudo" class="home-page">
     <section class="hero container section-space" aria-labelledby="hero-title">
       <div class="hero-content">
         <h1 id="hero-title">Dá um lar a quem precisa</h1>
         <p class="hero-lead">Adota, não compres. Conhece os nossos animais no Novo Lar.</p>
         <div class="hero-cta">
-          <a class="btn btn-solid" href="/animals">Ver animais</a>          
-          <a class="btn btn-outline" href="quiz.html">Fazer o quiz</a>
+          <a class="btn btn-solid" href="/animals">Ver animais</a>
+          <a class="btn btn-outline" href="minhas-candidaturas.html">As minhas candidaturas</a>
         </div>
       </div>
 
@@ -80,54 +81,34 @@
     <section id="testemunhos" class="container section-space" aria-labelledby="video-title">
       <h2 id="video-title" class="section-heading">Histórias de adoção (vídeo)</h2>
 
-      <div class="video-layout">
-        <div class="video-box">
-          <video class="video-testemunho" controls preload="metadata">
-  <source src="/media/testemunho-max.mp4" type="video/mp4" />
-  <track
-    kind="captions"
-    src="/media/testemunho-max.vtt"
-    srclang="pt"
-    label="Português"
-    default
-  />
-  O seu navegador não suporta a reprodução de vídeo.
-</video>
-        </div>
-
-        <div class="video-notes">
-          <h3>Testemunho de um adotante</h3>
-          <p>Acompanha a adaptação do Bolt na sua nova família após a adoção no Novo Lar.</p>
-          <p class="meta">Legendas sincronizadas (WebVTT) · Controlos acessíveis por teclado</p>
-        </div>
-      </div>
+      <video class="video-testemunho" controls preload="metadata">
+        <source src="/media/testemunho-max.mp4" type="video/mp4" />
+        <track kind="captions" src="/media/testemunho-max.vtt" srclang="pt" label="Português" default />
+        O seu navegador não suporta a reprodução de vídeo.
+      </video>
     </section>
 
-    <section class="container section-space" aria-labelledby="quiz-banner-title">
-      <div class="quiz-banner">
-        <div>
-          <h2 id="quiz-banner-title">Quiz de pré-avaliação: estás pronto para adotar?</h2>
-          <p class="meta">5 perguntas · resultado imediato</p>
+<section class="container section-space" aria-labelledby="historias-title">
+      <div class="stories-header">
+        <h2 id="historias-title">Histórias de sucesso</h2>
+        <div class="carousel-controls">
+          <button type="button" class="btn btn-outline" aria-label="História anterior">‹</button>
+          <button type="button" class="btn btn-outline" aria-label="Próxima história">›</button>
         </div>
-        <a class="btn btn-solid" href="quiz.html">Começar</a>
       </div>
-    </section>
-
-    <section class="container section-space" aria-labelledby="historias-title">
-      <h2 id="historias-title" class="section-heading">Histórias de sucesso</h2>
 
       <div class="stories-grid">
-        <article class="story-card is-active">
+        <article class="story-card">
           <img src="/img/Beagle.jpg" alt="Cão Beagle após ser adotado pelo Novo Lar" />
           <h3>Bolt</h3>
           <p>Encontrou uma rotina tranquila com passeios diários e muito carinho.</p>
         </article>
-        <article class="story-card is-active">
+        <article class="story-card">
           <img src="/img/British Shorthair.jpg" alt="Gato British Shorthair adaptado à nova casa" />
           <h3>Mia</h3>
           <p>Adaptou-se logo nos primeiros dias e tornou-se a companhia inseparável da casa.</p>
         </article>
-        <article class="story-card is-active">
+        <article class="story-card">
           <img src="/img/German Shepherd.jpg" alt="Cão Pastor Alemão em passeio com a família" />
           <h3>Thor</h3>
           <p>Ganhou confiança passo a passo e agora faz parte de todas as viagens em família.</p>
@@ -153,19 +134,7 @@
     </div>
   </footer>
 
-  <script>
-    const menuBtn = document.querySelector(".menu-toggle");
-    const menuBox = document.querySelector(".header-menu");
-
-    if (menuBtn && menuBox) {
-      menuBtn.addEventListener("click", () => {
-        const aberto = menuBtn.getAttribute("aria-expanded") === "true";
-        menuBtn.setAttribute("aria-expanded", String(!aberto));
-        menuBox.classList.toggle("is-open", !aberto);
-      });
-    }
-  </script>
- 
-</section>
+  <script src="menu.js"></script>
+  <script src="historias.js"></script>
 </body>
 </html>

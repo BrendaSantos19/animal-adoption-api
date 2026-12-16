@@ -1,18 +1,5 @@
-// MENU DE NAVEGAÇÃO MOBILE
-const menuBtn = document.querySelector(".menu-toggle");
-const menuBox = document.querySelector(".header-menu");
-
-if (menuBtn && menuBox) {
-  menuBtn.addEventListener("click", () => {
-    const aberto = menuBtn.getAttribute("aria-expanded") === "true";
-
-    menuBtn.setAttribute("aria-expanded", String(!aberto));
-    menuBox.classList.toggle("is-open", !aberto);
-  });
-}
-
 // ELEMENTOS DO QUIZ
-const form = document.getElementById("quiz-form"); 
+const form = document.getElementById("quiz-form");
 const resultadoBox = document.getElementById("resultado-quiz");
 const btnLimpar = document.getElementById("btn-limpar-quiz");
 
@@ -20,8 +7,8 @@ const btnLimpar = document.getElementById("btn-limpar-quiz");
 const SEIS_MESES_MS = 180 * 24 * 60 * 60 * 1000;
 
 // SUBMISSÃO DO QUIZ
-form.addEventListener("submit", (evento) => { 
-  evento.preventDefault(); 
+form.addEventListener("submit", (evento) => {
+  evento.preventDefault();
 
   const respostas = [];
 
@@ -53,7 +40,7 @@ form.addEventListener("submit", (evento) => {
   }
 
   // Calcular a pontuação final
-  const pontuacao = respostas.reduce( 
+  const pontuacao = respostas.reduce(
     (soma, valor) => soma + valor,
     0
   );

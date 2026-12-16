@@ -36,7 +36,7 @@ function Home() {
   };
 
   return (
-    <main id="conteudo" className="home-page">
+    <div className="home-page">
       <section className="hero container">
         <div className="hero-content">
           <h1>Dá um lar a quem precisa</h1>
@@ -47,9 +47,9 @@ function Home() {
             <Link to="/animals" className="btn btn-primary">
               Ver animais
             </Link>
-            <Link to="/my-applications" className="btn btn-secondary">
+            <a href="/landing/minhas-candidaturas.html" className="btn btn-secondary">
               As minhas candidaturas
-            </Link>
+            </a>
           </div>
         </div>
 
@@ -57,14 +57,6 @@ function Home() {
           <img
             src={IMAGEM_INICIO}
             alt="Imagem inicial da plataforma de adoção Novo Lar"
-            style={{
-              width: "100%",
-              maxHeight: "320px",
-              objectFit: "cover",
-              objectPosition: "center 20%",
-              borderRadius: "12px",
-              display: "block",
-            }}
           />
         </div>
       </section>
@@ -83,10 +75,10 @@ function Home() {
           <span>voluntários</span>
         </div>
       </section>
-      
-      <section aria-labelledby="titulo-video-testemunho">
+
+      <section id="testemunhos" className="container" aria-labelledby="titulo-video-testemunho">
   <h2 id="titulo-video-testemunho">Histórias de adoção (vídeo)</h2>
-  <video controls preload="metadata" style={{ width: '100%', maxWidth: '560px', borderRadius: '12px' }}>
+  <video className="video-testemunho" controls preload="metadata">
     <source src="/media/testemunho-max.mp4" type="video/mp4" />
     <track
       kind="captions"
@@ -146,26 +138,7 @@ function Home() {
           })}
         </div>
       </section>
-
-      <footer className="site-footer">
-        <div className="container footer-grid">
-          <div>
-            <h3>Morada</h3>
-            <p>Rua exemplo, Lisboa</p>
-          </div>
-          <div>
-            <h3>Horário</h3>
-            <p>Ter–Dom · 10h–18h</p>
-          </div>
-          <div>
-            <h3>Contactos</h3>
-            <p>geral@novolar.pt</p>
-          </div>
-        </div>
-      </footer>
-
-      
-    </main>
+    </div>
   );
 }
 

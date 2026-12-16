@@ -1,55 +1,51 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 function Navbar() {
+  const [aberto, setAberto] = useState(false);
+
+  function fecharMenu() {
+    setAberto(false);
+  }
+
+  function aoPremirTecla(evento) {
+    if (evento.key === 'Escape' && aberto) {
+      fecharMenu();
+      evento.currentTarget.querySelector('.menu-toggle').focus();
+    }
+  }
+
   return (
-    <nav className="navbar" aria-label="Navegação principal">
-
-      {/* Logótipo e página inicial HTML */}
-      <div className="logo">
-        <a href="/landing/index.html">
-          NOVO LAR
-        </a>
+    <header className="site-header" onKeyDown={aoPremirTecla}>
+      <div className="container header-bar">
+        <a className="brand" href="/landing/index.html">Novo Lar</a>
+        <button
+          type="button"
+          className="menu-toggle"
+          aria-label="Menu de navegação"
+          aria-expanded={aberto}
+          aria-controls="menu-principal"
+          onClick={() => setAberto(!aberto)}
+        >
+          <span className="hamburger-icon" aria-hidden="true" />
+        </button>
+        <div className={aberto ? 'header-menu is-open' : 'header-menu'} id="menu-principal">
+          <nav aria-label="Navegação principal">
+            <ul className="nav-links">
+              <li><Link to="/animals" onClick={fecharMenu}>Animais</Link></li>
+              <li><a href="/landing/como-adotar.html">Como adotar</a></li>
+              <li><a href="/landing/quiz.html">Quiz</a></li>
+              <li><a href="/landing/minhas-candidaturas.html">Candidaturas</a></li>
+              <li><a href="/landing/index.html#testemunhos">Testemunhos</a></li>
+            </ul>
+          </nav>
+          <div className="auth-actions">
+            <Link className="btn btn-outline" to="/login" onClick={fecharMenu}>Entrar</Link>
+            <Link className="btn btn-solid" to="/register" onClick={fecharMenu}>Registar</Link>
+          </div>
+        </div>
       </div>
-
-      {/* Links de navegação */}
-      <div className="nav-links">
-
-        <Link to="/animals">
-          Animais
-        </Link>
-
-        <a href="/landing/como-adotar.html">
-          Como adotar
-        </a>
-
-        <a href="/landing/quiz.html">
-          Quiz
-        </a>
-
-        <a href="/landing/minhas-candidaturas.html">
-          Candidaturas
-        </a>
-
-        <a href="/landing/index.html#testemunhos">
-          Testemunhos
-        </a>
-
-      </div>
-
-      {/* Autenticação */}
-      <div className="auth-links">
-
-        <Link to="/login">
-          Entrar
-        </Link>
-
-        <Link to="/register" className="register-btn">
-          Registar
-        </Link>
-
-      </div>
-
-    </nav>
+    </header>
   );
 }
 

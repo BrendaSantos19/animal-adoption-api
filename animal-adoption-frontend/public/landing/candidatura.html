@@ -98,8 +98,9 @@
   </footer>
 
   <script src="menu.js"></script>
+  <script src="sessao.js"></script>
   <script>
-    const API_URL = "http://127.0.0.1:8000/api";
+
 
 
     const params = new URLSearchParams(window.location.search);
@@ -135,6 +136,14 @@
       evento.preventDefault();
       feedback.hidden = false;
 
+      const token = tokenAdotante(feedback);
+      if (!token) return;
+
+      if (!Number.isInteger(Number(animalId)) || Number(animalId) < 1) {
+        feedback.innerHTML = '<p role="alert">Primeiro, <a href="animais.html">escolhe um animal</a>.</p>';
+        return;
+      }
+
       if (!aptoNoQuiz) {
         feedback.innerHTML = `<p role="alert">Conclui o <a href="quiz.html">quiz de pré-avaliação</a> antes de submeter a candidatura.</p>`;
         return;
@@ -150,7 +159,7 @@
         return;
       }
 
-      const token = localStorage.getItem("token") || localStorage.getItem("authToken") || "";
+
       btnSubmeter.disabled = true;
       btnSubmeter.textContent = "A enviar...";
 
@@ -159,9 +168,7 @@
           Accept: "application/json",
           "Content-Type": "application/json"
         };
-        if (token) {
-          cabecalhos.Authorization = `Bearer ${token}`;
-        }
+        cabecalhos.Authorization = `Bearer ${token}`;
 
         const resp = await fetch(`${API_URL}/applications`, {
           method: "POST",
@@ -174,6 +181,7 @@
           })
         });
 
+        if (!verificarSessao(resp, token, feedback)) return;
         if (!resp.ok) {
           throw new Error(`HTTP ${resp.status}`);
         }

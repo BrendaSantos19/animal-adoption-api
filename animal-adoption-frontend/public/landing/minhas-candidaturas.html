@@ -66,22 +66,19 @@
   </footer>
 
   <script src="menu.js"></script>
+  <script src="sessao.js"></script>
   <script>
-    const API_URL = "http://127.0.0.1:8000/api";
+
 
 
     const estadoBox = document.getElementById("estado-candidaturas");
     const listaBox = document.getElementById("lista-candidaturas");
 
-    function obterToken() {
-      return localStorage.getItem("token") || localStorage.getItem("authToken") || "";
-    }
-
     function traduzirEstado(status) {
       const s = String(status || "").toLowerCase();
       if (s === "approved" || s === "aprovada") return { texto: "Aprovada", passo: 3 };
       if (s === "rejected" || s === "rejeitada") return { texto: "Rejeitada", passo: 2 };
-      if (s === "in_review" || s === "em analise" || s === "em análise") return { texto: "Em análise", passo: 2 };
+      if (s === "under-review" || s === "in_review" || s === "em analise" || s === "em análise") return { texto: "Em análise", passo: 2 };
       return { texto: "Submetida", passo: 1 };
     }
 
@@ -101,12 +98,8 @@
     }
 
     async function carregarCandidaturas() {
-      const token = obterToken();
-      if (!token) {
-        estadoBox.innerHTML = `<p role="alert">Inicia sessão para ver as tuas candidaturas (<a href="/login">Entrar</a>).</p>`;
-        listaBox.innerHTML = "";
-        return;
-      }
+      const token = tokenAdotante(estadoBox);
+      if (!token) return;
 
       estadoBox.innerHTML = `<p>A carregar candidaturas...</p>`;
 
@@ -117,6 +110,7 @@
             Authorization: `Bearer ${token}`
           }
         });
+        if (!verificarSessao(resp, token, estadoBox)) return;
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const json = await resp.json();
         const lista = Array.isArray(json) ? json : Array.isArray(json.data) ? json.data : [];
@@ -144,31 +138,11 @@
                   <span class="status-pill">${texto}</span>
                 </div>
                 ${renderizarLinhaTemporal(passo, texto)}
-                <button type="button" class="btn btn-outline" data-apagar="${item.id}">Cancelar candidatura</button>
               </article>
             `;
           })
           .join("");
 
-        listaBox.querySelectorAll("[data-apagar]").forEach((btn) => {
-          btn.addEventListener("click", async () => {
-            const id = btn.dataset.apagar;
-            if (!window.confirm("Tens a certeza de que queres cancelar esta candidatura?")) return;
-            try {
-              const del = await fetch(`${API_URL}/applications/${id}`, {
-                method: "DELETE",
-                headers: {
-                  Accept: "application/json",
-                  Authorization: `Bearer ${token}`
-                }
-              });
-              if (!del.ok) throw new Error(`HTTP ${del.status}`);
-              carregarCandidaturas();
-            } catch {
-              estadoBox.innerHTML = `<p role="alert">Não foi possível cancelar a candidatura.</p>`;
-            }
-          });
-        });
       } catch {
         estadoBox.innerHTML = `<p role="alert">Não foi possível carregar as candidaturas. Verifica se o servidor Laravel está ativo.</p>`;
       }

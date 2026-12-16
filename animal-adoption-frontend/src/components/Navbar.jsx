@@ -2,31 +2,53 @@ import { Link } from 'react-router-dom';
 
 function Navbar() {
   return (
-    <nav className="navbar">
+    <nav className="navbar" aria-label="Navegação principal">
+
+      {/* Logótipo e página inicial HTML */}
       <div className="logo">
-        <Link to="/">
+        <a href="/landing/index.html">
           NOVO LAR
-        </Link>
+        </a>
       </div>
 
+      {/* Links de navegação */}
       <div className="nav-links">
-        <Link to="/animals">Animais</Link>
 
-        <Link to="/my-applications">Candidaturas</Link>
-        
-        <a href="#">Quiz</a>
+        <Link to="/animals">
+          Animais
+        </Link>
 
-        <a href="#">Testemunhos</a>
+        <a href="/landing/como-adotar.html">
+          Como adotar
+        </a>
 
-       
+        <a href="/landing/quiz.html">
+          Quiz
+        </a>
+
+        <a href="/landing/minhas-candidaturas.html">
+          Candidaturas
+        </a>
+
+        <a href="/landing/index.html#testemunhos">
+          Testemunhos
+        </a>
+
       </div>
 
+      {/* Autenticação */}
       <div className="auth-links">
-        <Link to="/login">Entrar</Link>
+
+        <Link to="/login">
+          Entrar
+        </Link>
+
         <Link to="/register" className="register-btn">
           Registar
         </Link>
+
       </div>
+
     </nav>
   );
 }

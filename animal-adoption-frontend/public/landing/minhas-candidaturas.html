@@ -35,8 +35,8 @@
         </nav>
 
         <div class="auth-actions">
-          <a class="btn btn-outline" href="auth.html?modo=login">Entrar</a>
-          <a class="btn btn-solid" href="auth.html?modo=registar">Registar</a>
+          <a class="btn btn-outline" href="/login">Entrar</a>
+          <a class="btn btn-solid" href="/register">Registar</a>
         </div>
       </div>
     </div>
@@ -103,7 +103,7 @@
     async function carregarCandidaturas() {
       const token = obterToken();
       if (!token) {
-        estadoBox.innerHTML = `<p role="alert">Inicia sessão para ver as tuas candidaturas (<a href="auth.html?modo=login">Entrar</a>).</p>`;
+        estadoBox.innerHTML = `<p role="alert">Inicia sessão para ver as tuas candidaturas (<a href="/login">Entrar</a>).</p>`;
         listaBox.innerHTML = "";
         return;
       }

@@ -43,7 +43,12 @@
   </header>
 
   <main id="conteudo" class="container section-space">
-    <h1>As minhas candidaturas</h1>
+    <div class="header-bar">
+      <h1>As minhas candidaturas</h1>
+      <div id="acao-candidatura" hidden>
+        <a class="btn btn-solid" href="animais.html">Criar candidatura</a>
+      </div>
+    </div>
     <div id="estado-candidaturas" role="status" aria-live="polite" style="margin-bottom: 1rem;"></div>
     <div id="lista-candidaturas" style="display: grid; gap: 1rem;"></div>
   </main>
@@ -71,6 +76,8 @@
 
 
 
+    const LIMITE_ATIVAS = 3;
+    const acao = document.getElementById("acao-candidatura");
     const estadoBox = document.getElementById("estado-candidaturas");
     const listaBox = document.getElementById("lista-candidaturas");
 
@@ -98,6 +105,8 @@
     }
 
     async function carregarCandidaturas() {
+      acao.hidden = true;
+      listaBox.replaceChildren();
       const token = tokenAdotante(estadoBox);
       if (!token) return;
 
@@ -113,11 +122,24 @@
         if (!verificarSessao(resp, token, estadoBox)) return;
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const json = await resp.json();
-        const lista = Array.isArray(json) ? json : Array.isArray(json.data) ? json.data : [];
+        const lista = Array.isArray(json) ? json : json.data;
+        if (!Array.isArray(lista) || lista.some(item => typeof item?.status !== "string")) {
+          throw new Error("Resposta inválida da API");
+        }
 
-        estadoBox.innerHTML = "";
+        // O Laravel só conta candidaturas submetidas ou em análise.
+        const ativas = lista.filter(item =>
+          item.status === "submitted" || item.status === "under-review"
+        ).length;
+
+        const limiteAtingido = ativas >= LIMITE_ATIVAS;
+        estadoBox.textContent = limiteAtingido
+          ? "Atingiste o limite de 3 candidaturas ativas. Podes criar outra quando uma delas for concluída."
+          : `${ativas} de ${LIMITE_ATIVAS} candidaturas ativas`;
+        acao.hidden = limiteAtingido;
+
         if (!lista.length) {
-          listaBox.innerHTML = `<p>Ainda não tens candidaturas submetidas. <a href="animais.html">Ver animais</a>.</p>`;
+          listaBox.textContent = "Ainda não submeteste nenhuma candidatura.";
           return;
         }
 
@@ -144,11 +166,13 @@
           .join("");
 
       } catch {
+        acao.hidden = true;
         estadoBox.innerHTML = `<p role="alert">Não foi possível carregar as candidaturas. Verifica se o servidor Laravel está ativo.</p>`;
       }
     }
 
-    carregarCandidaturas();
+    // Recalcular também ao voltar à página pelo histórico do navegador.
+    window.addEventListener("pageshow", carregarCandidaturas);
   </script>
 </body>
 </html>

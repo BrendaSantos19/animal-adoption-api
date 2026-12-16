@@ -1,8 +1,12 @@
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import AuthLayout from '../components/AuthLayout';
 import { useState } from 'react';
 import { register } from '../services/api';
 
 function Register() {
+  const navigate = useNavigate();
+  const { iniciarSessao } = useAuth();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -11,20 +15,17 @@ function Register() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
 
   async function handleSubmit(event) {
     event.preventDefault();
 
     if (password !== passwordConfirmation) {
-      setSuccess('');
       setError('As palavras-passe não coincidem.');
       return;
     }
 
     setLoading(true);
     setError('');
-    setSuccess('');
 
     try {
       const data = await register(
@@ -35,16 +36,12 @@ function Register() {
         passwordConfirmation,
       );
 
-      localStorage.setItem(
-        'auth',
-        JSON.stringify({
-          token: data.data.token,
-          user: data.data.adopter,
-          role: 'adopter',
-        }),
-      );
-
-      setSuccess('Conta criada com sucesso.');
+      iniciarSessao({
+        token: data.data.token,
+        user: data.data.adopter,
+        role: 'adopter',
+      });
+      navigate('/', { replace: true });
     } catch {
       setError('Não foi possível criar a conta.');
     } finally {
@@ -126,7 +123,6 @@ function Register() {
         </div>
 
         {error && <p className="auth-error" role="alert">{error}</p>}
-        {success && <p className="auth-success" role="status">{success}</p>}
         <button className="btn" type="submit" disabled={loading}>
           {loading ? 'A criar...' : 'Criar conta'}
         </button>

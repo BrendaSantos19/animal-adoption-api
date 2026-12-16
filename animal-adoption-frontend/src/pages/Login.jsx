@@ -1,35 +1,29 @@
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import AuthLayout from '../components/AuthLayout';
 import { useState } from 'react';
 import { login } from '../services/api';
 
 function Login() {
+  const navigate = useNavigate();
+  const { iniciarSessao } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
 
   async function handleSubmit(event) {
     event.preventDefault();
 
     setLoading(true);
     setError('');
-    setSuccess('');
 
     try {
       const data = await login(email, password);
 
-      localStorage.setItem(
-        'auth',
-        JSON.stringify({
-          token: data.data.token,
-          user: data.data.user,
-          role: data.data.role,
-        }),
-      );
-
-      setSuccess('Login efetuado com sucesso.');
+      iniciarSessao(data.data);
+      navigate('/', { replace: true });
     } catch {
       setError('Não foi possível entrar. Verifica os teus dados e tenta novamente.');
     } finally {
@@ -69,7 +63,6 @@ function Login() {
         </div>
 
         {error && <p className="auth-error" role="alert">{error}</p>}
-        {success && <p className="auth-success" role="status">{success}</p>}
         <button className="btn" type="submit" disabled={loading}>
           {loading ? 'A entrar...' : 'Entrar'}
         </button>

@@ -92,3 +92,44 @@
     font: bold clamp(1.85rem, 3.2vw, 2.65rem)/1.08 Georgia, serif;
   }
 }
+
+/*   TERMINAR SESSÃO   */
+
+.profile-actions .btn-logout {
+  background-color: white;
+  color: #a52a2a;
+
+  border: 1.5px solid #a52a2a;
+  border-radius: 6px;
+
+  font-weight: 600;
+  cursor: pointer;
+
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.profile-actions .btn-logout:hover {
+  background-color: #a52a2a;
+  color: white;
+}
+
+.profile-actions .btn-logout:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.logout-error {
+  margin-top: 1rem;
+
+  padding: 0.85rem 1rem;
+
+  background-color: #fff0ed;
+  color: #922c25;
+
+  border-radius: 8px;
+
+  font-size: 0.95rem;
+  text-align: center;
+}

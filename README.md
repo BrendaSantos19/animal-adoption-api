@@ -399,6 +399,9 @@ definidos no enunciado.
 - Laravel Sanctum
 - Git e GitHub
 - Netlify
+- Alwaysdata (alojamento da API Laravel)
+- SQLite (base de dados)
+- Laravel Sanctum (autenticação por token)
 
 ## Estrutura do front-end
 
@@ -458,19 +461,75 @@ animal-adoption-frontend/
 
 ## Comunicação com a API
 
-A comunicação com a API Laravel é realizada através da Fetch API.
+A comunicação entre o front-end e a API REST desenvolvida em Laravel
+é realizada através da Fetch API, utilizando pedidos HTTP e respostas
+em formato JSON.
 
-As funções responsáveis pelos pedidos HTTP encontram-se
-centralizadas no ficheiro src/services/api.js para a aplicação React.
+Na aplicação React, as funções responsáveis pelos pedidos à API
+encontram-se centralizadas no ficheiro `src/services/api.js`.
 
-O endereço da API é configurado através da variável de ambiente
-VITE_API_URL.
+Nas páginas HTML estáticas, o endereço da API encontra-se centralizado
+no ficheiro `public/landing/config.js`.
 
-Exemplo de configuração para desenvolvimento local:
+### Ambientes de desenvolvimento e produção
+
+O projeto suporta a utilização da API local e da API alojada
+no Alwaysdata.
+
+| Ambiente | Endereço da API |
+|---|---|
+| Desenvolvimento local | `http://127.0.0.1:8000/api` |
+| Produção | `https://novolar-api.alwaysdata.net/api` |
+
+Na aplicação React, a seleção do endereço é realizada através
+da variável de ambiente `VITE_API_URL` e da identificação do
+ambiente de execução pelo Vite.
+
+Para utilizar a seleção automática, a variável pode permanecer
+vazia no ficheiro `.env` do front-end.
 
 ```env
-VITE_API_URL=http://127.0.0.1:8000/api
+VITE_API_URL=
 ```
+
+Nas páginas HTML estáticas, a seleção é realizada através do
+domínio e da porta de execução da aplicação.
+
+| Execução | API utilizada por defeito |
+|---|---|
+| Desenvolvimento local na porta 5173 | API local |
+| Pré-visualização da produção na porta 4173 | API online |
+| Aplicação publicada no Netlify | API online |
+
+A configuração das páginas HTML estáticas considera a porta 5173
+para desenvolvimento local. Caso seja utilizada outra porta,
+essas páginas recorrem à API online.
+
+### Alojamento da API
+
+A API Laravel encontra-se alojada no Alwaysdata e utiliza uma
+base de dados SQLite independente da base de dados local.
+
+Foram realizadas as seguintes configurações:
+
+- Configuração do PHP 8.5.
+- Instalação das dependências através do Composer.
+- Configuração do ambiente de produção do Laravel.
+- Criação da base de dados SQLite.
+- Execução das migrations.
+- Inserção inicial de oito animais através do AnimalSeeder.
+- Configuração da pasta pública do Laravel.
+- Disponibilização da API através de HTTPS.
+- Verificação inicial da comunicação entre diferentes origens (CORS).
+
+### Endereços públicos
+
+- [Estado da aplicação Laravel](https://novolar-api.alwaysdata.net/up)
+- [Listagem de animais](https://novolar-api.alwaysdata.net/api/animals)
+- [Exemplo de detalhe de um animal](https://novolar-api.alwaysdata.net/api/animals/1)
+
+As contas e candidaturas existentes na base de dados local
+não foram transferidas para o servidor de produção.
 
 ### Endpoints integrados
 
@@ -481,8 +540,12 @@ VITE_API_URL=http://127.0.0.1:8000/api
 | POST | /api/login | Autenticação |
 | POST | /api/register | Registo de adotante |
 | GET | /api/me | Consulta do perfil |
+| POST | /api/logout | Terminar sessão e revogar o token atual |
 | GET | /api/my-applications | Consulta de candidaturas em HTML |
 | POST | /api/applications | Submissão de candidaturas em HTML |
+
+Os pedidos protegidos utilizam o token de autenticação
+no cabeçalho HTTP `Authorization`, através do esquema Bearer.
 
 ## Autenticação e gestão de sessões
 
@@ -496,6 +559,17 @@ VITE_API_URL=http://127.0.0.1:8000/api
 - Apresentação diferenciada dos dados de adotantes e funcionários.
 - Atualização da Navbar React em função da sessão iniciada.
 - Utilização do Bearer Token nos pedidos protegidos implementados.
+- Implementação da funcionalidade de terminar sessão através do
+  endpoint `POST /api/logout`.
+- Revogação do token de autenticação atual através do Laravel Sanctum
+  quando o pedido de logout é concluído com sucesso.
+- Limpeza dos dados da sessão no navegador.
+- Atualização do estado de autenticação através do AuthContext.
+- Redirecionamento para a página inicial após terminar sessão.
+- Redirecionamento dos antigos acessos à página `auth.html`
+  para as páginas de login e registo desenvolvidas em React.
+- Partilha dos dados de autenticação entre React e as páginas
+  HTML de candidaturas através da chave `auth` do localStorage.
 
 ## Candidaturas
 
@@ -526,51 +600,156 @@ implementada na API Laravel.
 - Adaptação dos formulários de autenticação a diferentes dimensões
   de ecrã.
 
+## Testes e validação
+
+Durante o desenvolvimento foram realizados testes manuais
+no navegador, verificações de código e testes de comunicação
+com a API.
+
+| Teste | Estado |
+|---|---|
+| Navegação entre páginas HTML e React | Verificado |
+| Redirecionamento após terminar sessão | Verificado |
+| Compilação de produção com Vite | Verificado |
+| Disponibilidade pública da API Laravel | Verificado |
+| Consulta dos oito animais na API online | Verificado |
+| Consulta individual de um animal na API online | Verificado |
+| Seleção do endereço da API por ambiente | Verificado |
+| Carregamento dos animais na pré-visualização de produção | Verificado |
+| Redirecionamento da autenticação HTML para React | Verificado |
+| Comunicação CORS com a API | Verificação preliminar |
+| Registo e autenticação completos com a API online | Pendente |
+| Criação e consulta de candidaturas com a API online | Pendente |
+| Validação da nova versão publicada no Netlify | Pendente |
+| Testes finais de acessibilidade e responsividade | Pendente |
+
+A compilação de produção foi concluída com sucesso.
+A análise de código através do lint não apresentou erros,
+mantendo-se alguns avisos a rever.
+
 ## Execução local do front-end
 
-Com a API Laravel em execução, aceder à pasta do front-end:
+Aceder à pasta do front-end a partir da raiz do repositório.
 
 ```bash
 cd animal-adoption-frontend
 ```
 
-Instalar as dependências:
+Instalar as dependências.
 
 ```bash
 npm install
 ```
 
-Iniciar o servidor de desenvolvimento:
+### Desenvolvimento com a API local
+
+Iniciar a API Laravel num terminal separado, a partir da raiz
+do repositório, após a respetiva configuração.
+
+```bash
+php artisan serve
+```
+
+Na pasta do front-end, iniciar o servidor de desenvolvimento.
 
 ```bash
 npm run dev
 ```
 
-Verificar o código:
+Aceder ao endereço indicado pelo Vite, normalmente:
+
+```text
+http://localhost:5173
+```
+
+### Verificação do código
 
 ```bash
 npm run lint
 ```
 
-Gerar a versão de produção:
+### Pré-visualização da versão de produção
+
+Gerar a versão de produção.
 
 ```bash
 npm run build
 ```
 
+Iniciar a pré-visualização.
+
+```bash
+npm run preview
+```
+
+Aceder ao endereço indicado pelo Vite, normalmente:
+
+```text
+http://localhost:4173
+```
+
+Com a configuração automática da API, esta versão utiliza
+o servidor do Alwaysdata, permitindo testar a aplicação
+sem iniciar o Laravel localmente.
+
+Os registos e alterações efetuados nesta versão podem afetar
+a base de dados online.
+
+### Publicação
+
+- Front-end alojado no Netlify.
+- API Laravel alojada no Alwaysdata.
+- Base de dados SQLite alojada no servidor da API.
+- Pasta de publicação do front-end: `animal-adoption-frontend/dist`.
+
+O ficheiro `public/_redirects` permite o acesso direto às rotas
+da aplicação React no Netlify.
+
+A integração da versão mais recente do front-end publicado
+com a API online encontra-se em fase de validação.
+
 ## Funcionalidades em desenvolvimento
 
-- Terminar sessão através da API.
-- Edição e eliminação da conta.
+### Autenticação e perfil
+
+- Edição dos dados pessoais.
+- Eliminação da conta.
 - Proteção centralizada de rotas por tipo de utilizador.
+- Melhoria do tratamento de sessões expiradas.
+
+### Animais
+
 - Filtros e paginação na listagem React.
 - Apresentação do estado de disponibilidade dos animais.
-- Melhoria da página de detalhe e acesso à candidatura.
-- Migração das candidaturas para React.
+- Melhoria da página de detalhe.
+- Apresentação da imagem, descrição e características do animal.
+- Integração do botão de candidatura com o estado do animal.
+
+### Candidaturas
+
+- Migração das páginas de candidaturas para React.
+- Melhoria da apresentação das candidaturas do utilizador.
+- Consulta detalhada das candidaturas.
+- Cancelamento de candidaturas.
+- Revisão das validações e dos dados submetidos.
+
+### Quiz de pré-avaliação
+
 - Associação do resultado do quiz ao perfil do utilizador.
-- Dashboard e gestão de candidaturas pelo staff.
-- Disponibilização da API num servidor público.
-- Testes finais de acessibilidade e responsividade.
+- Registo e validação da validade da aptidão através da API.
+
+### Área de funcionários
+
+- Dashboard de gestão.
+- Gestão de animais e candidaturas.
+- Consulta de relatórios de adoção.
+
+### Interface e validação
+
+- Adaptação dos conteúdos e filtros à experiência mobile.
+- Melhorias de acessibilidade e legibilidade.
+- Validação completa da integração com a API online.
+- Testes finais da aplicação publicada no Netlify.
 
 
 ## **Trabalho Realizado (landing/ e Home.jsx)**
@@ -581,7 +760,7 @@ npm run build
   - Atualização das páginas estáticas da pasta `landing/` (`index.html`, `animais.html`, `como-adotar.html`, `quiz.html`, `detalhe.html`, `candidatura.html`, `minhas-candidaturas.html` e `auth.html`) com a identidade **Novo Lar** nos títulos e cabeçalhos.
   - Remoção de **Contactos** da barra de navegação superior (`<nav>`), mantendo morada, horário e contactos no rodapé (`<footer>`) no final das páginas, tal como na página inicial.
 - **Integração de `animais.html` com a API:**
-  - Ligação ao endpoint `GET /api/animals` (`http://127.0.0.1:8000/api`) para carregar a lista de animais a partir da API Laravel.
+  - Ligação ao endpoint `GET /api/animals` para carregar a lista de animais a partir da API Laravel, com seleção do servidor local ou do Alwaysdata através do ficheiro `config.js`.
   - Normalização dos campos devolvidos pelo `AnimalResource` (`breed`, `species`, `age`, `size`, `status` e fallback para `id` quando não existe `name`), filtros dinâmicos e gestão de favoritos em `localStorage`.
 - **Quiz de pré-avaliação em JavaScript puro (`quiz.html`):**
   - Implementação em JavaScript puro (DOM e eventos) com 5 perguntas de preparação para adoção, validação de respostas, cálculo de aptidão e validade de 180 dias guardada em `localStorage` do navegador, ainda sem associação individual à conta do utilizador.

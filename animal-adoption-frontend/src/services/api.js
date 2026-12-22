@@ -1,5 +1,14 @@
-const API_URL = import.meta.env.VITE_API_URL;// Onde é feito o pedido à API?
+// Endereço da API em ambiente de desenvolvimento
+const LOCAL_API_URL = 'http://127.0.0.1:8000/api';
 
+// Endereço da API alojada no Alwaysdata
+const PRODUCTION_API_URL = 'https://novolar-api.alwaysdata.net/api';
+
+// Seleciona o endereço da API de acordo com o ambiente
+const API_URL =
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.PROD ? PRODUCTION_API_URL : LOCAL_API_URL);
+  
 export async function getAnimals() {
   const response = await fetch(`${API_URL}/animals`);
 

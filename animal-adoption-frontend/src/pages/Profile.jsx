@@ -1,18 +1,26 @@
 import { useEffect, useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getProfile } from '../services/api';
+
 import '../css/profile.css';
 
 function Profile() {
-  const { sessao } = useAuth();
+  const { sessao, terminarSessao } = useAuth();
+
+  const navigate = useNavigate();
 
   const [perfil, setPerfil] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  // Estados do logout
+  const [saindo, setSaindo] = useState(false);
+  const [erroLogout, setErroLogout] = useState('');
+
   const token = sessao?.token;
 
+  // Carregar os dados do perfil
   useEffect(() => {
     if (!token) return;
 
@@ -47,11 +55,30 @@ function Profile() {
     };
   }, [token]);
 
-  // Impedir o acesso sem sessão iniciada
+  // Terminar sessão
+  async function handleLogout() {
+    setSaindo(true);
+    setErroLogout('');
+
+    try {
+      await terminarSessao();
+
+      navigate('/', { replace: true });
+    } catch {
+      setErroLogout(
+        'Não foi possível terminar a sessão. Verifica a ligação e tenta novamente.'
+      );
+    } finally {
+      setSaindo(false);
+    }
+  }
+
+  // Impedir o acesso sem autenticação
   if (!sessao) {
     return <Navigate to="/login" replace />;
   }
 
+  // Estado de carregamento
   if (loading) {
     return (
       <p className="profile-message" role="status">
@@ -60,19 +87,46 @@ function Profile() {
     );
   }
 
-  if (error) {
-    return (
-      <p className="profile-message" role="alert">
-        {error}
-      </p>
-    );
-  }
+  // Botão disponível para adotantes e funcionários
+  const botaoLogout = (
+    <button
+      type="button"
+      className="btn btn-logout"
+      onClick={handleLogout}
+      disabled={saindo}
+    >
+      {saindo ? 'A terminar sessão...' : 'Terminar sessão'}
+    </button>
+  );
 
-  if (!perfil) {
+  // Estado de erro
+  if (error || !perfil) {
     return (
-      <p className="profile-message">
-        Perfil não encontrado.
-      </p>
+      <section className="profile-page">
+
+        <div className="profile-card">
+
+          <div className="profile-content">
+
+            <p className="profile-message" role="alert">
+              {error || 'Perfil não encontrado.'}
+            </p>
+
+            <div className="profile-actions">
+              {botaoLogout}
+            </div>
+
+            {erroLogout && (
+              <p className="logout-error" role="alert">
+                {erroLogout}
+              </p>
+            )}
+
+          </div>
+
+        </div>
+
+      </section>
     );
   }
 
@@ -86,6 +140,7 @@ function Profile() {
       className="profile-page"
       aria-labelledby="profile-title"
     >
+
       <div className="profile-card">
 
         {/* Cabeçalho do perfil */}
@@ -133,23 +188,33 @@ function Profile() {
 
           </dl>
 
-          {/* Ações disponíveis para adotantes */}
-          {sessao.role === 'adopter' && (
-            <div className="profile-actions">
+          {/* Ações do utilizador */}
+          <div className="profile-actions">
 
+            {sessao.role === 'adopter' && (
               <a
                 href="/landing/minhas-candidaturas.html"
                 className="btn btn-solid"
               >
                 As minhas candidaturas
               </a>
+            )}
 
-            </div>
+            {botaoLogout}
+
+          </div>
+
+          {/* Mensagem de erro do logout */}
+          {erroLogout && (
+            <p className="logout-error" role="alert">
+              {erroLogout}
+            </p>
           )}
 
         </div>
 
       </div>
+
     </section>
   );
 }

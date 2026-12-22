@@ -86,3 +86,24 @@ export async function getProfile(token) {
 
   return data.data;
 }
+
+// Terminar sessão do utilizador
+export async function logout(token) {
+  const response = await fetch(`${API_URL}/logout`, {
+    method: 'POST',
+
+    headers: {
+      Accept: 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  // Se o token já não for válido, podemos limpar a sessão local
+  if (response.status === 401) {
+    return;
+  }
+
+  if (!response.ok) {
+    throw new Error('Não foi possível terminar a sessão.');
+  }
+}

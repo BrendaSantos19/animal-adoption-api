@@ -96,8 +96,9 @@
   </footer>
 
   <script src="menu.js"></script>
-  <script>
-    const API_URL = "http://127.0.0.1:8000/api";
+  <script src="config.js"></script>
+
+<script>
     const CORES = ["#d7ece5", "#e4e2f0", "#fde2c4"];
     const IMAGENS_LOCAIS = [
       "/img/Labrador Retriever.jpg",
@@ -235,7 +236,12 @@
       } catch {
         contagem.textContent = "0 resultados";
         grid.removeAttribute("aria-busy");
-        grid.innerHTML = `<p role="alert">Não foi possível carregar os animais da API. Verifica se o servidor Laravel está ativo em ${API_URL}.</p>`;
+        grid.innerHTML = `
+          <p role="alert">
+            Não foi possível carregar os animais neste momento.
+            Por favor, tenta novamente mais tarde.
+          </p>
+        `;
       }
     }
 

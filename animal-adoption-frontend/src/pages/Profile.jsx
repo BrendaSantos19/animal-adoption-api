@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getProfile } from '../services/api';
 
@@ -7,8 +7,6 @@ import '../css/profile.css';
 
 function Profile() {
   const { sessao, terminarSessao } = useAuth();
-
-  const navigate = useNavigate();
 
   const [perfil, setPerfil] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -62,20 +60,18 @@ function Profile() {
 
     try {
       await terminarSessao();
-
-      navigate('/', { replace: true });
     } catch {
       setErroLogout(
         'Não foi possível terminar a sessão. Verifica a ligação e tenta novamente.'
       );
-    } finally {
+
       setSaindo(false);
     }
   }
 
-  // Impedir o acesso sem autenticação
+  // Controlar o redirecionamento conforme o motivo da saída
   if (!sessao) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to={saindo ? '/' : '/login'} replace />;
   }
 
   // Estado de carregamento

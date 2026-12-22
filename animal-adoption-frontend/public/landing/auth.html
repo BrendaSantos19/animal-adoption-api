@@ -1,184 +1,50 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-PT">
+
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Conta | Novo Lar</title>
-  <link rel="stylesheet" href="styles.css" />
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>Autenticação | Novo Lar</title>
+
+  <link rel="stylesheet" href="styles.css">
 </head>
-<body id="topo">
-  <a class="skip-link" href="#conteudo">Saltar para o conteúdo</a>
 
-  <header class="site-header">
-    <div class="container header-bar">
-      <a class="brand" href="index.html">Novo Lar</a>
+<body>
 
-      <button
-        type="button"
-        class="menu-toggle"
-        aria-expanded="false"
-        aria-controls="menu-principal"
-        aria-label="Menu de navegação"
-      >
-        <span class="hamburger-icon" aria-hidden="true"></span>
-      </button>
+  <main>
+    <h1>Autenticação</h1>
 
-      <div class="header-menu" id="menu-principal">
-        <nav aria-label="Navegação principal">
-          <ul class="nav-links">
-            <li><a href="animais.html">Animais</a></li>
-            <li><a href="como-adotar.html">Como adotar</a></li>
-            <li><a href="quiz.html">Quiz</a></li>
-            <li><a href="minhas-candidaturas.html">Candidaturas</a></li>
-            <li><a href="index.html#testemunhos">Testemunhos</a></li>
-          </ul>
-        </nav>
+    <p role="status">
+      A redirecionar para a página de autenticação...
+    </p>
 
-        <div class="auth-actions">
-          <a class="btn btn-outline" href="/login">Entrar</a>
-          <a class="btn btn-solid" href="/register">Registar</a>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <main id="conteudo" class="container section-space">
-    <h1 id="titulo-auth">Entrar</h1>
-
-    <div class="hero-cta" style="margin-bottom: 1.25rem;">
-      <button type="button" class="btn btn-solid" id="tab-login">Entrar</button>
-      <button type="button" class="btn btn-outline" id="tab-registar">Registar</button>
-    </div>
-
-    <form id="form-auth" class="quiz-form" novalidate>
-      <label id="campo-nome" hidden>
-        <span>Nome completo</span>
-        <input type="text" id="auth-nome" name="name" autocomplete="name" />
-      </label>
-
-      <label>
-        <span>Email</span>
-        <input type="email" id="auth-email" name="email" autocomplete="email" required />
-      </label>
-
-      <label>
-        <span>Palavra-passe</span>
-        <input type="password" id="auth-password" name="password" autocomplete="current-password" required />
-      </label>
-
-      <div class="hero-cta" style="margin-top: 1.25rem;">
-        <button type="submit" class="btn btn-solid" id="btn-auth-submit">Entrar</button>
-        <a class="btn btn-outline" href="animais.html">Voltar aos animais</a>
-      </div>
-    </form>
-
-    <div id="feedback-auth" aria-live="polite" hidden style="margin-top: 1.25rem;"></div>
+    <p>
+      Se o redirecionamento não acontecer,
+      <a href="/login">entra na tua conta</a>
+      ou
+      <a href="/register">cria uma conta</a>.
+    </p>
   </main>
 
-  <footer id="contactos" class="site-footer">
-    <div class="container footer-grid">
-      <div class="footer-col">
-        <h2>Morada</h2>
-        <p>Rua exemplo, Lisboa</p>
-      </div>
-      <div class="footer-col">
-        <h2>Horário</h2>
-        <p>Ter–Dom · 10h–18h</p>
-      </div>
-      <div class="footer-col">
-        <h2>Contactos</h2>
-        <p><a href="mailto:geral@novolar.pt">geral@novolar.pt</a></p>
-      </div>
-    </div>
-  </footer>
-
-  <script src="menu.js"></script>
   <script>
-    const API_URL = "http://127.0.0.1:8000/api";
+    // Mantém a compatibilidade com os antigos links de autenticação
+    const parametros = new URLSearchParams(window.location.search);
 
+    const modo = parametros.get("modo");
 
-    const params = new URLSearchParams(window.location.search);
-    let modo = params.get("modo") === "registar" ? "registar" : "login";
+    // Encaminha o utilizador para a página React correspondente
+    const destino = modo === "registar"
+      ? "/register"
+      : "/login";
 
-    const tituloAuth = document.getElementById("titulo-auth");
-    const tabLogin = document.getElementById("tab-login");
-    const tabRegistar = document.getElementById("tab-registar");
-    const campoNome = document.getElementById("campo-nome");
-    const inputNome = document.getElementById("auth-nome");
-    const inputEmail = document.getElementById("auth-email");
-    const inputPassword = document.getElementById("auth-password");
-    const btnSubmit = document.getElementById("btn-auth-submit");
-    const formAuth = document.getElementById("form-auth");
-    const feedbackAuth = document.getElementById("feedback-auth");
-
-    function aplicarModo(novoModo) {
-      modo = novoModo;
-      const eRegistar = modo === "registar";
-      tituloAuth.textContent = eRegistar ? "Registar" : "Entrar";
-      document.title = `${eRegistar ? "Registar" : "Entrar"} | Novo Lar`;
-      campoNome.hidden = !eRegistar;
-      inputPassword.autocomplete = eRegistar ? "new-password" : "current-password";
-      btnSubmit.textContent = eRegistar ? "Criar conta" : "Entrar";
-      tabLogin.className = eRegistar ? "btn btn-outline" : "btn btn-solid";
-      tabRegistar.className = eRegistar ? "btn btn-solid" : "btn btn-outline";
-      feedbackAuth.hidden = true;
-      feedbackAuth.innerHTML = "";
-    }
-
-    tabLogin.addEventListener("click", () => aplicarModo("login"));
-    tabRegistar.addEventListener("click", () => aplicarModo("registar"));
-
-    formAuth.addEventListener("submit", async (evento) => {
-      evento.preventDefault();
-      feedbackAuth.hidden = false;
-
-      const name = inputNome.value.trim();
-      const email = inputEmail.value.trim();
-      const password = inputPassword.value;
-
-      if (!email || !password || (modo === "registar" && !name)) {
-        feedbackAuth.innerHTML = `<p role="alert">Preenche todos os campos obrigatórios.</p>`;
-        return;
-      }
-
-      btnSubmit.disabled = true;
-      btnSubmit.textContent = "A processar...";
-
-      try {
-        const endpoint = modo === "registar" ? "/register" : "/login";
-        const payload = modo === "registar" ? { name, email, password } : { email, password };
-
-        const resp = await fetch(`${API_URL}${endpoint}`, {
-          method: "POST",
-          headers: {
-            Accept: "application/json",
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(payload)
-        });
-
-        const json = await resp.json().catch(() => ({}));
-        if (!resp.ok) {
-          throw new Error(json.message || `HTTP ${resp.status}`);
-        }
-
-        const token = json.token || json.data?.token || json.access_token || "";
-        if (token) {
-          localStorage.setItem("token", token);
-        }
-
-        feedbackAuth.innerHTML = `
-          <p role="status">${modo === "registar" ? "Conta criada com sucesso." : "Sessão iniciada com sucesso."} <a href="animais.html">Ver animais</a></p>
-        `;
-      } catch (err) {
-        feedbackAuth.innerHTML = `<p role="alert">Não foi possível concluir o pedido (${err.message}).</p>`;
-      } finally {
-        btnSubmit.disabled = false;
-        btnSubmit.textContent = modo === "registar" ? "Criar conta" : "Entrar";
-      }
-    });
-
-    aplicarModo(modo);
+    window.location.replace(destino);
   </script>
+
 </body>
+
 </html>

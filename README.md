@@ -602,30 +602,148 @@ implementada na API Laravel.
 
 ## Testes e validação
 
-Durante o desenvolvimento foram realizados testes manuais
-no navegador, verificações de código e testes de comunicação
-com a API.
+Durante o desenvolvimento foram realizados testes funcionais manuais
+no navegador, testes de integração entre o front-end e a API Laravel,
+verificações de código e testes de compilação da aplicação.
 
-| Teste | Estado |
+Os testes tiveram como objetivo validar o percurso de um utilizador,
+desde o registo de uma conta até à submissão e consulta de candidaturas
+de adoção.
+
+### Ambiente de testes
+
+| Componente | Configuração |
 |---|---|
-| Navegação entre páginas HTML e React | Verificado |
-| Redirecionamento após terminar sessão | Verificado |
-| Compilação de produção com Vite | Verificado |
-| Disponibilidade pública da API Laravel | Verificado |
-| Consulta dos oito animais na API online | Verificado |
-| Consulta individual de um animal na API online | Verificado |
-| Seleção do endereço da API por ambiente | Verificado |
-| Carregamento dos animais na pré-visualização de produção | Verificado |
-| Redirecionamento da autenticação HTML para React | Verificado |
-| Comunicação CORS com a API | Verificação preliminar |
-| Registo e autenticação completos com a API online | Pendente |
-| Criação e consulta de candidaturas com a API online | Pendente |
-| Validação da nova versão publicada no Netlify | Pendente |
-| Testes finais de acessibilidade e responsividade | Pendente |
+| Front-end | React, Vite, HTML, CSS e JavaScript |
+| Execução do front-end | Pré-visualização da versão de produção |
+| Endereço de teste | http://localhost:4173 |
+| Backend | Laravel 13.9.0 |
+| PHP | 8.5 |
+| Alojamento da API | Alwaysdata |
+| Base de dados | SQLite |
+| Autenticação | Laravel Sanctum |
+| Ferramentas de verificação | DevTools, Network e Local Storage |
 
-A compilação de produção foi concluída com sucesso.
-A análise de código através do lint não apresentou erros,
-mantendo-se alguns avisos a rever.
+Os testes foram realizados com uma conta de demonstração e dados
+fictícios, utilizando a API alojada no servidor de produção.
+
+### Testes de infraestrutura e integração
+
+| Teste | Resultado |
+|---|---|
+| Disponibilidade pública da API Laravel | Aprovado |
+| Ligação à base de dados SQLite | Aprovado |
+| Execução das migrations | Aprovado |
+| Consulta dos oito animais iniciais | Aprovado |
+| Consulta individual de um animal | Aprovado |
+| Comunicação através de HTTPS | Aprovado |
+| Seleção da API conforme o ambiente de execução | Aprovado |
+| Integração das páginas HTML com a API online | Aprovado nos fluxos testados |
+| Integração da aplicação React com a API online | Aprovado nos fluxos testados |
+| Compilação de produção com Vite | Aprovado |
+| Comunicação CORS | Verificação preliminar concluída |
+| Análise de código com lint | Sem erros, com avisos a rever |
+
+### Testes funcionais
+
+| ID | Funcionalidade | Resultado | Observações |
+|---|---|---|---|
+| T01 | Consulta pública de animais | Aprovado | Listagem e detalhes obtidos através da API. |
+| T02 | Proteção dos endpoints sem autenticação | Aprovado | Os endpoints de perfil e candidaturas devolveram HTTP 401. |
+| T03 | Registo de adotante | Aprovado | Conta criada, sessão iniciada e redirecionamento para a página inicial. |
+| T04 | Registo com email duplicado | Parcial | Apresentada uma mensagem genérica de erro. Código HTTP por confirmar. |
+| T05 | Login com credenciais inválidas | Aprovado na interface | Email inexistente e palavra-passe incorreta apresentaram a mesma mensagem. |
+| T06 | Login com credenciais válidas | Aprovado | Autenticação concluída com HTTP 200. |
+| T07 | Consulta do perfil | Aprovado | Apresentação dos dados do utilizador autenticado. |
+| T08 | Persistência da sessão | Aprovado | A sessão foi mantida após atualização da página. |
+| T09 | Navegação entre HTML e React | Parcial | A sessão é partilhada, mas a navegação e o cabeçalho HTML necessitam de melhorias. |
+| T10 | Terminar sessão | Aprovado | HTTP 200, limpeza dos dados locais, atualização da navegação e redirecionamento. |
+| T11 | Consulta de candidaturas sem registos | Aprovado | Apresentação do estado vazio e do botão de criação. |
+| T12 | Candidatura sem quiz concluído | Aprovado no front-end | Submissão impedida pelo JavaScript. Falta validação no servidor. |
+| T13 | Realização do quiz de pré-avaliação | Aprovado no front-end | Validação de respostas, pontuação, aptidão e armazenamento local. |
+| T14 | Submissão de candidatura | Parcial | HTTP 201 e criação do registo. A análise do backend identificou dados adicionais do formulário que não são guardados. |
+| T15 | Consulta das candidaturas submetidas | Parcial | Registos apresentados e mantidos após atualização, mas com identificação incompleta dos animais. |
+| T16 | Candidatura a animais indisponíveis e adotados | Parcial | A API bloqueou os pedidos com HTTP 422. A interface permitiu a tentativa e apresentou uma mensagem genérica. |
+| T17 | Limite de três candidaturas ativas | Aprovado | A terceira candidatura foi aceite, o botão foi ocultado e a quarta candidatura foi bloqueada com HTTP 422. |
+| T18 | Candidatura duplicada ao mesmo animal | Reprovado | A API permitiu uma segunda candidatura ativa do mesmo adotante ao mesmo animal, devolvendo HTTP 201. |
+| T19 | Recuperação de candidaturas após novo login | Aprovado | As três candidaturas permaneceram associadas à conta. |
+| T20 | Recuperação da aptidão após novo login | Reprovado | O resultado do quiz foi eliminado no logout e não foi recuperado após nova autenticação. |
+
+### Validação do quiz de pré-avaliação
+
+Foram realizados testes adicionais ao funcionamento do quiz
+desenvolvido em JavaScript puro.
+
+| Cenário | Resultado |
+|---|---|
+| Questionário com respostas em falta | Submissão bloqueada |
+| Pontuação inferior ao mínimo exigido | Aptidão não concedida |
+| Pontuação igual ou superior a quatro respostas corretas | Aptidão concedida |
+| Apresentação da data de validade | Verificada |
+| Armazenamento no localStorage | Verificado |
+| Reconhecimento da aptidão pelo formulário de candidatura | Verificado |
+| Manutenção do resultado após atualizar a página | Verificada |
+| Recuperação da aptidão após terminar sessão | Por implementar |
+| Validação da aptidão diretamente na API | Por implementar |
+
+A validade do quiz é atualmente calculada para um período
+de 180 dias e armazenada no navegador.
+
+A associação do resultado à conta do adotante encontra-se
+prevista para uma próxima etapa de desenvolvimento.
+
+### Validação das regras de negócio das candidaturas
+
+| Regra | Estado atual |
+|---|---|
+| Exigir autenticação para consultar candidaturas | Implementada e testada |
+| Impedir a submissão de formulários incompletos | Implementada no front-end |
+| Exigir a aceitação dos termos | Implementada no front-end |
+| Exigir aptidão válida para adoção | Implementada apenas no front-end |
+| Impedir candidaturas a animais indisponíveis | Implementada e testada na API |
+| Impedir candidaturas a animais adotados | Implementada e testada na API |
+| Limitar cada adotante a três candidaturas ativas | Implementada e testada |
+| Impedir candidaturas ativas duplicadas | Por implementar |
+| Encerrar candidaturas concorrentes após aprovação | Por implementar |
+| Permitir o cancelamento de candidaturas | Por implementar |
+
+### Problemas identificados durante os testes
+
+- Apresentação de mensagens genéricas em diferentes situações de erro.
+- Inconsistências na navegação entre páginas HTML e React.
+- Falta de atualização do cabeçalho HTML conforme a sessão.
+- Existência de páginas com funcionalidades duplicadas.
+- Apresentação de estados dos animais em inglês.
+- Possibilidade de aceder ao formulário de animais indisponíveis.
+- Identificação incompleta dos animais nas candidaturas.
+- Ausência de persistência de alguns dados do formulário de candidatura.
+- Possibilidade de submeter candidaturas duplicadas ao mesmo animal.
+- Ausência de associação da aptidão do quiz à conta do adotante.
+- Ausência de validação da aptidão diretamente na API.
+
+### Melhorias previstas após os testes
+
+- Melhorar o tratamento das respostas de erro da API.
+- Uniformizar a navegação e a apresentação da sessão.
+- Apresentar publicamente apenas os animais disponíveis para adoção.
+- Impedir candidaturas duplicadas.
+- Melhorar a apresentação e a gestão das candidaturas.
+- Desativar a submissão quando não estiverem reunidas as condições necessárias.
+- Guardar e validar a aptidão do quiz através da API.
+- Rever as regras de aprovação e encerramento das candidaturas.
+
+### Testes pendentes
+
+- Repetição dos testes após correção dos problemas identificados.
+- Validação da versão mais recente publicada no Netlify.
+- Testes de edição e eliminação de conta.
+- Testes de cancelamento de candidaturas.
+- Testes da área de funcionários.
+- Testes das regras de aprovação e rejeição de candidaturas.
+- Testes de persistência da aptidão entre dispositivos.
+- Testes finais de acessibilidade com Lighthouse.
+- Testes de navegação por teclado.
+- Testes de responsividade em diferentes dispositivos e resoluções.
 
 ## Execução local do front-end
 
@@ -716,6 +834,8 @@ com a API online encontra-se em fase de validação.
 - Eliminação da conta.
 - Proteção centralizada de rotas por tipo de utilizador.
 - Melhoria do tratamento de sessões expiradas.
+- Melhoria das mensagens de validação e tratamento de erros da API.
+- Uniformização da navegação entre as páginas HTML e React.
 
 ### Animais
 
@@ -724,6 +844,9 @@ com a API online encontra-se em fase de validação.
 - Melhoria da página de detalhe.
 - Apresentação da imagem, descrição e características do animal.
 - Integração do botão de candidatura com o estado do animal.
+- Apresentação pública exclusiva dos animais disponíveis para adoção.
+- Consulta de animais de todos os estados através da área de staff.
+- Tradução dos estados, espécies e portes para português.
 
 ### Candidaturas
 
@@ -732,6 +855,13 @@ com a API online encontra-se em fase de validação.
 - Consulta detalhada das candidaturas.
 - Cancelamento de candidaturas.
 - Revisão das validações e dos dados submetidos.
+- Prevenção de candidaturas ativas duplicadas ao mesmo animal.
+- Apresentação dos dados do animal associado a cada candidatura.
+- Armazenamento da motivação apresentada pelo adotante.
+- Encerramento automático das restantes candidaturas ativas após adoção.
+- Prevenção de múltiplas aprovações para o mesmo animal.
+- Desativação do botão de candidatura quando não estiverem
+  reunidas as condições necessárias.
 
 ### Quiz de pré-avaliação
 

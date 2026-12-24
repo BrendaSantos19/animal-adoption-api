@@ -1,7 +1,13 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+} from 'react-router-dom';
 
 import Footer from '../components/Footer';
 import Navbar from '../components/Navbar';
+
+import ProtectedRoute from './ProtectedRoute';
 
 import Home from '../pages/Home';
 import Animals from '../pages/Animals';
@@ -15,6 +21,7 @@ function AppRouter() {
   return (
     <BrowserRouter>
 
+      {/* Acessibilidade através do teclado */}
       <a className="skip-link" href="#conteudo">
         Saltar para o conteúdo
       </a>
@@ -24,22 +31,52 @@ function AppRouter() {
       <main id="conteudo">
 
         <Routes>
-          <Route path="/" element={<Home />} />
 
-          <Route path="/animals" element={<Animals />} />
+          {/* Rotas públicas */}
+
+          <Route
+            path="/"
+            element={<Home />}
+          />
+
+          <Route
+            path="/animals"
+            element={<Animals />}
+          />
 
           <Route
             path="/animals/:id"
             element={<AnimalDetails />}
           />
 
-          <Route path="/login" element={<Login />} />
+          <Route
+            path="/login"
+            element={<Login />}
+          />
 
-          <Route path="/register" element={<Register />} />
+          <Route
+            path="/register"
+            element={<Register />}
+          />
 
-          <Route path="/perfil" element={<Profile />} />
+          {/* Rotas protegidas para utilizadores autenticados */}
 
-          <Route path="*" element={<NotFound />} />
+          <Route element={<ProtectedRoute />}>
+
+            <Route
+              path="/perfil"
+              element={<Profile />}
+            />
+
+          </Route>
+
+          {/* Página não encontrada */}
+
+          <Route
+            path="*"
+            element={<NotFound />}
+          />
+
         </Routes>
 
       </main>

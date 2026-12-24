@@ -1,135 +1,49 @@
-import { useEffect, useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { useState } from 'react';
+import { useOutletContext } from 'react-router-dom';
+
 import { useAuth } from '../context/AuthContext';
-import { getProfile } from '../services/api';
 
 import '../css/profile.css';
 
 function Profile() {
-  const { sessao, terminarSessao } = useAuth();
+  const { sessao } = useAuth();
 
-  const [perfil, setPerfil] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  // Dados disponibilizados pelo ProtectedRoute
+  const {
+    perfil,
+    sair,
+    saindo,
+  } = useOutletContext();
 
-  // Estados do logout
-  const [saindo, setSaindo] = useState(false);
   const [erroLogout, setErroLogout] = useState('');
 
-  const token = sessao?.token;
-
-  // Carregar os dados do perfil
-  useEffect(() => {
-    if (!token) return;
-
-    let ativo = true;
-
-    async function carregarPerfil() {
-      setLoading(true);
-      setError('');
-      setPerfil(null);
-
-      try {
-        const dados = await getProfile(token);
-
-        if (ativo) {
-          setPerfil(dados);
-        }
-      } catch (erro) {
-        if (ativo) {
-          setError(erro.message);
-        }
-      } finally {
-        if (ativo) {
-          setLoading(false);
-        }
-      }
+  // Terminar a sessão do utilizador
+  async function handleLogout() {
+    if (saindo) {
+      return;
     }
 
-    carregarPerfil();
-
-    return () => {
-      ativo = false;
-    };
-  }, [token]);
-
-  // Terminar sessão
-  async function handleLogout() {
-    setSaindo(true);
     setErroLogout('');
 
     try {
-      await terminarSessao();
+      await sair();
     } catch {
       setErroLogout(
         'Não foi possível terminar a sessão. Verifica a ligação e tenta novamente.'
       );
-
-      setSaindo(false);
     }
   }
 
-  // Controlar o redirecionamento conforme o motivo da saída
-  if (!sessao) {
-    return <Navigate to={saindo ? '/' : '/login'} replace />;
-  }
+  // Inicial apresentada no avatar
+  const inicial = perfil.name
+    ?.charAt(0)
+    .toUpperCase() || '?';
 
-  // Estado de carregamento
-  if (loading) {
-    return (
-      <p className="profile-message" role="status">
-        A carregar o perfil...
-      </p>
-    );
-  }
-
-  // Botão disponível para adotantes e funcionários
-  const botaoLogout = (
-    <button
-      type="button"
-      className="btn btn-logout"
-      onClick={handleLogout}
-      disabled={saindo}
-    >
-      {saindo ? 'A terminar sessão...' : 'Terminar sessão'}
-    </button>
-  );
-
-  // Estado de erro
-  if (error || !perfil) {
-    return (
-      <section className="profile-page">
-
-        <div className="profile-card">
-
-          <div className="profile-content">
-
-            <p className="profile-message" role="alert">
-              {error || 'Perfil não encontrado.'}
-            </p>
-
-            <div className="profile-actions">
-              {botaoLogout}
-            </div>
-
-            {erroLogout && (
-              <p className="logout-error" role="alert">
-                {erroLogout}
-              </p>
-            )}
-
-          </div>
-
-        </div>
-
-      </section>
-    );
-  }
-
-  const inicial = perfil.name?.charAt(0).toUpperCase() || '?';
-
+  // Apresentação do tipo de utilizador
   const tipoUtilizador =
-    sessao.role === 'staff' ? 'Funcionário' : 'Adotante';
+    sessao.role === 'staff'
+      ? 'Funcionário'
+      : 'Adotante';
 
   return (
     <section
@@ -142,7 +56,10 @@ function Profile() {
         {/* Cabeçalho do perfil */}
         <div className="profile-header">
 
-          <div className="profile-avatar" aria-hidden="true">
+          <div
+            className="profile-avatar"
+            aria-hidden="true"
+          >
             {inicial}
           </div>
 
@@ -184,7 +101,7 @@ function Profile() {
 
           </dl>
 
-          {/* Ações do utilizador */}
+          {/* Ações disponíveis no perfil */}
           <div className="profile-actions">
 
             {sessao.role === 'adopter' && (
@@ -196,13 +113,25 @@ function Profile() {
               </a>
             )}
 
-            {botaoLogout}
+            <button
+              type="button"
+              className="btn btn-logout"
+              onClick={handleLogout}
+              disabled={saindo}
+            >
+              {saindo
+                ? 'A terminar sessão...'
+                : 'Terminar sessão'}
+            </button>
 
           </div>
 
-          {/* Mensagem de erro do logout */}
+          {/* Erro ao terminar sessão */}
           {erroLogout && (
-            <p className="logout-error" role="alert">
+            <p
+              className="logout-error"
+              role="alert"
+            >
               {erroLogout}
             </p>
           )}

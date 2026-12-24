@@ -218,26 +218,26 @@ export async function register(
   );
 }
 
-// Obter os dados do utilizador autenticado
+// Obter e validar os dados do utilizador autenticado
 export async function getProfile(token) {
-  const response = await fetch(`${API_URL}/me`, {
-    method: 'GET',
+  const data = await pedidoApi(
+    '/me',
+    {
+      method: 'GET',
 
-    headers: {
-      Accept: 'application/json',
-      Authorization: `Bearer ${token}`,
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
     },
-  });
+    'profile'
+  );
 
-  if (response.status === 401) {
-    throw new Error('Sessão expirada. Inicia sessão novamente.');
+  // Confirma que a API devolveu um utilizador válido
+  if (data?.data?.id == null) {
+    throw new ApiError(
+      'Não foi possível obter os dados do utilizador.'
+    );
   }
-
-  if (!response.ok) {
-    throw new Error('Não foi possível carregar o perfil.');
-  }
-
-  const data = await response.json();
 
   return data.data;
 }

@@ -1,5 +1,6 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useState,
@@ -9,7 +10,7 @@ import { logout } from '../services/api';
 
 const AuthContext = createContext(null);
 
-// Verificar se os dados da sessão são válidos
+// Verifica a estrutura dos dados guardados no navegador
 function sessaoValida(dados) {
   return (
     typeof dados?.token === 'string' &&
@@ -19,10 +20,12 @@ function sessaoValida(dados) {
   );
 }
 
-// Recuperar a sessão guardada no navegador
+// Recupera a sessão guardada no navegador
 function lerSessao() {
   try {
-    const dados = JSON.parse(localStorage.getItem('auth'));
+    const dados = JSON.parse(
+      localStorage.getItem('auth')
+    );
 
     return sessaoValida(dados) ? dados : null;
   } catch {
@@ -30,10 +33,11 @@ function lerSessao() {
   }
 }
 
+// Disponibiliza a autenticação aos componentes React
 export function AuthProvider({ children }) {
   const [sessao, setSessao] = useState(lerSessao);
 
-  // Sincronizar a sessão entre páginas e separadores
+  // Sincroniza a sessão entre páginas e separadores
   useEffect(() => {
     function sincronizar() {
       setSessao(lerSessao());
@@ -48,7 +52,7 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
-  // Iniciar sessão
+  // Inicia a sessão do utilizador
   function iniciarSessao({ token, user, role }) {
     const dados = { token, user, role };
 
@@ -56,30 +60,43 @@ export function AuthProvider({ children }) {
       throw new Error('Dados de sessão incompletos.');
     }
 
-    localStorage.setItem('auth', JSON.stringify(dados));
+    localStorage.setItem(
+      'auth',
+      JSON.stringify(dados)
+    );
 
     setSessao(dados);
   }
 
-  // Terminar sessão
-  async function terminarSessao() {
-    if (!sessao) return;
+  // Limpa a sessão local quando o token deixa de ser válido
+  const limparSessao = useCallback((tokenAtual) => {
+    const sessaoGuardada = lerSessao();
 
-    const tokenAtual = sessao.token;
-
-    // Revogar o token na API Laravel
-    await logout(tokenAtual);
-
-    // Evitar apagar uma sessão diferente iniciada entretanto
-    if (lerSessao()?.token === tokenAtual) {
+    // Evita eliminar uma sessão diferente iniciada entretanto
+    if (sessaoGuardada?.token === tokenAtual) {
       localStorage.removeItem('auth');
 
-      // Limpar a pré-avaliação local do utilizador
+      // Limpeza temporária da aptidão guardada no navegador
       localStorage.removeItem('quizPreAvaliacao');
     }
 
-    // Atualizar o estado da aplicação
+    // Atualiza o estado de autenticação
     setSessao(lerSessao());
+  }, []);
+
+  // Termina a sessão por iniciativa do utilizador
+  async function terminarSessao() {
+    if (!sessao) {
+      return;
+    }
+
+    const tokenAtual = sessao.token;
+
+    // Solicita a revogação do token ao Laravel
+    await logout(tokenAtual);
+
+    // Remove os dados locais após a resposta da API
+    limparSessao(tokenAtual);
   }
 
   return (
@@ -88,6 +105,7 @@ export function AuthProvider({ children }) {
         sessao,
         iniciarSessao,
         terminarSessao,
+        limparSessao,
       }}
     >
       {children}
@@ -95,7 +113,7 @@ export function AuthProvider({ children }) {
   );
 }
 
-// Permitir o acesso ao contexto pelos componentes
+// Permite o acesso ao contexto pelos componentes
 export function useAuth() {
   const contexto = useContext(AuthContext);
 

@@ -132,72 +132,154 @@
       avisoQuiz.innerHTML = `<p>Pré-avaliação concluída e válida.</p>`;
     }
 
-    form.addEventListener("submit", async (evento) => {
-      evento.preventDefault();
-      feedback.hidden = false;
+// Submissão do formulário de candidatura
+form.addEventListener("submit", async (evento) => {
+  evento.preventDefault();
 
-      const token = tokenAdotante(feedback);
-      if (!token) return;
+  // Impede o envio repetido do formulário
+  if (btnSubmeter.disabled) {
+    return;
+  }
 
-      if (!Number.isInteger(Number(animalId)) || Number(animalId) < 1) {
-        feedback.innerHTML = '<p role="alert">Primeiro, <a href="animais.html">escolhe um animal</a>.</p>';
-        return;
-      }
+  // Limpa mensagens anteriores
+  feedback.hidden = false;
+  feedback.replaceChildren();
 
-      if (!aptoNoQuiz) {
-        feedback.innerHTML = `<p role="alert">Conclui o <a href="quiz.html">quiz de pré-avaliação</a> antes de submeter a candidatura.</p>`;
-        return;
-      }
+  // Verifica se o utilizador tem sessão iniciada
+  const token = tokenAdotante(feedback);
 
-      const nome = form.nome.value.trim();
-      const telefone = form.telefone.value.trim();
-      const motivo = form.motivo.value.trim();
-      const aceitou = form.aceitoTermos.checked;
+  if (!token) {
+    return;
+  }
 
-      if (!nome || !telefone || !motivo || !aceitou) {
-        feedback.innerHTML = `<p role="alert">Preenche todos os campos obrigatórios e aceita os termos.</p>`;
-        return;
-      }
+  // Verifica se foi selecionado um animal válido
+  if (!Number.isInteger(Number(animalId)) || Number(animalId) < 1) {
+    feedback.innerHTML = `
+      <p role="alert">
+        Primeiro, <a href="animais.html">escolhe um animal</a>.
+      </p>
+    `;
 
+    return;
+  }
 
-      btnSubmeter.disabled = true;
-      btnSubmeter.textContent = "A enviar...";
+  // Verifica novamente a validade do quiz no momento da submissão
+  if (!quizValido()) {
+    feedback.innerHTML = `
+      <p role="alert">
+        Precisas de concluir o
+        <a href="quiz.html">quiz de pré-avaliação</a>
+        com aprovação antes de submeter uma candidatura.
+      </p>
+    `;
 
-      try {
-        const cabecalhos = {
-          Accept: "application/json",
-          "Content-Type": "application/json"
-        };
-        cabecalhos.Authorization = `Bearer ${token}`;
+    return;
+  }
 
-        const resp = await fetch(`${API_URL}/applications`, {
-          method: "POST",
-          headers: cabecalhos,
-          body: JSON.stringify({
-            animal_id: animalId ? Number(animalId) : null,
-            applicant_name: nome,
-            phone: telefone,
-            notes: motivo
-          })
-        });
+  // Obtém os dados preenchidos no formulário
+  const nome = form.nome.value.trim();
+  const telefone = form.telefone.value.trim();
+  const motivo = form.motivo.value.trim();
+  const aceitou = form.aceitoTermos.checked;
 
-        if (!verificarSessao(resp, token, feedback)) return;
-        if (!resp.ok) {
-          throw new Error(`HTTP ${resp.status}`);
-        }
+  // Validação dos campos obrigatórios
+  if (!nome || !telefone || !motivo) {
+    mostrarErroCandidatura(
+      feedback,
+      "Preenche todos os campos obrigatórios."
+    );
 
-        feedback.innerHTML = `
-          <p role="status">Candidatura submetida com sucesso.</p>
-          <p><a class="btn btn-outline" href="minhas-candidaturas.html">Ver as minhas candidaturas</a></p>
-        `;
-        form.reset();
-      } catch {
-        feedback.innerHTML = `<p role="alert">Não foi possível submeter a candidatura. Verifica se iniciaste sessão e se a API está ativa.</p>`;
-      } finally {
-        btnSubmeter.disabled = false;
-        btnSubmeter.textContent = "Submeter candidatura";
-      }
+    return;
+  }
+
+  // Validação do número de telefone
+  if (!/^\d{9}$/.test(telefone)) {
+    mostrarErroCandidatura(
+      feedback,
+      "O número de telefone deve conter 9 dígitos."
+    );
+
+    return;
+  }
+
+  // Validação da aceitação dos termos
+  if (!aceitou) {
+    mostrarErroCandidatura(
+      feedback,
+      "Para submeteres a candidatura, precisas de aceitar os termos."
+    );
+
+    return;
+  }
+
+  // Desativa o botão durante o pedido à API
+  btnSubmeter.disabled = true;
+  btnSubmeter.textContent = "A enviar...";
+
+  try {
+    const resposta = await fetch(`${API_URL}/applications`, {
+      method: "POST",
+
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`
+      },
+
+      body: JSON.stringify({
+        animal_id: Number(animalId),
+        applicant_name: nome,
+        phone: telefone,
+        notes: motivo
+      })
     });
+
+    // Trata sessões expiradas e acessos não autorizados
+    if (!verificarSessao(resposta, token, feedback)) {
+      return;
+    }
+
+    // Identifica o motivo do erro devolvido pela API
+    if (!resposta.ok) {
+      const mensagem = await obterErroCandidatura(resposta);
+
+      mostrarErroCandidatura(feedback, mensagem);
+
+      return;
+    }
+
+    // Apresenta a confirmação de sucesso
+    feedback.innerHTML = `
+      <p role="status">
+        Candidatura submetida com sucesso.
+      </p>
+
+      <p>
+        <a
+          class="btn btn-outline"
+          href="minhas-candidaturas.html"
+        >
+          Ver as minhas candidaturas
+        </a>
+      </p>
+    `;
+
+    // Limpa os campos depois de uma submissão bem-sucedida
+    form.reset();
+
+  } catch {
+    // Trata falhas de ligação ao servidor
+    mostrarErroCandidatura(
+      feedback,
+      "Não foi possível confirmar a submissão. Verifica a ligação à Internet e consulta as tuas candidaturas antes de tentares novamente."
+    );
+
+  } finally {
+    // Repõe o estado normal do botão
+    btnSubmeter.disabled = false;
+    btnSubmeter.textContent = "Submeter candidatura";
+  }
+});
   </script>
 </body>
 </html>

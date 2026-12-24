@@ -119,9 +119,24 @@
             Authorization: `Bearer ${token}`
           }
         });
-        if (!verificarSessao(resp, token, estadoBox)) return;
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-        const json = await resp.json();
+
+      // Verifica se a sessão continua válida
+      if (!verificarSessao(resp, token, estadoBox)) {
+        return;
+      }
+
+      // Apresenta uma mensagem adequada ao erro devolvido pela API
+      if (!resp.ok) {
+        const mensagem = await obterErroCandidatura(resp);
+
+        mostrarErroCandidatura(estadoBox, mensagem);
+
+        return;
+      }
+
+      // Obtém as candidaturas devolvidas pela API
+      const json = await resp.json();
+
         const lista = Array.isArray(json) ? json : json.data;
         if (!Array.isArray(lista) || lista.some(item => typeof item?.status !== "string")) {
           throw new Error("Resposta inválida da API");
@@ -166,9 +181,18 @@
           .join("");
 
       } catch {
-        acao.hidden = true;
-        estadoBox.innerHTML = `<p role="alert">Não foi possível carregar as candidaturas. Verifica se o servidor Laravel está ativo.</p>`;
-      }
+      // Impede a criação de novas candidaturas enquanto
+      // não for possível confirmar o limite de candidaturas ativas
+      acao.hidden = true;
+
+      // Remove eventuais informações desatualizadas
+      listaBox.replaceChildren();
+
+      mostrarErroCandidatura(
+        estadoBox,
+        "Não foi possível carregar as tuas candidaturas. Verifica a ligação à Internet ou tenta novamente mais tarde."
+      );
+    }
     }
 
     // Recalcular também ao voltar à página pelo histórico do navegador.

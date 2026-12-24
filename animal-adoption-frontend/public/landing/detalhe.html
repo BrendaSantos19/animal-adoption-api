@@ -11,7 +11,7 @@
 
   <header class="site-header">
     <div class="container header-bar">
-      <a class="brand" href="index.html">Novo Lar</a>
+      <a class="brand" href="/">Novo Lar</a>
 
       <button
         type="button"
@@ -26,7 +26,7 @@
       <div class="header-menu" id="menu-principal">
         <nav aria-label="Navegação principal">
           <ul class="nav-links">
-            <li><a href="animais.html">Animais</a></li>
+            <li><a href="/animals">Animais</a></li>
             <li><a href="como-adotar.html">Como adotar</a></li>
             <li><a href="quiz.html">Quiz</a></li>
             <li><a href="minhas-candidaturas.html">Candidaturas</a></li>
@@ -43,7 +43,7 @@
   </header>
 
   <main id="conteudo" class="container section-space">
-    <p><a href="animais.html">← Voltar à lista de animais</a></p>
+    <p><a href="/animals">← Voltar à lista de animais</a></p>
     <div id="detalhe-animal" role="status" aria-busy="true">
       <p>A carregar detalhe do animal...</p>
     </div>
@@ -101,7 +101,7 @@
             <p><span class="status-pill">${a.status ?? ""}</span></p>
             <div class="hero-cta" style="margin-top: 1.25rem;">
               <a class="btn btn-solid" href="candidatura.html?animalId=${a.id ?? id}">Candidatar-me</a>
-              <a class="btn btn-outline" href="animais.html">Ver todos</a>
+              <a class="btn btn-outline" href="/animals">Ver todos</a>
             </div>
           </article>
         `;

@@ -5,27 +5,46 @@ import { useAuth } from '../context/AuthContext';
 function Navbar() {
   const [aberto, setAberto] = useState(false);
 
-    const { sessao } = useAuth();
+  const { sessao } = useAuth();
 
-    const inicial = sessao?.user?.name
-      ?.charAt(0)
-      .toUpperCase() || '?';
+  // Obtém a inicial do nome do utilizador autenticado
+  const inicial = sessao?.user?.name
+    ?.charAt(0)
+    .toUpperCase() || '?';
 
+  // Fecha o menu de navegação mobile
   function fecharMenu() {
     setAberto(false);
   }
 
+  // Permite fechar o menu através da tecla Escape
   function aoPremirTecla(evento) {
     if (evento.key === 'Escape' && aberto) {
       fecharMenu();
-      evento.currentTarget.querySelector('.menu-toggle').focus();
+
+      evento.currentTarget
+        .querySelector('.menu-toggle')
+        .focus();
     }
   }
 
   return (
-    <header className="site-header" onKeyDown={aoPremirTecla}>
+    <header
+      className="site-header"
+      onKeyDown={aoPremirTecla}
+    >
       <div className="container header-bar">
-        <a className="brand" href="/landing/index.html">Novo Lar</a>
+
+        {/* Logótipo e ligação à página inicial React */}
+        <Link
+          className="brand"
+          to="/"
+          onClick={fecharMenu}
+        >
+          Novo Lar
+        </Link>
+
+        {/* Botão do menu mobile */}
         <button
           type="button"
           className="menu-toggle"
@@ -34,34 +53,98 @@ function Navbar() {
           aria-controls="menu-principal"
           onClick={() => setAberto(!aberto)}
         >
-          <span className="hamburger-icon" aria-hidden="true" />
+          <span
+            className="hamburger-icon"
+            aria-hidden="true"
+          />
         </button>
-        <div className={aberto ? 'header-menu is-open' : 'header-menu'} id="menu-principal">
+
+        {/* Menu principal */}
+        <div
+          className={
+            aberto
+              ? 'header-menu is-open'
+              : 'header-menu'
+          }
+          id="menu-principal"
+        >
           <nav aria-label="Navegação principal">
             <ul className="nav-links">
-              <li><Link to="/animals" onClick={fecharMenu}>Animais</Link></li>
-              <li><a href="/landing/como-adotar.html">Como adotar</a></li>
-              <li><a href="/landing/quiz.html">Quiz</a></li>
-              <li><a href="/landing/minhas-candidaturas.html">Candidaturas</a></li>
-              <li><a href="/landing/index.html#testemunhos">Testemunhos</a></li>
+
+              <li>
+                <Link
+                  to="/animals"
+                  onClick={fecharMenu}
+                >
+                  Animais
+                </Link>
+              </li>
+
+              <li>
+                <a href="/landing/como-adotar.html">
+                  Como adotar
+                </a>
+              </li>
+
+              <li>
+                <a href="/landing/quiz.html">
+                  Quiz
+                </a>
+              </li>
+
+              <li>
+                <a href="/landing/minhas-candidaturas.html">
+                  Candidaturas
+                </a>
+              </li>
+
+              <li>
+                <a href="/landing/index.html#testemunhos">
+                  Testemunhos
+                </a>
+              </li>
+
             </ul>
           </nav>
+
+          {/* Área de autenticação */}
           <div className="auth-actions">
 
-            {sessao ? (<Link to="/perfil"
-                className="nav-profile" onClick={fecharMenu}
+            {sessao ? (
+              <Link
+                to="/perfil"
+                className="nav-profile"
+                onClick={fecharMenu}
               >
                 <span
-                  className="nav-avatar" aria-hidden="true"
+                  className="nav-avatar"
+                  aria-hidden="true"
                 >
-                  {inicial} </span>
-                <span>Meu perfil</span></Link>
+                  {inicial}
+                </span>
+
+                <span>Meu perfil</span>
+              </Link>
             ) : (
-            <>
-            <Link className="btn btn-outline" to="/login" onClick={fecharMenu}>Entrar</Link>
-            <Link className="btn btn-solid" to="/register" onClick={fecharMenu}>Registar</Link>
-            </>
+              <>
+                <Link
+                  className="btn btn-outline"
+                  to="/login"
+                  onClick={fecharMenu}
+                >
+                  Entrar
+                </Link>
+
+                <Link
+                  className="btn btn-solid"
+                  to="/register"
+                  onClick={fecharMenu}
+                >
+                  Registar
+                </Link>
+              </>
             )}
+
           </div>
         </div>
       </div>

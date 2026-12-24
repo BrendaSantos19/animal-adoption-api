@@ -11,7 +11,7 @@
 
   <header class="site-header">
     <div class="container header-bar">
-      <a class="brand" href="index.html">Novo Lar</a>
+      <a class="brand" href="/">Novo Lar</a>
 
       <button
         type="button"
@@ -26,7 +26,7 @@
       <div class="header-menu" id="menu-principal">
         <nav aria-label="Navegação principal">
           <ul class="nav-links">
-            <li><a href="animais.html">Animais</a></li>
+            <li><a href="/animals">Animais</a></li>
             <li><a href="como-adotar.html">Como adotar</a></li>
             <li><a href="quiz.html">Quiz</a></li>
             <li><a href="minhas-candidaturas.html">Candidaturas</a></li>
@@ -73,7 +73,7 @@
 
       <div class="hero-cta" style="margin-top: 1.25rem;">
         <button type="submit" class="btn btn-solid" id="btn-submeter-candidatura">Submeter candidatura</button>
-        <a class="btn btn-outline" href="animais.html">Cancelar</a>
+        <a class="btn btn-outline" href="/animals">Cancelar</a>
       </div>
     </form>
 
@@ -156,7 +156,7 @@ form.addEventListener("submit", async (evento) => {
   if (!Number.isInteger(Number(animalId)) || Number(animalId) < 1) {
     feedback.innerHTML = `
       <p role="alert">
-        Primeiro, <a href="animais.html">escolhe um animal</a>.
+        Primeiro, <a href="/animals">escolhe um animal</a>.
       </p>
     `;
 

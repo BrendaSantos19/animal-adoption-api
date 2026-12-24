@@ -442,22 +442,85 @@ animal-adoption-frontend/
 
 | Componente | Responsabilidade |
 |---|---|
-| Navbar.jsx | Navegação principal e menu responsivo |
+| Navbar.jsx | Navegação principal, menu responsivo e apresentação da sessão |
 | Footer.jsx | Rodapé comum às páginas React |
-| AnimalCard.jsx | Apresentação individual dos animais |
+| AnimalCard.jsx | Apresentação individual dos animais e acesso aos detalhes |
 | AuthLayout.jsx | Estrutura visual partilhada pelo login e registo |
+| ProtectedRoute.jsx | Validação da sessão e controlo de acesso às rotas privadas |
+
+### Gestão de estado e serviços
+
+| Ficheiro | Responsabilidade |
+|---|---|
+| AuthContext.jsx | Gestão centralizada da autenticação e sincronização da sessão |
+| AppRouter.jsx | Organização das rotas públicas e protegidas |
+| api.js | Comunicação com a API Laravel e tratamento de respostas HTTP |
+| config.js | Configuração do endereço da API nas páginas HTML |
+| sessao.js | Gestão da sessão e tratamento de erros das candidaturas em HTML |
 
 ## Rotas React
 
-| Rota | Página |
-|---|---|
-| / | Página inicial |
-| /animals | Listagem de animais |
-| /animals/:id | Detalhe de um animal |
-| /login | Autenticação |
-| /register | Registo de utilizador |
-| /perfil | Perfil do utilizador autenticado |
-| * | Página não encontrada |
+A navegação da aplicação React é gerida através do React Router,
+com separação entre rotas públicas e rotas protegidas.
+
+| Rota | Página | Acesso |
+|---|---|---|
+| `/` | Página inicial | Público |
+| `/animals` | Listagem de animais | Público |
+| `/animals/:id` | Detalhes de um animal | Público |
+| `/login` | Autenticação | Público |
+| `/register` | Registo de utilizador | Público |
+| `/perfil` | Perfil do utilizador | Autenticado |
+| `*` | Página não encontrada | Público |
+
+### Integração entre HTML e React
+
+A aplicação React funciona como ponto principal de navegação,
+mantendo a integração com páginas estáticas desenvolvidas
+em HTML, CSS e JavaScript puro.
+
+Foram implementadas as seguintes alterações:
+
+- Redirecionamento do logótipo Novo Lar para a página inicial React.
+- Uniformização dos links de acesso à listagem de animais.
+- Utilização do componente Link do React Router na navegação interna.
+- Utilização de ligações HTML na transição entre React e páginas estáticas.
+- Preservação do acesso às páginas Como adotar, Quiz e Testemunhos.
+- Integração dos detalhes React com o formulário de candidatura HTML.
+- Transmissão do identificador do animal através do parâmetro animalId.
+- Regresso à listagem React ao cancelar uma candidatura.
+
+Algumas páginas HTML mantêm-se temporariamente disponíveis enquanto
+as respetivas funcionalidades são migradas para React.
+
+### Proteção das rotas
+
+Foi desenvolvido o componente reutilizável `ProtectedRoute.jsx`
+para centralizar o controlo de acesso às páginas privadas da SPA.
+
+O componente realiza as seguintes operações:
+
+- Verificação da existência de uma sessão.
+- Validação do token através do endpoint GET /api/me.
+- Apresentação de um estado de carregamento durante a validação.
+- Redirecionamento para o login quando não existe sessão.
+- Limpeza dos dados locais quando a API devolve HTTP 401.
+- Apresentação de uma mensagem de erro em caso de falha de ligação.
+- Possibilidade de repetir a validação sem perder a sessão.
+- Distinção entre logout voluntário e sessão inválida.
+- Verificação opcional dos tipos de utilizador autorizados.
+
+A utilização de Outlet e useOutletContext permite disponibilizar
+às páginas protegidas os dados já obtidos durante a validação,
+evitando a repetição desnecessária de pedidos à API.
+
+Atualmente, a proteção centralizada encontra-se aplicada à página
+de perfil. A estrutura está preparada para receber futuras rotas
+exclusivas de adotantes e funcionários.
+
+A autorização dos pedidos protegidos continua a ser validada
+no servidor através dos mecanismos de autenticação e autorização
+do Laravel.
 
 ## Comunicação com a API
 
@@ -547,6 +610,58 @@ não foram transferidas para o servidor de produção.
 Os pedidos protegidos utilizam o token de autenticação
 no cabeçalho HTTP `Authorization`, através do esquema Bearer.
 
+### Tratamento de erros da API
+
+Foi implementado um mecanismo centralizado de tratamento de erros
+para os pedidos de autenticação, registo e consulta do perfil
+na aplicação React.
+
+No ficheiro `src/services/api.js` foram desenvolvidas as seguintes
+funções e estruturas:
+
+| Elemento | Responsabilidade |
+|---|---|
+| ApiError | Representação de erros identificados pela aplicação |
+| pedidoApi() | Execução dos pedidos HTTP e interpretação das respostas |
+| obterMensagemErro() | Conversão dos códigos HTTP em mensagens compreensíveis |
+| obterErroValidacao() | Identificação dos erros de validação dos formulários |
+
+Os pedidos utilizam o cabeçalho `Accept: application/json`
+para solicitar respostas em formato JSON.
+
+Nas páginas HTML de candidaturas foram implementadas funções
+específicas no ficheiro `sessao.js` para interpretar os erros
+devolvidos pela API e apresentar mensagens acessíveis ao utilizador.
+
+#### Tratamento dos principais códigos HTTP
+
+| Código | Significado | Tratamento previsto na interface |
+|---|---|---|
+| 200 | Pedido concluído | Apresentação dos dados solicitados |
+| 201 | Registo criado | Confirmação da operação |
+| 400 | Pedido inválido | Indicação para verificar os dados |
+| 401 | Não autenticado | Credenciais inválidas ou necessidade de nova autenticação |
+| 403 | Acesso proibido | Informação sobre falta de permissão |
+| 404 | Recurso não encontrado | Informação de indisponibilidade do recurso |
+| 409 | Conflito | Tratamento de conflitos previstos nas candidaturas |
+| 422 | Erro de validação | Apresentação do motivo da rejeição do pedido |
+| 429 | Demasiados pedidos | Indicação para aguardar antes de repetir |
+| 5xx | Erro no servidor | Informação de indisponibilidade temporária |
+
+Foram ainda implementadas melhorias na validação dos formulários:
+
+- Identificação de emails já registados.
+- Validação dos campos obrigatórios.
+- Confirmação da palavra-passe.
+- Validação do número de telefone no front-end.
+- Distinção entre erros de validação e falhas de comunicação.
+- Apresentação de mensagens específicas para animais indisponíveis
+  ou adotados.
+- Apresentação do motivo de bloqueio quando é atingido o limite
+  de candidaturas ativas.
+- Validação individual da aceitação dos termos.
+- Nova verificação da validade do quiz no momento da submissão.
+
 ## Autenticação e gestão de sessões
 
 - Implementação dos formulários de login e registo.
@@ -554,7 +669,9 @@ no cabeçalho HTTP `Authorization`, através do esquema Bearer.
 - Validação de campos obrigatórios e confirmação da palavra-passe.
 - Armazenamento do token, utilizador e tipo de conta no localStorage.
 - Centralização dos dados da sessão através da Context API do React.
-- Redirecionamento para a página inicial após autenticação ou registo.
+- Redirecionamento para a página inicial após login normal ou registo.
+- Regresso à página de perfil após autenticação quando o utilizador
+  tentou aceder previamente a essa página sem sessão.
 - Consulta dos dados pessoais através do endpoint GET /api/me.
 - Apresentação diferenciada dos dados de adotantes e funcionários.
 - Atualização da Navbar React em função da sessão iniciada.
@@ -571,6 +688,41 @@ no cabeçalho HTTP `Authorization`, através do esquema Bearer.
 - Partilha dos dados de autenticação entre React e as páginas
   HTML de candidaturas através da chave `auth` do localStorage.
 
+## Listagem e detalhes dos animais
+
+A aplicação React permite consultar a listagem de animais
+e aceder aos detalhes individuais através de rotas dinâmicas.
+
+A página `AnimalDetails.jsx` utiliza o identificador recebido
+através de useParams para consultar o endpoint GET /api/animals/{id}.
+
+### Funcionalidades implementadas
+
+- Consulta dos dados individuais do animal através da API.
+- Apresentação da raça, espécie, idade, porte e estado.
+- Tradução das espécies, portes e estados para português
+  na página de detalhe React.
+- Apresentação da idade com singular e plural.
+- Tratamento dos estados de carregamento e erro.
+- Navegação de regresso à listagem React.
+- Apresentação do botão de candidatura para animais disponíveis.
+- Desativação do botão para animais indisponíveis ou adotados.
+- Apresentação de mensagens específicas conforme o estado do animal.
+- Encaminhamento para o formulário HTML com o identificador
+  do animal selecionado.
+
+### Estados dos animais
+
+| Estado na API | Apresentação nos detalhes React | Candidatura |
+|---|---|---|
+| available | Disponível | Permitida conforme as restantes validações |
+| unavailable | Indisponível | Botão desativado |
+| adopted | Adotado | Botão desativado |
+
+A apresentação da fotografia, a descrição individual dos animais,
+os filtros, a paginação e a separação da listagem pública da área
+de gestão encontram-se em desenvolvimento.
+
 ## Candidaturas
 
 As páginas de consulta e submissão de candidaturas encontram-se
@@ -586,6 +738,16 @@ Foram realizadas as seguintes melhorias:
   menos de três candidaturas ativas.
 - Validação da existência de um animal selecionado antes da submissão.
 - Tratamento de respostas de sessão expirada e acesso não autorizado.
+- Implementação da função limparSessao() para centralizar a remoção
+  dos dados locais de autenticação.
+- Utilização de useCallback para manter uma referência estável
+  à função de limpeza da sessão.
+- Validação da sessão através da API antes de apresentar o perfil.
+- Preservação da sessão em caso de falha temporária de comunicação.
+- Utilização de useLocation para identificar a origem do pedido
+  de autenticação.
+- Utilização de Navigate para controlar redirecionamentos.
+- Reutilização dos dados do perfil através de useOutletContext.
 
 Para efeitos do limite de três candidaturas, são considerados
 os estados submitted e under-review, de acordo com a regra
@@ -651,23 +813,54 @@ fictícios, utilizando a API alojada no servidor de produção.
 | T01 | Consulta pública de animais | Aprovado | Listagem e detalhes obtidos através da API. |
 | T02 | Proteção dos endpoints sem autenticação | Aprovado | Os endpoints de perfil e candidaturas devolveram HTTP 401. |
 | T03 | Registo de adotante | Aprovado | Conta criada, sessão iniciada e redirecionamento para a página inicial. |
-| T04 | Registo com email duplicado | Parcial | Apresentada uma mensagem genérica de erro. Código HTTP por confirmar. |
+| T04 | Registo com email duplicado | Aprovado após correção | Inicialmente apresentava uma mensagem genérica. Após a correção, a API devolveu HTTP 422 e foi apresentada uma mensagem específica de email já registado. |
 | T05 | Login com credenciais inválidas | Aprovado na interface | Email inexistente e palavra-passe incorreta apresentaram a mesma mensagem. |
 | T06 | Login com credenciais válidas | Aprovado | Autenticação concluída com HTTP 200. |
 | T07 | Consulta do perfil | Aprovado | Apresentação dos dados do utilizador autenticado. |
 | T08 | Persistência da sessão | Aprovado | A sessão foi mantida após atualização da página. |
-| T09 | Navegação entre HTML e React | Parcial | A sessão é partilhada, mas a navegação e o cabeçalho HTML necessitam de melhorias. |
+| T09 | Navegação entre HTML e React | Parcial | A navegação principal foi uniformizada e o regresso à página inicial React foi corrigido e testado. A atualização dinâmica do cabeçalho HTML permanece pendente. |
 | T10 | Terminar sessão | Aprovado | HTTP 200, limpeza dos dados locais, atualização da navegação e redirecionamento. |
 | T11 | Consulta de candidaturas sem registos | Aprovado | Apresentação do estado vazio e do botão de criação. |
 | T12 | Candidatura sem quiz concluído | Aprovado no front-end | Submissão impedida pelo JavaScript. Falta validação no servidor. |
 | T13 | Realização do quiz de pré-avaliação | Aprovado no front-end | Validação de respostas, pontuação, aptidão e armazenamento local. |
 | T14 | Submissão de candidatura | Parcial | HTTP 201 e criação do registo. A análise do backend identificou dados adicionais do formulário que não são guardados. |
 | T15 | Consulta das candidaturas submetidas | Parcial | Registos apresentados e mantidos após atualização, mas com identificação incompleta dos animais. |
-| T16 | Candidatura a animais indisponíveis e adotados | Parcial | A API bloqueou os pedidos com HTTP 422. A interface permitiu a tentativa e apresentou uma mensagem genérica. |
-| T17 | Limite de três candidaturas ativas | Aprovado | A terceira candidatura foi aceite, o botão foi ocultado e a quarta candidatura foi bloqueada com HTTP 422. |
+| T16 | Candidatura a animais indisponíveis e adotados | Aprovado nos cenários corrigidos | A API bloqueou as candidaturas com HTTP 422. Após a correção, foram apresentadas mensagens específicas e o botão foi desativado nos detalhes React. |
+| T17 | Limite de três candidaturas ativas | Aprovado | A terceira candidatura foi aceite, o botão foi ocultado e a quarta candidatura foi bloqueada com HTTP 422. Após a correção, o formulário passou a apresentar a mensagem específica do limite atingido. |
 | T18 | Candidatura duplicada ao mesmo animal | Reprovado | A API permitiu uma segunda candidatura ativa do mesmo adotante ao mesmo animal, devolvendo HTTP 201. |
 | T19 | Recuperação de candidaturas após novo login | Aprovado | As três candidaturas permaneceram associadas à conta. |
 | T20 | Recuperação da aptidão após novo login | Reprovado | O resultado do quiz foi eliminado no logout e não foi recuperado após nova autenticação. |
+| T21 | Acesso ao perfil sem autenticação | Aprovado | O utilizador foi encaminhado para o login sem apresentação dos dados privados. |
+| T22 | Regresso à página protegida após login | Aprovado | Após tentar aceder ao perfil sem sessão, o utilizador regressou ao perfil depois de se autenticar. |
+| T23 | Validação da sessão através da API | Aprovado | A consulta ao endpoint GET /api/me permitiu apresentar os dados do utilizador autenticado. |
+| T24 | Logout voluntário após centralização das rotas | Aprovado | A sessão foi encerrada e o utilizador regressou à página inicial. |
+| T25 | Login normal através da Navbar | Aprovado | O utilizador foi encaminhado para a página inicial após autenticação. |
+| T26 | Falha temporária de comunicação durante a validação | Aprovado | Foi apresentada uma mensagem de erro e foi possível repetir a validação após recuperar a ligação, sem perder a sessão. |
+
+### Testes de regressão após as correções
+
+Após a primeira ronda de testes funcionais, foram realizadas
+correções e repetidos os cenários anteriormente identificados
+como problemáticos.
+
+| Funcionalidade | Resultado após correção |
+|---|---|
+| Registo com email duplicado | Mensagem específica e HTTP 422 |
+| Login com credenciais inválidas | Mensagem adequada |
+| Registo com telefone inválido | Validação no front-end |
+| Candidatura com campos incompletos | Mensagem específica |
+| Candidatura sem aceitação dos termos | Mensagem específica |
+| Candidatura a animal indisponível | Mensagem específica e HTTP 422 |
+| Candidatura a animal adotado | Mensagem específica e HTTP 422 |
+| Limite de candidaturas atingido | Mensagem específica e HTTP 422 |
+| Regresso à página inicial através do logótipo | Verificado |
+| Navegação das páginas HTML para a listagem React | Verificado |
+| Apresentação dos dados traduzidos nos detalhes React | Verificado |
+| Desativação do botão para animais indisponíveis | Verificado |
+| Transporte do identificador do animal para o formulário | Verificado |
+| Manutenção da sessão entre HTML e React | Verificado |
+| Regresso à página protegida após autenticação | Verificado |
+| Recuperação após falha temporária de ligação | Verificado |
 
 ### Validação do quiz de pré-avaliação
 
@@ -707,34 +900,53 @@ prevista para uma próxima etapa de desenvolvimento.
 | Encerrar candidaturas concorrentes após aprovação | Por implementar |
 | Permitir o cancelamento de candidaturas | Por implementar |
 
-### Problemas identificados durante os testes
+### Problemas identificados e corrigidos
 
-- Apresentação de mensagens genéricas em diferentes situações de erro.
-- Inconsistências na navegação entre páginas HTML e React.
-- Falta de atualização do cabeçalho HTML conforme a sessão.
-- Existência de páginas com funcionalidades duplicadas.
-- Apresentação de estados dos animais em inglês.
-- Possibilidade de aceder ao formulário de animais indisponíveis.
+- Mensagens genéricas nos erros de autenticação e registo.
+- Mensagens genéricas nos erros de submissão de candidaturas
+  relacionados com disponibilidade e limites.
+- Redirecionamento incorreto após terminar sessão.
+- Regresso à página HTML através do logótipo da aplicação React.
+- Inconsistências nos destinos do menu Animais.
+- Ausência de ligação entre os detalhes React e o formulário
+  de candidatura.
+- Apresentação dos estados, espécies e portes em inglês
+  na página de detalhes React.
+- Ausência de controlo centralizado do acesso ao perfil.
+- Perda do destino pretendido após autenticação.
+
+### Problemas e limitações pendentes
+
+- Atualização dinâmica do cabeçalho das páginas HTML conforme a sessão.
+- Existência temporária de páginas com funcionalidades duplicadas.
 - Identificação incompleta dos animais nas candidaturas.
 - Ausência de persistência de alguns dados do formulário de candidatura.
 - Possibilidade de submeter candidaturas duplicadas ao mesmo animal.
 - Ausência de associação da aptidão do quiz à conta do adotante.
 - Ausência de validação da aptidão diretamente na API.
+- Apresentação pública de animais indisponíveis e adotados.
+- Tratamento incompleto das candidaturas concorrentes após adoção.
+- Avisos identificados durante a análise de código com lint.
 
-### Melhorias previstas após os testes
+### Melhorias previstas
 
-- Melhorar o tratamento das respostas de erro da API.
-- Uniformizar a navegação e a apresentação da sessão.
+- Concluir a migração das funcionalidades principais para React.
 - Apresentar publicamente apenas os animais disponíveis para adoção.
 - Impedir candidaturas duplicadas.
 - Melhorar a apresentação e a gestão das candidaturas.
-- Desativar a submissão quando não estiverem reunidas as condições necessárias.
+- Desativar a submissão quando não estiverem reunidas
+  todas as condições necessárias.
 - Guardar e validar a aptidão do quiz através da API.
 - Rever as regras de aprovação e encerramento das candidaturas.
+- Aplicar a proteção centralizada às futuras páginas privadas
+  e às áreas específicas de cada tipo de utilizador.
 
 ### Testes pendentes
 
-- Repetição dos testes após correção dos problemas identificados.
+- Comportamento perante um token anteriormente válido que tenha
+  sido revogado ou expirado.
+- Controlo de acesso às rotas exclusivas de adotantes e funcionários.
+- Repetição dos testes de candidaturas duplicadas após correção.
 - Validação da versão mais recente publicada no Netlify.
 - Testes de edição e eliminação de conta.
 - Testes de cancelamento de candidaturas.
@@ -832,21 +1044,24 @@ com a API online encontra-se em fase de validação.
 
 - Edição dos dados pessoais.
 - Eliminação da conta.
-- Proteção centralizada de rotas por tipo de utilizador.
-- Melhoria do tratamento de sessões expiradas.
-- Melhoria das mensagens de validação e tratamento de erros da API.
-- Uniformização da navegação entre as páginas HTML e React.
+- Aplicação do ProtectedRoute às futuras páginas privadas.
+- Implementação e validação das restrições por tipo de utilizador.
+- Encaminhamento de utilizadores autenticados que acedam
+  diretamente às páginas de login e registo.
+- Atualização dinâmica do cabeçalho das páginas HTML.
+- Validação adicional do comportamento perante tokens expirados.
 
 ### Animais
 
 - Filtros e paginação na listagem React.
-- Apresentação do estado de disponibilidade dos animais.
-- Melhoria da página de detalhe.
-- Apresentação da imagem, descrição e características do animal.
-- Integração do botão de candidatura com o estado do animal.
+- Apresentação do estado de disponibilidade nos cartões da listagem.
+- Tradução das informações apresentadas na listagem.
+- Melhoria visual da página de detalhe.
+- Apresentação da fotografia e descrição individual do animal.
+- Manutenção da mesma fotografia entre listagem e detalhe.
 - Apresentação pública exclusiva dos animais disponíveis para adoção.
 - Consulta de animais de todos os estados através da área de staff.
-- Tradução dos estados, espécies e portes para português.
+- Adaptação dos filtros e da apresentação dos animais à versão mobile.
 
 ### Candidaturas
 
@@ -880,7 +1095,6 @@ com a API online encontra-se em fase de validação.
 - Melhorias de acessibilidade e legibilidade.
 - Validação completa da integração com a API online.
 - Testes finais da aplicação publicada no Netlify.
-
 
 ## **Trabalho Realizado (landing/ e Home.jsx)**
 

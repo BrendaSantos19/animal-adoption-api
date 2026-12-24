@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import AuthLayout from '../components/AuthLayout';
 import { useState } from 'react';
-import { register } from '../services/api';
+import { register, ApiError } from '../services/api';
 
 function Register() {
   const navigate = useNavigate();
@@ -19,31 +19,73 @@ function Register() {
   async function handleSubmit(event) {
     event.preventDefault();
 
+    // Impede o envio repetido do formulário
+    if (loading) {
+      return;
+    }
+
+    // Limpa mensagens de erro anteriores
+    setError('');
+
+    // Validação dos campos obrigatórios
+    if (
+      !name.trim() ||
+      !email.trim() ||
+      !password ||
+      !passwordConfirmation
+    ) {
+      setError('Preenche todos os campos obrigatórios.');
+      return;
+    }
+
+    // Verifica o tamanho mínimo da palavra-passe
+    if (password.length < 6) {
+      setError('A palavra-passe deve ter pelo menos 6 caracteres.');
+      return;
+    }
+
+    // Verifica se as palavras-passe coincidem
     if (password !== passwordConfirmation) {
       setError('As palavras-passe não coincidem.');
       return;
     }
 
+    // O telefone é opcional, mas deve conter 9 dígitos se preenchido
+    if (phone.trim() && !/^\d{9}$/.test(phone.trim())) {
+      setError('O número de telefone deve conter 9 dígitos.');
+      return;
+    }
+
     setLoading(true);
-    setError('');
 
     try {
+      // Envia os dados do novo adotante para a API
       const data = await register(
         name,
         email,
         phone,
         password,
-        passwordConfirmation,
+        passwordConfirmation
       );
 
+      // Inicia automaticamente a sessão após o registo
       iniciarSessao({
         token: data.data.token,
         user: data.data.adopter,
         role: 'adopter',
       });
+
+      // Encaminha o utilizador para a página inicial
       navigate('/', { replace: true });
-    } catch {
-      setError('Não foi possível criar a conta.');
+    } catch (error) {
+      // Apresenta a mensagem correspondente ao erro recebido
+      if (error instanceof ApiError) {
+        setError(error.message);
+      } else {
+        setError(
+          'Não foi possível criar a conta. Tenta novamente mais tarde.'
+        );
+      }
     } finally {
       setLoading(false);
     }

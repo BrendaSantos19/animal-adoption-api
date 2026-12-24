@@ -8,7 +8,147 @@ const PRODUCTION_API_URL = 'https://novolar-api.alwaysdata.net/api';
 const API_URL =
   import.meta.env.VITE_API_URL ||
   (import.meta.env.PROD ? PRODUCTION_API_URL : LOCAL_API_URL);
-  
+
+// Classe utilizada para identificar erros tratados pela aplicação
+export class ApiError extends Error {
+  constructor(message, status = null) {
+    super(message);
+
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
+
+// Trata os erros de validação devolvidos pelo Laravel
+function obterErroValidacao(data, operacao) {
+  const erros = data?.errors ?? {};
+
+  // Validação do endereço de email
+  if (erros.email) {
+    const mensagemEmail = Array.isArray(erros.email)
+      ? erros.email[0]
+      : erros.email;
+
+    const mensagem = String(mensagemEmail).toLowerCase();
+
+    if (
+      operacao === 'register' &&
+      (
+        mensagem.includes('already been taken') ||
+        mensagem.includes('já está') ||
+        mensagem.includes('já existe') ||
+        mensagem.includes('já foi') ||
+        mensagem.includes('unique')
+      )
+    ) {
+      return 'Este endereço de email já se encontra registado.';
+    }
+
+    return 'Introduz um endereço de email válido.';
+  }
+
+  // Validação da palavra-passe
+  if (erros.password) {
+    return operacao === 'register'
+      ? 'A palavra-passe deve ter pelo menos 6 caracteres.'
+      : 'Verifica a palavra-passe introduzida.';
+  }
+
+  // Validação do nome
+  if (erros.name) {
+    return 'Verifica o nome introduzido.';
+  }
+
+  // Validação do telefone
+  if (erros.phone) {
+    return 'Verifica o número de telefone introduzido.';
+  }
+
+  return 'Verifica os dados introduzidos e tenta novamente.';
+}
+
+// Converte os códigos HTTP em mensagens adequadas ao utilizador
+function obterMensagemErro(status, data, operacao) {
+  switch (status) {
+    case 400:
+      return 'Não foi possível processar o pedido. Verifica os dados introduzidos.';
+
+    case 401:
+      if (operacao === 'login') {
+        return 'Email ou palavra-passe incorretos.';
+      }
+
+      return 'A tua sessão expirou. Inicia sessão novamente.';
+
+    case 403:
+      return 'Não tens permissão para realizar esta ação.';
+
+    case 404:
+      return 'Não foi possível encontrar o recurso solicitado.';
+
+    case 422:
+      return obterErroValidacao(data, operacao);
+
+    case 429:
+      return 'Efetuaste demasiadas tentativas. Aguarda alguns instantes e tenta novamente.';
+
+    default:
+      if (status >= 500) {
+        return 'O serviço está temporariamente indisponível. Tenta novamente mais tarde.';
+      }
+
+      return 'Ocorreu um erro inesperado. Tenta novamente.';
+  }
+}
+
+// Realiza um pedido à API e trata a resposta
+async function pedidoApi(endpoint, options = {}, operacao = '') {
+  let response;
+
+  try {
+    response = await fetch(`${API_URL}${endpoint}`, {
+      ...options,
+      headers: {
+        Accept: 'application/json',
+        ...options.headers,
+      },
+    });
+  } catch {
+    throw new ApiError(
+      'Não foi possível estabelecer ligação ao serviço. Verifica a tua ligação à Internet e tenta novamente.'
+    );
+  }
+
+  // Tenta converter a resposta da API para JSON
+  const data = await response.json().catch(() => null);
+
+  // Trata respostas HTTP de erro
+  if (!response.ok) {
+    const mensagem = obterMensagemErro(
+      response.status,
+      data,
+      operacao
+    );
+
+    throw new ApiError(mensagem, response.status);
+  }
+
+  // Permite respostas de sucesso sem conteúdo
+  if (response.status === 204) {
+    return null;
+  }
+
+  // Evita aceitar respostas inesperadas como válidas
+  if (!data) {
+    throw new ApiError(
+      'O serviço devolveu uma resposta inválida. Tenta novamente.',
+      response.status
+    );
+  }
+
+  return data;
+}
+
 export async function getAnimals() {
   const response = await fetch(`${API_URL}/animals`);
 
@@ -32,44 +172,50 @@ export async function getAnimal(id) {
 }
 
 export async function login(email, password) {
-  const response = await fetch(`${API_URL}/login`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
+  return pedidoApi(
+    '/login',
+    {
+      method: 'POST',
+
+      headers: {
+        'Content-Type': 'application/json',
+      },
+
+      body: JSON.stringify({
+        email,
+        password,
+      }),
     },
-    body: JSON.stringify({
-      email,
-      password,
-    }),
-  });
-
-  if (!response.ok) {
-    throw new Error('Credenciais inválidas');
-  }
-
-  return response.json();
+    'login'
+  );
 }
 
-export async function register(name, email, phone, password, passwordConfirmation) {
-  const response = await fetch(`${API_URL}/register`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
+export async function register(
+  name,
+  email,
+  phone,
+  password,
+  passwordConfirmation
+) {
+  return pedidoApi(
+    '/register',
+    {
+      method: 'POST',
+
+      headers: {
+        'Content-Type': 'application/json',
+      },
+
+      body: JSON.stringify({
+        name: name.trim(),
+        email: email.trim(),
+        phone: phone?.trim() || null,
+        password,
+        password_confirmation: passwordConfirmation,
+      }),
     },
-    body: JSON.stringify({
-      name,
-      email,
-      phone,
-      password,
-      password_confirmation: passwordConfirmation,
-    }),
-  });
-
-  if (!response.ok) {
-    throw new Error('Erro ao registar utilizador');
-  }
-
-  return response.json();
+    'register'
+  );
 }
 
 // Obter os dados do utilizador autenticado

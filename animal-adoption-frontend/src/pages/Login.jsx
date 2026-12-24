@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import AuthLayout from '../components/AuthLayout';
 import { useState } from 'react';
-import { login } from '../services/api';
+import { login, ApiError } from '../services/api';
 
 function Login() {
   const navigate = useNavigate();
@@ -16,16 +16,40 @@ function Login() {
   async function handleSubmit(event) {
     event.preventDefault();
 
-    setLoading(true);
+    // Impede o envio repetido do formulário
+    if (loading) {
+      return;
+    }
+
+    // Limpa mensagens de erro anteriores
     setError('');
 
-    try {
-      const data = await login(email, password);
+    // Validação dos campos obrigatórios
+    if (!email.trim() || !password) {
+      setError('Preenche o email e a palavra-passe.');
+      return;
+    }
 
+    setLoading(true);
+
+    try {
+      // Envia as credenciais para a API
+      const data = await login(email.trim(), password);
+
+      // Guarda a sessão no contexto de autenticação
       iniciarSessao(data.data);
+
+      // Encaminha o utilizador para a página inicial
       navigate('/', { replace: true });
-    } catch {
-      setError('Não foi possível entrar. Verifica os teus dados e tenta novamente.');
+    } catch (error) {
+      // Apresenta apenas mensagens preparadas para o utilizador
+      if (error instanceof ApiError) {
+        setError(error.message);
+      } else {
+        setError(
+          'Não foi possível iniciar sessão. Tenta novamente mais tarde.'
+        );
+      }
     } finally {
       setLoading(false);
     }

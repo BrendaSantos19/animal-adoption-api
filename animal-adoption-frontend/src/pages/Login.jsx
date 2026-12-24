@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import {useLocation, useNavigate,} from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import AuthLayout from '../components/AuthLayout';
 import { useState } from 'react';
@@ -6,6 +6,13 @@ import { login, ApiError } from '../services/api';
 
 function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // Identifica a página protegida que originou o login
+  const paginaAnterior = location.state?.from?.pathname;
+
+  // Apenas permite destinos internos conhecidos
+  const destino = paginaAnterior === '/perfil' ? '/perfil' : '/';
   const { iniciarSessao } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -39,8 +46,8 @@ function Login() {
       // Guarda a sessão no contexto de autenticação
       iniciarSessao(data.data);
 
-      // Encaminha o utilizador para a página inicial
-      navigate('/', { replace: true });
+      // Regressa à página protegida ou à página inicial
+      navigate(destino, { replace: true });
     } catch (error) {
       // Apresenta apenas mensagens preparadas para o utilizador
       if (error instanceof ApiError) {

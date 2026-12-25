@@ -35,24 +35,33 @@ do repositório são responsabilidades partilhadas.
 ### Área pública
 
 - Apresentação da plataforma e do processo de adoção.
-- Consulta da listagem e dos detalhes dos animais.
+- Listagem exclusiva de animais disponíveis para adoção.
+- Consulta das características e detalhes dos animais disponíveis.
 - Quiz de pré-avaliação para adoção.
 - Testemunhos e conteúdos multimédia.
 - Registo e autenticação de utilizadores.
 
 ### Área do adotante
 
-- Consulta do perfil.
-- Gestão da sessão.
+- Consulta do perfil e gestão da sessão.
 - Submissão e consulta de candidaturas.
-- Verificação do limite de três candidaturas ativas.
+- Apresentação das características dos animais associados às candidaturas.
+- Limite de três candidaturas ativas por adotante.
+- Prevenção de candidaturas ativas duplicadas ao mesmo animal.
+- Consulta do histórico de candidaturas.
 - Validação local da aptidão para adoção.
 
 ### Área de funcionários
 
-A API disponibiliza operações de gestão de animais, candidaturas
-e relatórios de adoção. A respetiva interface React encontra-se
-prevista para uma próxima etapa de desenvolvimento.
+A API disponibiliza endpoints protegidos para:
+
+- Consulta de animais disponíveis, indisponíveis e adotados.
+- Filtragem de animais por estado, espécie, idade e porte.
+- Criação, edição e eliminação de animais.
+- Consulta e gestão de candidaturas.
+- Consulta de relatórios de adoção.
+
+A interface administrativa em React encontra-se em desenvolvimento.
 
 ## Tecnologias
 
@@ -252,21 +261,38 @@ a porta 5173 em localhost como ambiente de desenvolvimento.
 
 ## Testes e estado do desenvolvimento
 
-Foram realizados testes funcionais e de integração com a API online,
-incluindo autenticação, persistência da sessão, proteção de rotas,
-consulta de animais, quiz e submissão de candidaturas.
+Foram realizados testes funcionais manuais e de integração,
+incluindo autenticação, proteção de rotas, consulta de animais,
+quiz e gestão de candidaturas.
 
-Os resultados encontram-se registados em
+Foram também desenvolvidos testes automatizados da API
+através do PHPUnit e do Laravel, utilizando SQLite em memória.
+
+| Conjunto de testes | Testes aprovados | Verificações |
+|---|---:|---:|
+| Candidaturas | 8 | 50 |
+| Visibilidade e permissões dos animais | 6 | 33 |
+| **Total** | **14** | **83** |
+
+A versão local inclui a prevenção de candidaturas duplicadas,
+a consulta dos animais associados às candidaturas e a separação
+entre listagens públicas e administrativas.
+
+A publicação destas alterações no servidor de produção e a respetiva
+validação encontram-se pendentes.
+
+Os resultados detalhados estão disponíveis em
 [TESTES.md](docs/TESTES.md).
 
-As principais funcionalidades ainda em desenvolvimento incluem:
+### Principais funcionalidades em desenvolvimento
 
-- Prevenção de candidaturas duplicadas.
 - Persistência da aptidão do quiz na conta do adotante.
 - Migração das candidaturas para React.
-- Filtros, paginação e melhoria da apresentação dos animais.
+- Cancelamento de candidaturas e armazenamento da motivação.
+- Filtros, paginação e melhoria da apresentação dos animais em React.
 - Edição e eliminação da conta.
-- Gestão de animais e candidaturas pelo staff.
+- Interface de gestão de animais e candidaturas pelo staff.
+- Revisão das regras de aprovação das candidaturas.
 - Validação final da responsividade, acessibilidade e publicação.
 
 ## Documentação complementar

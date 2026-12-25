@@ -329,47 +329,99 @@ através de useParams para consultar o endpoint GET /api/animals/{id}.
 - Encaminhamento para o formulário HTML com o identificador
   do animal selecionado.
 
-### Estados dos animais
+### Estados e visibilidade dos animais
 
-| Estado na API | Apresentação nos detalhes React | Candidatura |
-|---|---|---|
-| available | Disponível | Permitida conforme as restantes validações |
-| unavailable | Indisponível | Botão desativado |
-| adopted | Adotado | Botão desativado |
+A API foi adaptada para distinguir a consulta pública
+da consulta administrativa.
 
-A apresentação da fotografia, a descrição individual dos animais,
-os filtros, a paginação e a separação da listagem pública da área
-de gestão encontram-se em desenvolvimento.
+| Estado | Tradução | Listagem pública | Listagem administrativa |
+|---|---|---|---|
+| available | Disponível | Sim | Sim |
+| unavailable | Indisponível | Não | Sim |
+| adopted | Adotado | Não | Sim |
+
+A listagem React e a listagem HTML utilizam o mesmo endpoint
+público, recebendo apenas os animais disponíveis.
+
+A filtragem é realizada diretamente no Laravel antes da paginação,
+garantindo que os totais correspondem aos animais que podem
+efetivamente ser apresentados.
+
+A consulta pública individual de animais indisponíveis ou adotados
+devolve HTTP 404.
+
+Foram também disponibilizados endpoints exclusivos para o staff
+consultar todos os estados. A integração destes endpoints
+na interface administrativa React permanece pendente.
+
+A apresentação das fotografias nos detalhes, a descrição individual,
+os filtros e a paginação na interface React encontram-se
+em desenvolvimento.
 
 ## Candidaturas
 
 As páginas de consulta e submissão de candidaturas encontram-se
-atualmente implementadas em HTML e JavaScript, estando prevista
-a sua migração para React.
+atualmente implementadas em HTML e JavaScript puro, estando
+prevista a sua migração para React.
 
-Foram realizadas as seguintes melhorias:
+### Submissão de candidaturas
 
-- Uniformização da leitura da sessão entre React e HTML.
-- Verificação do tipo de utilizador.
-- Contagem das candidaturas ativas.
-- Apresentação do botão de criação de candidatura quando existem
-  menos de três candidaturas ativas.
-- Validação da existência de um animal selecionado antes da submissão.
-- Tratamento de respostas de sessão expirada e acesso não autorizado.
-- Implementação da função limparSessao() para centralizar a remoção
-  dos dados locais de autenticação.
-- Utilização de useCallback para manter uma referência estável
-  à função de limpeza da sessão.
-- Validação da sessão através da API antes de apresentar o perfil.
-- Preservação da sessão em caso de falha temporária de comunicação.
-- Utilização de useLocation para identificar a origem do pedido
-  de autenticação.
-- Utilização de Navigate para controlar redirecionamentos.
-- Reutilização dos dados do perfil através de useOutletContext.
+O formulário comunica com o endpoint POST /api/applications
+e utiliza o token do adotante autenticado.
 
-Para efeitos do limite de três candidaturas, são considerados
-os estados submitted e under-review, de acordo com a regra
-implementada na API Laravel.
+Foram implementadas as seguintes validações no front-end:
+
+- Existência de sessão e identificação do tipo de utilizador.
+- Seleção de um animal.
+- Preenchimento dos campos obrigatórios.
+- Validação do formato do telefone.
+- Aceitação dos termos.
+- Verificação local da aptidão para adoção.
+- Tratamento das respostas de erro da API.
+
+A API valida ainda a disponibilidade do animal, o limite
+de três candidaturas ativas e a existência de candidaturas
+ativas duplicadas.
+
+### Consulta das candidaturas
+
+O endpoint GET /api/my-applications devolve as candidaturas
+do adotante autenticado juntamente com os dados do animal associado.
+
+A relação entre candidaturas e animais é carregada através
+de Eager Loading do Eloquent.
+
+Cada cartão apresenta:
+
+- Raça do animal.
+- Espécie traduzida para português.
+- Idade.
+- Porte traduzido para português.
+- Data de submissão.
+- Estado da candidatura.
+- Linha temporal do processo.
+
+Os dados recebidos da API relativos à identificação e às
+características do animal são apresentados através de textContent.
+
+Quando os dados do animal deixam de estar disponíveis devido
+a uma remoção lógica, a interface mantém o registo da candidatura
+e apresenta uma indicação de indisponibilidade.
+
+### Gestão das candidaturas ativas
+
+São consideradas ativas as candidaturas nos estados submitted
+e under-review.
+
+O botão de criação de candidatura permanece disponível enquanto
+o adotante tiver menos de três candidaturas ativas.
+
+A API impede a existência de uma nova candidatura ativa do mesmo
+adotante ao mesmo animal através da validação implementada
+no controlador.
+
+A implementação das novas regras e da consulta relacionada
+dos animais foi validada localmente.
 
 ## Responsividade
 
@@ -483,8 +535,7 @@ e permitindo o acesso às funcionalidades principais.
 - Melhoria visual da página de detalhe.
 - Apresentação da fotografia e descrição individual do animal.
 - Manutenção da mesma fotografia entre listagem e detalhe.
-- Apresentação pública exclusiva dos animais disponíveis para adoção.
-- Consulta de animais de todos os estados através da área de staff.
+- Integração dos endpoints administrativos de animais na interface React do staff.
 - Adaptação dos filtros e da apresentação dos animais à versão mobile.
 
 ### Candidaturas
@@ -494,8 +545,6 @@ e permitindo o acesso às funcionalidades principais.
 - Consulta detalhada das candidaturas.
 - Cancelamento de candidaturas.
 - Revisão das validações e dos dados submetidos.
-- Prevenção de candidaturas ativas duplicadas ao mesmo animal.
-- Apresentação dos dados do animal associado a cada candidatura.
 - Armazenamento da motivação apresentada pelo adotante.
 - Encerramento automático das restantes candidaturas ativas após adoção.
 - Prevenção de múltiplas aprovações para o mesmo animal.

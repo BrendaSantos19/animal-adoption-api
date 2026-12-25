@@ -46,6 +46,94 @@ fictícios, utilizando a API alojada no servidor de produção.
 | Comunicação CORS | Verificação preliminar concluída |
 | Análise de código com lint | Sem erros, com avisos a rever |
 
+## Testes automatizados da API
+
+Foram desenvolvidos testes de integração da API Laravel através
+do PHPUnit, utilizando pedidos HTTP simulados, autenticação
+de utilizadores fictícios e verificações da base de dados.
+
+### Ambiente dos testes automatizados
+
+| Componente | Configuração |
+|---|---|
+| Framework | Laravel 13 |
+| Ferramenta | PHPUnit 12.5.25 |
+| Tipo de teste | Feature Tests |
+| Base de dados | SQLite em memória |
+| Isolamento dos dados | RefreshDatabase |
+| Autenticação | Laravel Sanctum e actingAs |
+
+Os testes utilizam dados fictícios e uma base de dados temporária,
+independente das bases de dados de desenvolvimento e produção.
+
+### Testes das candidaturas
+
+Ficheiro [ApplicationTest.php](../tests/Feature/ApplicationTest.php)
+
+| ID | Cenário | Resultado |
+|---|---|---|
+| AT01 | Impedir candidaturas sem autenticação | Aprovado |
+| AT02 | Impedir candidaturas duplicadas e permitir outro animal | Aprovado |
+| AT03 | Bloquear duplicação durante análise e permitir nova tentativa após rejeição | Aprovado |
+| AT04 | Permitir candidatos diferentes ao mesmo animal e restringir a consulta às próprias candidaturas | Aprovado |
+| AT05 | Impedir mais de três candidaturas ativas por adotante | Aprovado |
+| AT06 | Bloquear candidaturas a animais indisponíveis e adotados | Aprovado |
+| AT07 | Incluir os dados do animal associado à candidatura | Aprovado |
+| AT08 | Preservar a candidatura após remoção lógica do animal | Aprovado |
+
+Resultado de oito testes aprovados e cinquenta verificações.
+
+### Testes de visibilidade e permissões dos animais
+
+Ficheiro [AnimalVisibilityTest.php](../tests/Feature/AnimalVisibilityTest.php)
+
+| ID | Cenário | Resultado |
+|---|---|---|
+| AT09 | Apresentar publicamente apenas animais disponíveis e restringir detalhes | Aprovado |
+| AT10 | Impedir acesso administrativo sem autenticação | Aprovado |
+| AT11 | Impedir acesso administrativo com token de adotante | Aprovado |
+| AT12 | Permitir ao staff consultar e filtrar todos os estados | Aprovado |
+| AT13 | Contabilizar apenas animais disponíveis na paginação pública | Aprovado |
+| AT14 | Preservar o animal adotado no histórico de candidaturas | Aprovado |
+
+Resultado de seis testes aprovados e trinta e três verificações.
+
+### Execução dos testes
+
+Na raiz do repositório, com as dependências de desenvolvimento
+do Composer instaladas e o ambiente de testes configurado:
+
+```bash
+php artisan test --filter=ApplicationTest
+```
+
+```bash
+php artisan test --filter=AnimalVisibilityTest
+```
+
+Para executar os dois conjuntos de testes:
+
+```bash
+php artisan test --filter="ApplicationTest|AnimalVisibilityTest"
+```
+
+### Resultado global
+
+| Conjunto | Testes | Verificações | Estado |
+|---|---:|---:|---|
+| ApplicationTest | 8 | 50 | Aprovado |
+| AnimalVisibilityTest | 6 | 33 | Aprovado |
+| **Total** | **14** | **83** | **Aprovado** |
+
+Os testes foram executados com sucesso no ambiente local
+em 25/12/2026.
+
+Os resultados correspondem exclusivamente aos dois conjuntos
+de testes desenvolvidos para estas funcionalidades.
+
+A validação da nova versão publicada no Alwaysdata permanece
+pendente.
+
 ## Testes funcionais
 
 | ID | Funcionalidade | Resultado | Observações |
@@ -64,10 +152,10 @@ fictícios, utilizando a API alojada no servidor de produção.
 | T12 | Candidatura sem quiz concluído | Aprovado no front-end | Submissão impedida pelo JavaScript. Falta validação no servidor. |
 | T13 | Realização do quiz de pré-avaliação | Aprovado no front-end | Validação de respostas, pontuação, aptidão e armazenamento local. |
 | T14 | Submissão de candidatura | Parcial | HTTP 201 e criação do registo. A análise do backend identificou dados adicionais do formulário que não são guardados. |
-| T15 | Consulta das candidaturas submetidas | Parcial | Registos apresentados e mantidos após atualização, mas com identificação incompleta dos animais. |
+| T15 | Consulta das candidaturas submetidas | Aprovado após correção local | A consulta passou a incluir os dados dos animais associados. A interface apresenta raça, espécie, idade e porte. |
 | T16 | Candidatura a animais indisponíveis e adotados | Aprovado nos cenários corrigidos | A API bloqueou as candidaturas com HTTP 422. Após a correção, foram apresentadas mensagens específicas e o botão foi desativado nos detalhes React. |
 | T17 | Limite de três candidaturas ativas | Aprovado | A terceira candidatura foi aceite, o botão foi ocultado e a quarta candidatura foi bloqueada com HTTP 422. Após a correção, o formulário passou a apresentar a mensagem específica do limite atingido. |
-| T18 | Candidatura duplicada ao mesmo animal | Reprovado | A API permitiu uma segunda candidatura ativa do mesmo adotante ao mesmo animal, devolvendo HTTP 201. |
+| T18 | Candidatura duplicada ao mesmo animal | Aprovado após correção local | Inicialmente a API permitia a duplicação com HTTP 201. Após a correção, a segunda candidatura ativa ao mesmo animal é bloqueada com HTTP 409. |
 | T19 | Recuperação de candidaturas após novo login | Aprovado | As três candidaturas permaneceram associadas à conta. |
 | T20 | Recuperação da aptidão após novo login | Reprovado | O resultado do quiz foi eliminado no logout e não foi recuperado após nova autenticação. |
 | T21 | Acesso ao perfil sem autenticação | Aprovado | O utilizador foi encaminhado para o login sem apresentação dos dados privados. |
@@ -136,7 +224,11 @@ prevista para uma próxima etapa de desenvolvimento.
 | Impedir candidaturas a animais indisponíveis | Implementada e testada na API |
 | Impedir candidaturas a animais adotados | Implementada e testada na API |
 | Limitar cada adotante a três candidaturas ativas | Implementada e testada |
-| Impedir candidaturas ativas duplicadas | Por implementar |
+| Impedir candidaturas ativas duplicadas | Implementada e testada localmente |
+| Permitir candidaturas de adotantes diferentes ao mesmo animal | Implementada e testada localmente |
+| Preservar animais adotados no histórico das candidaturas | Implementada e testada localmente |
+| Restringir a listagem pública aos animais disponíveis | Implementada e testada localmente |
+| Permitir a consulta administrativa de todos os estados | Implementada e testada localmente |
 | Encerrar candidaturas concorrentes após aprovação | Por implementar |
 | Permitir o cancelamento de candidaturas | Por implementar |
 
@@ -162,6 +254,10 @@ afetados para verificar o comportamento da aplicação.
 | Ausência de controlo centralizado do acesso ao perfil | Implementação do componente ProtectedRoute |
 | Perda do destino pretendido após autenticação | Redirecionamento para o perfil quando o login é iniciado através de uma rota protegida |
 | Falha temporária na consulta do perfil | Apresentação de mensagem de erro e possibilidade de repetir a validação |
+| Possibilidade de criar candidaturas ativas duplicadas | Implementação da validação por adotante, animal e estado ativo, com resposta HTTP 409 |
+| Apresentação de Animal #1 em vez dos dados do animal | Carregamento da relação Eloquent e apresentação das características na interface |
+| Apresentação pública de animais indisponíveis e adotados | Restrição das consultas públicas ao estado available |
+| Ausência de separação entre consultas públicas e administrativas | Criação de endpoints específicos para o staff e validação das permissões |
 
 ## Problemas e limitações pendentes
 
@@ -172,23 +268,18 @@ funcionais ou da análise do código e permanecem por corrigir.
 |---|---|---|
 | P01 | Cabeçalho das páginas HTML não acompanha dinamicamente a autenticação | Pendente |
 | P02 | Existência temporária de páginas HTML e React com funcionalidades semelhantes | Pendente |
-| P03 | Identificação incompleta dos animais na consulta das candidaturas | Pendente |
-| P04 | Dados adicionais do formulário de candidatura não são guardados integralmente na API | Pendente |
-| P05 | Possibilidade de criar candidaturas ativas duplicadas ao mesmo animal | Pendente |
-| P06 | Resultado do quiz armazenado apenas no navegador | Pendente |
-| P07 | Ausência de validação da aptidão diretamente no servidor | Pendente |
-| P08 | Apresentação pública de animais indisponíveis e adotados | Pendente |
-| P09 | Tratamento incompleto das candidaturas concorrentes após aprovação | Pendente |
-| P10 | Ausência de cancelamento de candidaturas pelo adotante | Pendente |
-| P11 | Avisos identificados durante a análise de código com lint | A rever |
+| P03 | Dados adicionais do formulário de candidatura não são guardados integralmente na API | Pendente |
+| P04 | Resultado do quiz armazenado apenas no navegador | Pendente |
+| P05 | Ausência de validação da aptidão diretamente no servidor | Pendente |
+| P06 | Tratamento incompleto das candidaturas concorrentes após aprovação | Pendente |
+| P07 | Ausência de cancelamento de candidaturas pelo adotante | Pendente |
+| P08 | Avisos identificados durante a análise de código com lint | A rever |
 
 ## Melhorias previstas
 
 - Concluir a migração das funcionalidades principais para React.
 - Uniformizar a apresentação da sessão nas páginas estáticas.
-- Apresentar publicamente apenas os animais disponíveis para adoção.
-- Impedir candidaturas ativas duplicadas ao mesmo animal.
-- Melhorar a apresentação dos dados dos animais nas candidaturas.
+- Migrar os cartões de candidaturas para React e integrar as fotografias dos animais.
 - Guardar os dados relevantes submetidos pelo adotante.
 - Permitir o cancelamento de candidaturas.
 - Desativar a submissão quando não estiverem reunidas as condições necessárias.
@@ -198,18 +289,21 @@ funcionais ou da análise do código e permanecem por corrigir.
 - Aplicar a proteção centralizada às futuras páginas privadas.
 - Implementar as restrições de acesso específicas de cada tipo de utilizador.
 
-## Testes pendentes
+## Acompanhamento dos testes adicionais
 
-Os testes seguintes serão realizados à medida que as respetivas
-funcionalidades forem implementadas ou corrigidas.
+A tabela seguinte acompanha os testes adicionais definidos
+durante o desenvolvimento e a correção das funcionalidades.
+
+Os resultados identificados como aprovados localmente permanecem
+sujeitos a validação após publicação no servidor de produção.
 
 | ID | Cenário de teste | Estado |
 |---|---|---|
 | T27 | Acesso ao perfil com token anteriormente válido que tenha sido revogado ou expirado | Pendente |
 | T28 | Restrição de acesso às páginas exclusivas de adotantes e funcionários | Pendente |
-| T29 | Bloqueio de candidaturas ativas duplicadas após correção | Pendente |
-| T30 | Consulta dos dados completos do animal associado à candidatura | Pendente |
-| T31 | Apresentação pública exclusiva de animais disponíveis | Pendente |
+| T29 | Bloqueio de candidaturas ativas duplicadas após correção | Aprovado localmente |
+| T30 | Consulta dos dados completos do animal associado à candidatura | Aprovado localmente |
+| T31 | Apresentação pública exclusiva de animais disponíveis | Aprovado localmente |
 | T32 | Edição dos dados pessoais | Pendente |
 | T33 | Eliminação da conta | Pendente |
 | T34 | Cancelamento de candidaturas | Pendente |

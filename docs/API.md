@@ -48,6 +48,9 @@ consultar as instruções de instalação do README principal.
 9. [Rotas da Aplicação (routes/api.php)](#9-rotas-da-aplicação-routesapiphp)  
 10. [Modelação e Arquitetura (Diagrama ER)](#10-modelação-e-arquitetura)  
 11. [Referência Completa de Endpoints](#11-referência-completa-de-endpoints)
+12. [Regras de negócio das candidaturas](#12-regras-de-negócio-das-candidaturas)
+13. [Filtros e paginação de animais](#13-filtros-e-paginação-de-animais)
+14. [Estado da publicação](#14-estado-da-publicação)
 
 ## Estrutura do projeto
 
@@ -325,11 +328,68 @@ Implementação de um fluxo unificado de autenticação que suporta múltiplos g
 
     Padronização: Todos os controladores utilizam a classe ApiResponse para garantir que o formato JSON de saída seja sempre previsível.
 
-#### **Controlador de Animais (app/Http/Controllers/AnimalController.php)**
-Suporte a filtragem dinâmica de resultados (espécie, tamanho, idade) com paginação integrada para performance.
+#### Controlador de Animais (`app/Http/Controllers/AnimalController.php`)
 
-#### **Controlador de Candidaturas (app/Http/Controllers/ApplicationController.php)**
-Implementação de Transações Atómicas (DB::transaction). Isto garante que, ao aprovar uma candidatura, o sistema altera o estado da candidatura e do animal de forma sincronizada ou não altera nada, evitando inconsistências na base de dados.
+O controlador separa a consulta pública da consulta administrativa.
+
+A listagem pública apresenta exclusivamente animais com o estado
+`available`. Os animais indisponíveis e adotados também ficam
+inacessíveis através da consulta pública individual.
+
+As rotas administrativas permitem consultar animais de todos
+os estados, mediante autenticação de um funcionário.
+
+| Método | Responsabilidade |
+|---|---|
+| index | Listagem pública de animais disponíveis |
+| staffIndex | Listagem administrativa de todos os estados |
+| listar | Aplicação das regras de visibilidade, filtros e paginação |
+| show | Consulta pública de um animal disponível |
+| staffShow | Consulta administrativa de um animal |
+| detalhe | Preparação da resposta individual |
+| store | Criação de um animal |
+| update | Atualização de um animal |
+| destroy | Remoção lógica de um animal |
+
+Os filtros de espécie, porte e idade são aplicados antes da
+paginação. A filtragem por estado encontra-se reservada ao staff.
+
+A paginação devolve até dez animais por página, ordenados
+pelo identificador.
+
+#### Controlador de Candidaturas (`app/Http/Controllers/ApplicationController.php`)
+
+O controlador permite criar, consultar e gerir candidaturas
+de adoção.
+
+Na criação de uma candidatura são realizadas as seguintes
+verificações:
+
+1. Validação do identificador do animal.
+2. Identificação do adotante autenticado.
+3. Verificação da existência e disponibilidade do animal.
+4. Verificação da existência de uma candidatura ativa duplicada.
+5. Verificação do limite de três candidaturas ativas.
+6. Criação da candidatura com o estado submitted.
+
+As verificações das regras de negócio e a criação do registo
+são realizadas dentro de uma transação da base de dados,
+com possibilidade de repetição em determinados erros de concorrência.
+
+A prevenção de duplicados encontra-se implementada ao nível
+da aplicação.
+
+O método myApplications utiliza Eager Loading do Eloquent
+para obter os dados dos animais associados às candidaturas,
+evitando a necessidade de pedidos HTTP individuais para
+cada animal.
+
+A atualização do estado de uma candidatura pelo staff
+utiliza uma transação para sincronizar a aprovação da candidatura
+com a alteração do estado do animal.
+
+O encerramento automático das restantes candidaturas concorrentes
+permanece por implementar.
 
 #### **Controlador de Relatórios (app/Http/Controllers/ReportController.php)**
 Utilização de Query Builder avançado com agregações (COUNT, AVG, GROUP BY) para fornecer métricas de negócio, como taxa de adoção e tempo médio de espera.
@@ -416,26 +476,127 @@ A API foi estruturada para ser intuitiva e segura, utilizando grupos de rotas pr
 | POST   | /api/logout          | Autenticado | Terminar a sessão e revogar token atual       |
 | POST   | /api/register-staff  | Staff       | Registar um novo utilizador administrativo    |
 
-### **Animais**
+### Animais
 
-| Método | Endpoint                       | Acesso   | Descrição                                       |
-| ------ | ------------------------------ | -------- | ----------------------------------------------- |
-| GET    | /api/animals                   | Público  | Listar animais (Filtros: species, size, status) |
-| GET    | /api/animals/{id}              | Público  | Consultar a ficha detalhada de um animal        |
-| POST   | /api/animals                   | Staff    | Registar um animal no abrigo                    |
-| PATCH  | /api/animals/{id}              | Staff    | Atualizar dados cadastrais de um animal         |
-| DELETE | /api/animals/{id}              | Staff    | Remover animal do abrigo (Soft Delete)          |
+| Método | Endpoint | Acesso | Descrição |
+|---|---|---|---|
+| GET | `/api/animals` | Público | Listar animais disponíveis |
+| GET | `/api/animals/{id}` | Público | Consultar um animal disponível |
+| GET | `/api/staff/animals` | Staff | Listar animais de todos os estados |
+| GET | `/api/staff/animals/{id}` | Staff | Consultar um animal independentemente do estado |
+| POST | `/api/animals` | Staff | Registar um animal |
+| PATCH | `/api/animals/{id}` | Staff | Atualizar os dados de um animal |
+| DELETE | `/api/animals/{id}` | Staff | Remover logicamente um animal |
 
-### **Candidaturas**
+### Candidaturas
 
-| Método | Endpoint                       | Acesso      | Descrição                                    |
-| ------ | ------------------------------ | ----------- | -------------------------------------------- |
-| POST   | /api/applications              | Adotante    | Submeter nova candidatura para adoção        |
-| GET    | /api/my-applications           | Adotante    | Consultar candidaturas do próprio utilizador |
-| GET    | /api/applications              | Staff       | Consultar histórico paginado de candidaturas |
-| GET    | /api/animals/{id}/applications | Staff       | Consultar candidaturas para um animal        |
-| PATCH  | /api/applications/{id}/status  | Staff       | Atualizar o estado da candidatura            |
-| GET    | /api/reports/adoptions         | Staff       | Gerar relatórios estatísticos                |
+| Método | Endpoint | Acesso | Descrição |
+|---|---|---|---|
+| POST | `/api/applications` | Adotante | Submeter uma candidatura |
+| GET | `/api/my-applications` | Adotante | Consultar as próprias candidaturas e os animais associados |
+| GET | `/api/applications` | Staff | Consultar o histórico paginado de candidaturas |
+| GET | `/api/animals/{id}/applications` | Staff | Consultar as candidaturas de um animal |
+| PATCH | `/api/applications/{id}/status` | Staff | Atualizar o estado de uma candidatura |
 
+### Relatórios
 
-**Nota:** Toda a comunicação protegida exige o envio de um header Authorization: Bearer \<token\>.
+| Método | Endpoint | Acesso | Descrição |
+|---|---|---|---|
+| GET | `/api/reports/adoptions` | Staff | Consultar relatórios estatísticos de adoção |
+
+Os endpoints protegidos exigem o envio do cabeçalho
+`Authorization: Bearer <token>`.
+
+## 12. Regras de negócio das candidaturas
+
+### Estados
+
+| Estado | Significado | Conta para o limite de candidaturas ativas |
+|---|---|---|
+| submitted | Submetida | Sim |
+| under-review | Em análise | Sim |
+| approved | Aprovada | Não |
+| rejected | Rejeitada | Não |
+
+O Model Application centraliza os estados ativos através
+da constante `ACTIVE_STATUSES` e do método `scopeActive()`.
+
+### Regras implementadas
+
+- Cada adotante pode ter até três candidaturas ativas.
+- Cada adotante pode ter apenas uma candidatura ativa por animal.
+- Adotantes diferentes podem candidatar-se ao mesmo animal.
+- Uma candidatura rejeitada permite uma nova tentativa,
+  desde que o animal permaneça disponível.
+- Animais adotados ou indisponíveis não aceitam novas candidaturas.
+- O adotante apenas pode consultar as suas próprias candidaturas.
+- Os animais adotados permanecem identificados no histórico
+  das candidaturas existentes.
+- A remoção lógica de um animal preserva o registo da candidatura.
+
+### Códigos de resposta na submissão
+
+| Código interno | HTTP | Significado |
+|---|---:|---|
+| ANIMAL_NOT_FOUND | 404 | Animal não encontrado na consulta do Model |
+| ANIMAL_ADOPTED | 422 | Animal já adotado |
+| ANIMAL_UNAVAILABLE | 422 | Animal indisponível |
+| DUPLICATE_APPLICATION | 409 | Candidatura ativa duplicada |
+| APPLICATION_LIMIT_REACHED | 422 | Limite de candidaturas ativas atingido |
+
+A validação inicial do Laravel pode também devolver HTTP 422
+quando o identificador do animal é inválido ou inexistente.
+
+### Regras pendentes
+
+- Validação da aptidão para adoção diretamente na API.
+- Cancelamento de candidaturas.
+- Armazenamento da motivação apresentada pelo adotante.
+- Encerramento automático de candidaturas concorrentes após adoção.
+- Prevenção de múltiplas aprovações para o mesmo animal.
+
+## 13. Filtros e paginação de animais
+
+### Parâmetros disponíveis
+
+| Parâmetro | Descrição | Público | Staff |
+|---|---|---|---|
+| species | Espécie | Sim | Sim |
+| size | Porte | Sim | Sim |
+| age | Idade exata | Sim | Sim |
+| status | Estado de disponibilidade | Não | Sim |
+| page | Número da página | Sim | Sim |
+
+### Exemplos de consultas públicas
+
+- `/api/animals`
+- `/api/animals?species=dog`
+- `/api/animals?size=small`
+- `/api/animals?species=cat&age=2`
+- `/api/animals?page=2`
+
+### Exemplos de consultas administrativas
+
+- `/api/staff/animals`
+- `/api/staff/animals?status=available`
+- `/api/staff/animals?status=unavailable`
+- `/api/staff/animals?status=adopted`
+- `/api/staff/animals?species=dog&size=large`
+
+Os endpoints administrativos de consulta estão protegidos
+através de `auth:staff` e do middleware `is_staff`.
+
+O parâmetro status é ignorado na consulta pública, mantendo-se
+sempre a restrição aos animais disponíveis.
+
+A paginação é aplicada após a filtragem e disponibiliza os
+metadados total, current_page, last_page e per_page.
+
+## 14. Estado da publicação
+
+As alterações mais recentes relativas às candidaturas duplicadas,
+às relações entre candidaturas e animais e às consultas administrativas
+foram implementadas e testadas localmente.
+
+A atualização e validação destas alterações no Alwaysdata
+encontram-se pendentes.

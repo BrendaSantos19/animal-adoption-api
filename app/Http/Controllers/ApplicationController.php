@@ -14,41 +14,92 @@ class ApplicationController extends Controller
     // ADOTANTE: criar candidatura
     public function store(Request $request)
     {
-        // 1. Validação do input
+        // 1. Validar o identificador do animal
         $data = $request->validate([
-            'animal_id' => 'required|exists:animals,id',
+            'animal_id' => [
+                'required',
+                'integer',
+                'exists:animals,id',
+            ],
         ]);
 
-        // 2. Regra de Negócio: Verificar disponibilidade do animal
-        $animal = Animal::find($data['animal_id']);
+        // 2. Obter o adotante autenticado
+        $adopterId = $request->user()->id;
 
-        // O animal só pode ser adotado se estiver 'available'
-        // Se o status for 'adopted' ou 'unavailable', bloqueamos
-        if ($animal->status !== 'available') {
-            return ApiResponse::error([
-                'message' => 'Este animal já não está disponível para adoção. Status atual: ' . $animal->status
-            ], 422);
-        }
+        $animalId = (int) $data['animal_id'];
 
-        // 3. Regra de Negócio: Limite de 3 candidaturas ativas (já tens)
-        $activeApplicationsCount = Application::where('adopter_id', auth()->id())
-            ->whereIn('status', ['submitted', 'under-review'])
-            ->count();
+        // 3. Executar as verificações e a criação numa transação
+        return DB::transaction(function () use ($adopterId, $animalId) {
 
-        if ($activeApplicationsCount >= 3) {
-            return ApiResponse::error(['message' => 'Limite de 3 candidaturas ativas atingido.'], 422);
-        }
+            // Procurar o animal selecionado
+            $animal = Animal::find($animalId);
 
-        // 4. Criação da candidatura
-        return DB::transaction(function () use ($data) {
+            // Verificar se o animal ainda existe
+            if (!$animal) {
+                return ApiResponse::error([
+                    'code' => 'ANIMAL_NOT_FOUND',
+                    'message' => 'O animal selecionado não foi encontrado.',
+                ], 404);
+            }
+
+            // 4. Impedir candidaturas a animais já adotados
+            if ($animal->status === 'adopted') {
+                return ApiResponse::error([
+                    'code' => 'ANIMAL_ADOPTED',
+                    'message' => 'Este animal já foi adotado.',
+                ], 422);
+            }
+
+            // 5. Impedir candidaturas a animais indisponíveis
+            if ($animal->status !== 'available') {
+                return ApiResponse::error([
+                    'code' => 'ANIMAL_UNAVAILABLE',
+                    'message' => 'Este animal está indisponível para adoção.',
+                ], 422);
+            }
+
+            // 6. Verificar se já existe uma candidatura ativa
+            // deste adotante para o mesmo animal
+            $duplicateApplication = Application::active()
+                ->where('adopter_id', $adopterId)
+                ->where('animal_id', $animalId)
+                ->exists();
+
+            if ($duplicateApplication) {
+                return ApiResponse::error([
+                    'code' => 'DUPLICATE_APPLICATION',
+                    'message' => 'Já tens uma candidatura ativa para este animal.',
+                ], 409);
+            }
+
+            // 7. Contar as candidaturas ativas do adotante
+            $activeApplicationsCount = Application::active()
+                ->where('adopter_id', $adopterId)
+                ->count();
+
+            // 8. Impedir mais de três candidaturas ativas
+            if ($activeApplicationsCount >= 3) {
+                return ApiResponse::error([
+                    'code' => 'APPLICATION_LIMIT_REACHED',
+                    'message' => 'Limite de 3 candidaturas ativas atingido.',
+                ], 422);
+            }
+
+            // 9. Criar a candidatura
             $application = Application::create([
-                'animal_id' => $data['animal_id'],
-                'adopter_id' => auth()->id(),
-                'status' => 'submitted'
+                'animal_id' => $animalId,
+                'adopter_id' => $adopterId,
+                'status' => 'submitted',
             ]);
 
-            return ApiResponse::success($application, null, 201);
-        });
+            // 10. Devolver a candidatura criada
+            return ApiResponse::success(
+                $application,
+                null,
+                201
+            );
+
+        }, 3);
     }
     // ADOTANTE: listar as suas candidaturas
     public function myApplications()

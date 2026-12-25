@@ -158,27 +158,99 @@
           return;
         }
 
-        listaBox.innerHTML = lista
-          .map((item) => {
-            const animal = item.animal || {};
-            const tituloAnimal = animal.name || animal.breed || `Animal #${item.animal_id ?? item.id}`;
-            const data = item.created_at ? new Date(item.created_at).toLocaleDateString("pt-PT") : "-";
-            const { texto, passo } = traduzirEstado(item.status);
+        // Tradução das espécies
+        const especies = {
+          dog: "Cão",
+          cat: "Gato"
+        };
 
-            return `
-              <article class="story-card is-active" style="display:block;">
-                <div class="header-bar">
-                  <div>
-                    <h2 style="margin:0;">${tituloAnimal}</h2>
-                    <p class="meta" style="margin:0.25rem 0 0;">Submetida a ${data}</p>
-                  </div>
-                  <span class="status-pill">${texto}</span>
-                </div>
-                ${renderizarLinhaTemporal(passo, texto)}
-              </article>
-            `;
-          })
-          .join("");
+        // Tradução dos portes
+        const portes = {
+          small: "Pequeno",
+          medium: "Médio",
+          large: "Grande"
+        };
+
+        // Limpar a listagem anterior
+        listaBox.replaceChildren();
+
+        // Apresentar cada candidatura
+        lista.forEach((item) => {
+          const animal = item.animal;
+
+          // Identificação do animal
+          const tituloAnimal = animal
+            ? animal.name || animal.breed || `Animal #${animal.id}`
+            : `Animal #${item.animal_id}`;
+
+          // Formatar a data de submissão
+          const data = item.created_at
+            ? new Date(item.created_at).toLocaleDateString("pt-PT")
+            : "Data não disponível";
+
+          // Obter o estado e a etapa da candidatura
+          const { texto, passo } = traduzirEstado(item.status);
+
+          // Criar o cartão da candidatura
+          const artigo = document.createElement("article");
+
+          artigo.className = "story-card is-active";
+          artigo.style.display = "block";
+
+          artigo.innerHTML = `
+            <div class="header-bar">
+              <div>
+                <h2 class="candidatura-titulo"></h2>
+
+                <p class="meta candidatura-caracteristicas"></p>
+
+                <p class="meta candidatura-data"></p>
+              </div>
+
+              <span class="status-pill candidatura-estado"></span>
+            </div>
+
+            ${renderizarLinhaTemporal(passo, texto)}
+          `;
+
+          // Apresentar a identificação do animal
+          artigo.querySelector(".candidatura-titulo").textContent =
+            tituloAnimal;
+
+          // Apresentar as características do animal
+          const caracteristicas = artigo.querySelector(
+            ".candidatura-caracteristicas"
+          );
+
+          if (animal) {
+            const especie =
+              especies[animal.species] ?? animal.species ?? "Espécie não indicada";
+
+            const porte =
+              portes[animal.size] ?? animal.size ?? "Não indicado";
+
+            const idade = animal.age != null
+              ? `${animal.age} ${Number(animal.age) === 1 ? "ano" : "anos"}`
+              : "Idade não indicada";
+
+            caracteristicas.textContent =
+              `${especie} · ${idade} · Porte ${porte.toLowerCase()}`;
+          } else {
+            caracteristicas.textContent =
+              "Informações do animal indisponíveis.";
+          }
+
+          // Apresentar a data da candidatura
+          artigo.querySelector(".candidatura-data").textContent =
+            `Submetida a ${data}`;
+
+          // Apresentar o estado da candidatura
+          artigo.querySelector(".candidatura-estado").textContent =
+            texto;
+
+          // Adicionar o cartão à listagem
+          listaBox.appendChild(artigo);
+        });
 
       } catch {
       // Impede a criação de novas candidaturas enquanto

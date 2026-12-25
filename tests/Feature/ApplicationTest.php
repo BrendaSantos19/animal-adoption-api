@@ -210,4 +210,68 @@ class ApplicationTest extends TestCase
         // Nenhuma candidatura deve ter sido criada
         $this->assertDatabaseCount('applications', 0);
     }
+
+        // TESTE 7
+    // Confirmar que a candidatura inclui os dados do animal
+    public function test_candidatura_inclui_dados_do_animal(): void
+    {
+        // Autenticar um adotante fictício
+        $this->entrar();
+
+        // Criar um animal disponível
+        $id = $this->animal();
+
+        // Submeter uma candidatura
+        $this->postJson('/api/applications', [
+            'animal_id' => $id,
+        ])->assertCreated();
+
+        // Consultar as candidaturas do adotante
+        // e verificar os dados do animal associado
+        $this->getJson('/api/my-applications')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.animal_id', $id)
+            ->assertJsonPath('data.0.status', 'submitted')
+            ->assertJsonPath('data.0.animal.id', $id)
+            ->assertJsonPath('data.0.animal.breed', 'Beagle')
+            ->assertJsonPath('data.0.animal.species', 'dog')
+            ->assertJsonPath('data.0.animal.age', 2)
+            ->assertJsonPath('data.0.animal.size', 'medium')
+            ->assertJsonPath('data.0.animal.status', 'available');
+    }
+
+    // TESTE 8
+    // Preservar a candidatura quando o animal é removido
+    // através de soft delete
+    public function test_preserva_candidatura_se_animal_for_removido(): void
+    {
+        // Autenticar um adotante fictício
+        $this->entrar();
+
+        // Criar um animal disponível
+        $id = $this->animal();
+
+        // Submeter uma candidatura
+        $this->postJson('/api/applications', [
+            'animal_id' => $id,
+        ])->assertCreated();
+
+        // Simular a remoção lógica do animal
+        Animal::findOrFail($id)->delete();
+
+        // A candidatura deve continuar no histórico
+        // mesmo sem os dados atuais do animal
+        $this->getJson('/api/my-applications')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.animal_id', $id)
+            ->assertJsonStructure([
+                'data' => [
+                    ['animal'],
+                ],
+            ])
+            ->assertJsonPath('data.0.animal', null);
+    }
 }
+

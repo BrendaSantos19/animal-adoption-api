@@ -104,13 +104,16 @@ class ApplicationController extends Controller
     // ADOTANTE: listar as suas candidaturas
     public function myApplications(Request $request)
     {
-        // Obter o identificador do adotante autenticado
+        // 1. Obter o identificador do adotante autenticado
         $adopterId = $request->user('adopter')->getAuthIdentifier();
 
-        // Consultar apenas as candidaturas deste adotante
+        // 2. Consultar apenas as candidaturas deste adotante
+        // e carregar os dados do animal associado
         $apps = Application::where('adopter_id', $adopterId)
+            ->with('animal:id,breed,species,age,size,status')
             ->get();
 
+        // 3. Devolver as candidaturas com os dados dos animais
         return ApiResponse::success($apps);
     }
 

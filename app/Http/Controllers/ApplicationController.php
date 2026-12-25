@@ -23,8 +23,8 @@ class ApplicationController extends Controller
             ],
         ]);
 
-        // 2. Obter o adotante autenticado
-        $adopterId = $request->user()->id;
+        // 2. Obter o identificador do adotante autenticado
+        $adopterId = $request->user('adopter')->getAuthIdentifier();
 
         $animalId = (int) $data['animal_id'];
 
@@ -102,9 +102,15 @@ class ApplicationController extends Controller
         }, 3);
     }
     // ADOTANTE: listar as suas candidaturas
-    public function myApplications()
+    public function myApplications(Request $request)
     {
-        $apps = Application::where('adopter_id', auth()->id())->get();
+        // Obter o identificador do adotante autenticado
+        $adopterId = $request->user('adopter')->getAuthIdentifier();
+
+        // Consultar apenas as candidaturas deste adotante
+        $apps = Application::where('adopter_id', $adopterId)
+            ->get();
+
         return ApiResponse::success($apps);
     }
 

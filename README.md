@@ -272,7 +272,8 @@ através do PHPUnit e do Laravel, utilizando SQLite em memória.
 |---|---:|---:|
 | Candidaturas | 8 | 50 |
 | Visibilidade e permissões dos animais | 6 | 33 |
-| **Total** | **14** | **83** |
+| Autenticação e respostas da API | 2 | 20 |
+| **Total** | **16** | **103** |
 
 A API publicada no Alwaysdata inclui a prevenção de candidaturas
 duplicadas, a consulta dos animais associados às candidaturas e

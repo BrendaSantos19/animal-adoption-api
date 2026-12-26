@@ -98,23 +98,56 @@ Ficheiro [AnimalVisibilityTest.php](../tests/Feature/AnimalVisibilityTest.php)
 
 Resultado de seis testes aprovados e trinta e três verificações.
 
+### Testes de autenticação e respostas da API
+
+Ficheiro [ApiAuthenticationTest.php](../tests/Feature/ApiAuthenticationTest.php)
+
+Estes testes foram desenvolvidos após a identificação de um
+erro HTTP 500 no acesso direto através do navegador a rotas
+protegidas da API.
+
+| ID | Cenário | Resultado |
+|---|---|---|
+| AT15 | Garantir que pedidos HTML sem autenticação recebem HTTP 401 e uma resposta JSON nas rotas protegidas testadas | Aprovado |
+| AT16 | Garantir que pedidos JSON sem autenticação continuam a receber HTTP 401 nas consultas administrativas | Aprovado |
+
+O teste AT15 foi inicialmente executado antes da correção,
+permitindo reproduzir o erro HTTP 500 e identificar a exceção
+associada à inexistência da rota de login no Laravel.
+
+Após a alteração da configuração de autenticação e tratamento
+de exceções, os dois testes foram aprovados.
+
+Resultado de dois testes aprovados e vinte verificações.
+
 ### Execução dos testes
 
 Na raiz do repositório, com as dependências de desenvolvimento
-do Composer instaladas e o ambiente de testes configurado:
+do Composer instaladas e o ambiente de testes configurado,
+é possível executar cada conjunto de testes individualmente.
+
+**Testes das candidaturas**
 
 ```bash
 php artisan test --filter=ApplicationTest
 ```
 
+**Testes de visibilidade e permissões dos animais**
+
 ```bash
 php artisan test --filter=AnimalVisibilityTest
 ```
 
-Para executar os dois conjuntos de testes:
+**Testes de autenticação e respostas da API**
 
 ```bash
-php artisan test --filter="ApplicationTest|AnimalVisibilityTest"
+php artisan test --filter=ApiAuthenticationTest
+```
+
+**Execução conjunta dos três conjuntos de testes**
+
+```bash
+php artisan test --filter="ApplicationTest|AnimalVisibilityTest|ApiAuthenticationTest"
 ```
 
 ### Resultado global
@@ -123,20 +156,27 @@ php artisan test --filter="ApplicationTest|AnimalVisibilityTest"
 |---|---:|---:|---|
 | ApplicationTest | 8 | 50 | Aprovado |
 | AnimalVisibilityTest | 6 | 33 | Aprovado |
-| **Total** | **14** | **83** | **Aprovado** |
+| ApiAuthenticationTest | 2 | 20 | Aprovado |
+| **Total** | **16** | **103** | **Aprovado** |
 
 Os testes foram executados com sucesso no ambiente local
-em 25/12/2026.
+em 26/12/2026, utilizando SQLite em memória.
 
-Os resultados correspondem exclusivamente aos dois conjuntos
+Os resultados correspondem exclusivamente aos três conjuntos
 de testes desenvolvidos para estas funcionalidades.
 
-A API foi posteriormente atualizada no Alwaysdata e submetida
-a testes funcionais de integração com a versão de produção
-do front-end executada através do Vite Preview.
+### Validação em ambiente de produção
 
-Os resultados desta validação encontram-se na secção
-de testes de integração com a API online..
+A API publicada no Alwaysdata foi submetida a testes funcionais
+de integração com a versão de produção do front-end executada
+através do Vite Preview.
+
+A correção do erro HTTP 500 em pedidos HTML não autenticados
+foi validada localmente e aguarda publicação e nova verificação
+no Alwaysdata.
+
+Os resultados encontram-se na secção de testes de integração
+com a API online.
 
 ## Testes funcionais
 
@@ -278,7 +318,7 @@ funcionais ou da análise do código e permanecem por corrigir.
 | P06 | Tratamento incompleto das candidaturas concorrentes após aprovação | Pendente |
 | P07 | Ausência de cancelamento de candidaturas pelo adotante | Pendente |
 | P08 | Avisos identificados durante a análise de código com lint | A rever |
-| P09 | Acesso direto pelo navegador a endpoints administrativos protegidos devolve HTTP 500 em pedidos HTML | Pendente |
+| P09 | Acesso direto pelo navegador a rotas protegidas devolve HTTP 500 em pedidos HTML sem autenticação | Corrigido localmente, aguarda validação no Alwaysdata |
 | P10 | Página de login acessível com sessão autenticada | Pendente |
 | P11 | Comportamento da página de registo com sessão autenticada necessita de nova verificação | A investigar |
 | P12 | Formulário de candidatura permite o preenchimento antes de verificar a autenticação | Pendente |
@@ -446,7 +486,7 @@ utilizando uma conta de adotante.
 | GET /api/staff/animals sem autenticação e com resposta JSON | HTTP 401 |
 | GET /api/staff/animals com token de adotante | HTTP 401 |
 | GET /api/staff/animals/1 com token de adotante | HTTP 401 |
-| Acesso direto pelo navegador às consultas administrativas com pedido HTML | HTTP 500 — a corrigir |
+| Acesso direto pelo navegador às consultas administrativas com pedido HTML | HTTP 500 na versão testada em produção, corrigido localmente |
 
 A sessão do adotante permaneceu válida após a recusa dos
 pedidos administrativos.
@@ -458,6 +498,26 @@ A validação online com uma conta de staff autorizada
 permanece pendente.
 
 Estado geral — Aprovado com ressalvas.
+
+### Correção e repetição do teste no ambiente local
+
+Em 26/12/2026, o erro foi reproduzido através de um teste
+automatizado que simulava um pedido HTML sem autenticação.
+
+A alteração do ficheiro `bootstrap/app.php` permitiu eliminar
+a tentativa de redirecionamento para uma rota de login
+inexistente e devolver uma resposta JSON com HTTP 401.
+
+| Verificação | Resultado |
+|---|---|
+| Acesso administrativo à listagem de animais | HTTP 401 |
+| Acesso administrativo aos detalhes de um animal | HTTP 401 |
+| Consulta do perfil sem autenticação | HTTP 401 |
+| Consulta das candidaturas sem autenticação | HTTP 401 |
+| Repetição dos 14 testes automatizados anteriores | Aprovado |
+| Execução dos dois novos testes automatizados | Aprovado |
+
+A repetição destes testes no Alwaysdata permanece pendente.
 
 ### TI07 — Logout e proteção das páginas privadas
 

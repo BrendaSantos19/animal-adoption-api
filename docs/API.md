@@ -632,19 +632,41 @@ as rotas e os registos da base de dados.
 - Restrição das consultas administrativas através de pedidos JSON.
 - Terminação da sessão.
 
-### Limitações identificadas
+### Tratamento de pedidos não autenticados
 
-O acesso direto pelo navegador aos endpoints administrativos
-de consulta de animais, sem autenticação e com pedidos HTML,
-devolve HTTP 500.
+Durante os testes de integração foi identificado um erro HTTP 500
+ao aceder diretamente pelo navegador às rotas administrativas
+protegidas sem autenticação.
 
-Os mesmos endpoints devolvem corretamente HTTP 401 quando
-o pedido solicita uma resposta JSON.
+Os mesmos pedidos devolviam corretamente HTTP 401 quando
+solicitavam uma resposta JSON.
 
-A uniformização do tratamento de erros encontra-se pendente.
+A reprodução do problema no ambiente local permitiu identificar
+a exceção `Route [login] not defined.`. O Laravel tentava
+redirecionar o utilizador para uma rota de login inexistente
+no back-end, uma vez que a autenticação visual é realizada
+através do React.
 
-A consulta administrativa com uma conta de staff autorizada
-foi validada nos testes automatizados locais e permanece
-pendente de validação no ambiente de produção.
+A configuração do ficheiro `bootstrap/app.php` foi alterada
+para impedir esse redirecionamento nas rotas da API e garantir
+a apresentação das exceções em formato JSON.
+
+Foram realizados testes manuais e automatizados no ambiente local.
+
+| Endpoint sem autenticação | Resultado após correção |
+|---|---|
+| GET /api/staff/animals | HTTP 401 |
+| GET /api/staff/animals/1 | HTTP 401 |
+| GET /api/me | HTTP 401 |
+| GET /api/my-applications | HTTP 401 |
+
+A correção foi validada localmente através de dois novos testes
+automatizados, com vinte verificações.
+
+### Validações pendentes em produção
+
+- Publicação e validação da correção dos pedidos HTML não autenticados.
+- Consulta administrativa com uma conta de staff autorizada.
+- Confirmação da invalidação do token após terminar sessão.
 
 Os resultados detalhados encontram-se em [TESTES.md](TESTES.md).

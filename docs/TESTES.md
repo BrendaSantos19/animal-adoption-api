@@ -131,8 +131,12 @@ em 25/12/2026.
 Os resultados correspondem exclusivamente aos dois conjuntos
 de testes desenvolvidos para estas funcionalidades.
 
-A validação da nova versão publicada no Alwaysdata permanece
-pendente.
+A API foi posteriormente atualizada no Alwaysdata e submetida
+a testes funcionais de integração com a versão de produção
+do front-end executada através do Vite Preview.
+
+Os resultados desta validação encontram-se na secção
+de testes de integração com a API online..
 
 ## Testes funcionais
 
@@ -274,6 +278,14 @@ funcionais ou da análise do código e permanecem por corrigir.
 | P06 | Tratamento incompleto das candidaturas concorrentes após aprovação | Pendente |
 | P07 | Ausência de cancelamento de candidaturas pelo adotante | Pendente |
 | P08 | Avisos identificados durante a análise de código com lint | A rever |
+| P09 | Acesso direto pelo navegador a endpoints administrativos protegidos devolve HTTP 500 em pedidos HTML | Pendente |
+| P10 | Página de login acessível com sessão autenticada | Pendente |
+| P11 | Comportamento da página de registo com sessão autenticada necessita de nova verificação | A investigar |
+| P12 | Formulário de candidatura permite o preenchimento antes de verificar a autenticação | Pendente |
+| P13 | Ausência de bloqueio antecipado de candidaturas duplicadas na interface | Pendente |
+| P14 | Ausência de bloqueio antecipado de novas candidaturas quando o limite é atingido | Pendente |
+| P15 | Cartões das candidaturas sem fotografias e com apresentação visual a melhorar | Pendente |
+| P16 | Adaptação do conteúdo das candidaturas à utilização em dispositivos móveis | Pendente |
 
 ## Melhorias previstas
 
@@ -294,20 +306,21 @@ funcionais ou da análise do código e permanecem por corrigir.
 A tabela seguinte acompanha os testes adicionais definidos
 durante o desenvolvimento e a correção das funcionalidades.
 
-Os resultados identificados como aprovados localmente permanecem
-sujeitos a validação após publicação no servidor de produção.
+Os resultados distinguem os testes realizados localmente
+dos testes de integração realizados com a API publicada
+no Alwaysdata.
 
 | ID | Cenário de teste | Estado |
 |---|---|---|
 | T27 | Acesso ao perfil com token anteriormente válido que tenha sido revogado ou expirado | Pendente |
-| T28 | Restrição de acesso às páginas exclusivas de adotantes e funcionários | Pendente |
-| T29 | Bloqueio de candidaturas ativas duplicadas após correção | Aprovado localmente |
-| T30 | Consulta dos dados completos do animal associado à candidatura | Aprovado localmente |
-| T31 | Apresentação pública exclusiva de animais disponíveis | Aprovado localmente |
+| T28 | Restrição de acesso às páginas exclusivas de adotantes e funcionários | Parcialmente validado |
+| T29 | Bloqueio de candidaturas ativas duplicadas após correção | Aprovado localmente e com a API online |
+| T30 | Consulta dos dados completos do animal associado à candidatura | Aprovado localmente e com a API online |
+| T31 | Apresentação pública exclusiva de animais disponíveis | Aprovado localmente e com a API online |
 | T32 | Edição dos dados pessoais | Pendente |
 | T33 | Eliminação da conta | Pendente |
 | T34 | Cancelamento de candidaturas | Pendente |
-| T35 | Recuperação da aptidão após novo login | Pendente |
+| T35 | Recuperação da aptidão após novo login | Não aprovado — aptidão removida ao terminar sessão |
 | T36 | Recuperação da aptidão noutro dispositivo | Pendente |
 | T37 | Bloqueio da candidatura com aptidão expirada através da API | Pendente |
 | T38 | Aprovação e rejeição de candidaturas pelo staff | Pendente |
@@ -317,6 +330,181 @@ sujeitos a validação após publicação no servidor de produção.
 | T42 | Validação final da navegação por teclado | Pendente |
 | T43 | Avaliação de acessibilidade através do Lighthouse | Pendente |
 | T44 | Validação da responsividade em diferentes dispositivos | Pendente |
+
+## Testes de integração com a API online
+
+### Ambiente de testes
+
+| Elemento | Configuração |
+|---|---|
+| Front-end | React, Vite e páginas HTML |
+| Execução | Vite Preview |
+| Endereço local | http://127.0.0.1:4173 |
+| API | https://novolar-api.alwaysdata.net/api |
+| Base de dados | SQLite no Alwaysdata |
+| Ferramentas | DevTools, Network, Console e Local Storage |
+| Tipo de testes | Funcionais e de integração manuais |
+
+Os testes foram realizados após a atualização da API no
+Alwaysdata, utilizando a versão de produção do front-end
+executada localmente.
+
+A validação da publicação no Netlify será realizada separadamente.
+
+### TI01 — Listagem e detalhes dos animais
+
+| Verificação | Resultado |
+|---|---|
+| Comunicação das páginas React com a API online | Aprovado |
+| Comunicação das páginas HTML com a API online | Aprovado |
+| Apresentação dos quatro animais disponíveis | Aprovado |
+| Consulta dos detalhes do Labrador Retriever | HTTP 200 |
+| Consulta de um animal indisponível | HTTP 404 |
+| Consulta de um animal adotado | HTTP 404 |
+| Apresentação da mensagem de animal não encontrado | Aprovado |
+
+Estado geral — Aprovado.
+
+### TI02 — Autenticação e persistência da sessão
+
+| Verificação | Resultado |
+|---|---|
+| Login com credenciais válidas | HTTP 200 |
+| Consulta do utilizador autenticado | HTTP 200 |
+| Apresentação dos dados do perfil | Aprovado |
+| Persistência da sessão após atualização da página | Aprovado |
+| Persistência durante a navegação | Aprovado |
+| Restrição do acesso ao login com sessão iniciada | A melhorar |
+| Acesso ao registo com sessão iniciada | A investigar |
+
+Estado geral — Aprovado com ressalvas.
+
+### TI03 — Consulta das candidaturas
+
+| Verificação | Resultado |
+|---|---|
+| Consulta das candidaturas do adotante | HTTP 200 |
+| Preservação das três candidaturas anteriores | Aprovado |
+| Apresentação da raça, espécie, idade e porte | Aprovado |
+| Apresentação da mensagem de limite atingido | Aprovado |
+| Persistência dos dados após atualização da página | Aprovado |
+
+Foram identificadas oportunidades de melhoria na apresentação
+visual dos cartões e na adaptação ao mobile.
+
+Estado geral — Aprovado funcionalmente.
+
+### TI04 — Prevenção de candidaturas duplicadas
+
+Foi submetida uma nova candidatura a um animal para o qual
+o adotante já possuía uma candidatura ativa.
+
+| Verificação | Resultado |
+|---|---|
+| Identificação da duplicação | Aprovado |
+| Resposta do servidor | HTTP 409 |
+| Código de erro | DUPLICATE_APPLICATION |
+| Apresentação da mensagem específica | Aprovado |
+| Manutenção das três candidaturas existentes | Aprovado |
+
+A API apresentou a mensagem «Já tens uma candidatura ativa
+para este animal.».
+
+As candidaturas duplicadas criadas antes da implementação
+da regra foram preservadas.
+
+Estado geral — Aprovado.
+
+### TI05 — Limite de candidaturas ativas
+
+Foi realizada uma tentativa de candidatura a outro animal
+disponível, com três candidaturas ativas já existentes.
+
+| Verificação | Resultado |
+|---|---|
+| Persistência da aptidão durante a sessão | Aprovado |
+| Identificação do limite atingido | Aprovado |
+| Resposta do servidor | HTTP 422 |
+| Código de erro | APPLICATION_LIMIT_REACHED |
+| Apresentação da mensagem específica | Aprovado |
+| Impedimento da quarta candidatura | Aprovado |
+
+A mensagem apresentada foi «Limite de 3 candidaturas
+ativas atingido.».
+
+Estado geral — Aprovado.
+
+### TI06 — Permissões administrativas
+
+Foram realizados pedidos de consulta com e sem autenticação,
+utilizando uma conta de adotante.
+
+| Pedido | Resultado |
+|---|---|
+| GET /api/me com token de adotante | HTTP 200 |
+| GET /api/animals sem autenticação | HTTP 200 |
+| GET /api/staff/animals sem autenticação e com resposta JSON | HTTP 401 |
+| GET /api/staff/animals com token de adotante | HTTP 401 |
+| GET /api/staff/animals/1 com token de adotante | HTTP 401 |
+| Acesso direto pelo navegador às consultas administrativas com pedido HTML | HTTP 500 — a corrigir |
+
+A sessão do adotante permaneceu válida após a recusa dos
+pedidos administrativos.
+
+Não foram apresentados dados administrativos nos acessos
+não autorizados testados.
+
+A validação online com uma conta de staff autorizada
+permanece pendente.
+
+Estado geral — Aprovado com ressalvas.
+
+### TI07 — Logout e proteção das páginas privadas
+
+| Verificação | Resultado |
+|---|---|
+| Pedido de logout | HTTP 200 |
+| Redirecionamento para a página inicial | Aprovado |
+| Remoção da chave auth | Aprovado |
+| Remoção da chave quizPreAvaliacao | Confirmada |
+| Proteção do perfil após terminar sessão | Aprovado |
+| Proteção das candidaturas ao voltar atrás | Aprovado |
+| Bloqueio da submissão sem autenticação | Aprovado |
+| Bloqueio antecipado do preenchimento do formulário | A melhorar |
+| Acesso ao registo sem sessão através da ligação direta | Aprovado |
+| Acesso ao registo sem sessão através da navegação | Aprovado |
+
+A remoção da aptidão do quiz ao terminar sessão implica
+a necessidade de repetir a pré-avaliação após novo login.
+
+A persistência da aptidão na conta do adotante e a validação
+da revogação do token através de um pedido posterior permanecem
+pendentes.
+
+Estado geral — Aprovado com ressalvas.
+
+### TI08 — Integração com o Netlify
+
+- Verificação da versão publicada.
+- Comunicação com a API do Alwaysdata.
+- Navegação direta entre rotas React.
+- Atualização das páginas sem erros de encaminhamento.
+- Autenticação e consulta de candidaturas.
+- Validação em dispositivos móveis.
+
+Estado geral — Pendente.
+
+### Resumo dos testes de integração
+
+| Estado | Quantidade |
+|---|---:|
+| Aprovados funcionalmente | 4 |
+| Aprovados com ressalvas | 3 |
+| Pendentes | 1 |
+| Total | 8 |
+
+Os problemas encontrados permanecem registados para correção
+e posterior repetição dos respetivos testes.
 
 ## Avaliação de acessibilidade
 

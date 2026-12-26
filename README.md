@@ -274,12 +274,15 @@ através do PHPUnit e do Laravel, utilizando SQLite em memória.
 | Visibilidade e permissões dos animais | 6 | 33 |
 | **Total** | **14** | **83** |
 
-A versão local inclui a prevenção de candidaturas duplicadas,
-a consulta dos animais associados às candidaturas e a separação
-entre listagens públicas e administrativas.
+A API publicada no Alwaysdata inclui a prevenção de candidaturas
+duplicadas, a consulta dos animais associados às candidaturas e
+a separação entre consultas públicas e administrativas.
 
-A publicação destas alterações no servidor de produção e a respetiva
-validação encontram-se pendentes.
+Foram realizados testes de integração com a API online através
+da pré-visualização da versão de produção do front-end, incluindo
+autenticação, consulta de animais, candidaturas e permissões de acesso.
+
+A validação da versão publicada no Netlify permanece pendente.
 
 Os resultados detalhados estão disponíveis em
 [TESTES.md](docs/TESTES.md).

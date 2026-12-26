@@ -421,7 +421,21 @@ adotante ao mesmo animal através da validação implementada
 no controlador.
 
 A implementação das novas regras e da consulta relacionada
-dos animais foi validada localmente.
+dos animais foi validada localmente e através da API publicada
+no Alwaysdata.
+
+### Integração com a API de produção
+
+A comunicação do front-end com a API online foi testada através
+da versão de produção gerada pelo Vite e executada em ambiente
+de pré-visualização na porta 4173.
+
+Foram utilizados os seguintes comandos:
+
+```bash
+npm run build
+npm run preview
+```
 
 ## Responsividade
 

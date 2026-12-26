@@ -594,9 +594,57 @@ metadados total, current_page, last_page e per_page.
 
 ## 14. Estado da publicação
 
-As alterações mais recentes relativas às candidaturas duplicadas,
-às relações entre candidaturas e animais e às consultas administrativas
-foram implementadas e testadas localmente.
+A API encontra-se publicada no Alwaysdata.
 
-A atualização e validação destas alterações no Alwaysdata
-encontram-se pendentes.
+- Endereço base: https://novolar-api.alwaysdata.net/api
+- Framework: Laravel 13
+- Base de dados: SQLite
+- Autenticação: Laravel Sanctum
+
+### Atualização do servidor
+
+Antes da atualização foi criada uma cópia de segurança da base de
+dados SQLite e verificada a respetiva integridade.
+
+A atualização foi realizada através do Git, preservando as
+configurações do ambiente de produção e os dados existentes.
+
+Foram posteriormente verificadas as dependências, as migrations,
+as rotas e os registos da base de dados.
+
+| Verificação | Resultado |
+|---|---|
+| Cópia de segurança da base de dados | Concluída |
+| Atualização do código através do Git | Concluída |
+| Requisitos das dependências | Verificados |
+| Migrations | 8 executadas |
+| Rotas da API | 20 rotas |
+| Preservação dos dados existentes | Confirmada |
+
+### Funcionalidades validadas na API online
+
+- Consulta pública exclusiva de animais disponíveis.
+- Restrição de detalhes de animais indisponíveis e adotados.
+- Autenticação e consulta do perfil.
+- Consulta das candidaturas com os dados dos animais.
+- Prevenção de candidaturas ativas duplicadas com HTTP 409.
+- Limite de três candidaturas ativas com HTTP 422.
+- Restrição das consultas administrativas através de pedidos JSON.
+- Terminação da sessão.
+
+### Limitações identificadas
+
+O acesso direto pelo navegador aos endpoints administrativos
+de consulta de animais, sem autenticação e com pedidos HTML,
+devolve HTTP 500.
+
+Os mesmos endpoints devolvem corretamente HTTP 401 quando
+o pedido solicita uma resposta JSON.
+
+A uniformização do tratamento de erros encontra-se pendente.
+
+A consulta administrativa com uma conta de staff autorizada
+foi validada nos testes automatizados locais e permanece
+pendente de validação no ambiente de produção.
+
+Os resultados detalhados encontram-se em [TESTES.md](TESTES.md).

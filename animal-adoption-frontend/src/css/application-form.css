@@ -1,0 +1,505 @@
+/* ==========================================
+   FORMULÁRIO DE CANDIDATURA
+   ========================================== */
+
+.adoption-page {
+  padding-bottom: 3rem;
+  color: #242424;
+}
+
+.adoption-page,
+.adoption-page * {
+  box-sizing: border-box;
+}
+
+/* Cabeçalho */
+
+.adoption-heading {
+  margin-bottom: 1.5rem;
+}
+
+.adoption-heading h1 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.7rem, 4vw, 2.5rem);
+  line-height: 1.2;
+}
+
+.adoption-heading p {
+  margin: 0;
+  color: #52615b;
+  line-height: 1.6;
+}
+
+/* Estrutura mobile */
+
+.adoption-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+/* ==========================================
+   CARTÃO DO ANIMAL
+   ========================================== */
+
+.adoption-animal-card,
+.adoption-form-card,
+.adoption-message-card {
+  min-width: 0;
+
+  background: #fff;
+  border: 1px solid #e1e5e2;
+  border-radius: 18px;
+
+  box-shadow: 0 3px 12px rgba(28, 54, 43, 0.06);
+}
+
+.adoption-animal-card {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+
+  padding: 1rem;
+}
+
+/* Fotografia */
+
+.adoption-animal-photo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 90px;
+  height: 100px;
+
+  overflow: hidden;
+
+  background: #edf2ef;
+  border-radius: 12px;
+
+  color: #52615b;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.adoption-animal-photo img {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+  object-position: center;
+}
+
+.adoption-animal-info {
+  min-width: 0;
+}
+
+.adoption-animal-info h2 {
+  margin: 0 0 0.4rem;
+
+  color: #20362e;
+  font-size: 1.2rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.adoption-animal-info p {
+  margin: 0.3rem 0;
+
+  color: #52615b;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+/* Informação secundária escondida no mobile */
+
+.adoption-animal-size {
+  display: none;
+}
+
+.adoption-available {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+
+  margin-top: 0.4rem;
+  padding: 0.3rem 0.7rem;
+
+  background: #dff3e5;
+  color: #17613b;
+
+  border-radius: 30px;
+
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.adoption-available::before {
+  content: "";
+
+  width: 7px;
+  height: 7px;
+
+  background: currentColor;
+  border-radius: 50%;
+}
+
+.adoption-animal-link {
+  display: none;
+
+  color: #236852;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+/* ==========================================
+   CARTÃO DO FORMULÁRIO
+   ========================================== */
+
+.adoption-form-card {
+  padding: 1.25rem;
+}
+
+.adoption-form-card h2 {
+  margin: 0 0 1.25rem;
+
+  color: #20362e;
+  font-size: 1.35rem;
+}
+
+/* Estado do quiz */
+
+.adoption-quiz-valid,
+.adoption-quiz-warning {
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+
+  border-radius: 12px;
+  line-height: 1.5;
+}
+
+.adoption-quiz-valid {
+  background: #e7f3ed;
+  border: 1px solid #c5ded1;
+  color: #205849;
+}
+
+.adoption-quiz-warning {
+  background: #fff6e2;
+  border: 1px solid #ecd7aa;
+  color: #70480e;
+}
+
+.adoption-quiz-valid p,
+.adoption-quiz-warning p {
+  margin: 0.35rem 0 0;
+  font-size: 0.9rem;
+}
+
+.adoption-quiz-warning .btn {
+  margin-top: 0.8rem;
+}
+
+.adoption-quiz-warning .adoption-quiz-note {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+}
+
+/* ==========================================
+   CAMPOS DO FORMULÁRIO
+   ========================================== */
+
+.adoption-form {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.adoption-field {
+  display: grid;
+  min-width: 0;
+  gap: 0.45rem;
+}
+
+.adoption-field label {
+  color: #263a32;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.adoption-field input,
+.adoption-field textarea {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: 0.85rem 1rem;
+
+  background: #fff;
+  color: #242424;
+
+  border: 1px solid #bdcbc3;
+  border-radius: 10px;
+
+  font: inherit;
+  font-size: 1rem;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.adoption-field input:focus,
+.adoption-field textarea:focus {
+  outline: 2px solid transparent;
+  border-color: #287c66;
+  box-shadow: 0 0 0 3px rgba(40, 124, 102, 0.2);
+}
+
+.adoption-field textarea {
+  min-height: 125px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.adoption-field small {
+  color: #52615b;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+/* Termos de adoção */
+
+.adoption-terms {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+
+  color: #34483e;
+  font-size: 0.95rem;
+  line-height: 1.5;
+
+  cursor: pointer;
+}
+
+.adoption-terms input {
+  flex-shrink: 0;
+
+  width: 20px;
+  height: 20px;
+
+  margin: 0.1rem 0 0;
+
+  accent-color: #287c66;
+  cursor: pointer;
+}
+
+.adoption-terms input:focus-visible {
+  outline: 3px solid #287c66;
+  outline-offset: 3px;
+}
+
+/* ==========================================
+   BOTÕES
+   ========================================== */
+
+.adoption-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+
+  margin-top: 0.5rem;
+}
+
+.adoption-actions .btn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+
+  width: 100%;
+  min-height: 48px;
+
+  text-align: center;
+  text-decoration: none;
+}
+
+.adoption-actions button:disabled {
+  background: #dce4df;
+  border-color: #dce4df;
+  color: #52615b;
+
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.adoption-actions button:disabled:hover {
+  background: #dce4df;
+  border-color: #dce4df;
+  color: #52615b;
+}
+
+/* ==========================================
+   ERROS E BLOQUEIOS
+   ========================================== */
+
+.adoption-error {
+  margin: 0;
+  padding: 1rem;
+
+  background: #fce8e8;
+  color: #922626;
+
+  border: 1px solid #efc3c3;
+  border-radius: 10px;
+
+  line-height: 1.5;
+}
+
+.adoption-blocked {
+  padding: 1rem 0;
+}
+
+.adoption-blocked p {
+  margin-bottom: 1.5rem;
+
+  color: #52615b;
+  line-height: 1.6;
+}
+
+/* ==========================================
+   CONFIRMAÇÃO DE SUCESSO
+   ========================================== */
+
+.adoption-message-card {
+  max-width: 650px;
+
+  margin: 2rem auto;
+  padding: 2rem 1.25rem;
+
+  text-align: center;
+}
+
+.adoption-message-card h1 {
+  margin: 0 0 1rem;
+
+  color: #20362e;
+  font-size: 1.7rem;
+}
+
+.adoption-message-card p {
+  margin: 0 0 1rem;
+
+  color: #52615b;
+  line-height: 1.6;
+}
+
+.adoption-message-card .adoption-actions {
+  justify-content: center;
+}
+
+.adoption-message-card > .btn {
+  margin-top: 0.75rem;
+}
+
+.adoption-success-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 70px;
+  height: 70px;
+
+  margin: 0 auto 1.25rem;
+
+  background: #dff3e5;
+  color: #17613b;
+
+  border-radius: 50%;
+
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+/* ==========================================
+   TABLET E DESKTOP
+   ========================================== */
+
+@media (min-width: 768px) {
+  .adoption-layout {
+    grid-template-columns:
+      minmax(230px, 0.8fr)
+      minmax(0, 1.5fr);
+
+    gap: 1.75rem;
+  }
+
+  .adoption-animal-card {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+
+    gap: 1.25rem;
+    padding: 1.25rem;
+  }
+
+  .adoption-animal-photo {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
+
+  .adoption-animal-info h2 {
+    font-size: 1.5rem;
+  }
+
+  .adoption-animal-size {
+    display: block;
+  }
+
+  .adoption-animal-link {
+    display: inline-block;
+  }
+
+  .adoption-form-card {
+    padding: 2rem;
+  }
+
+  .adoption-form-card h2 {
+    font-size: 1.5rem;
+  }
+
+  .adoption-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .adoption-actions .btn {
+    width: auto;
+  }
+
+  .adoption-message-card {
+    padding: 3rem;
+  }
+}
+
+/* Ecrãs pequenos */
+
+@media (max-width: 360px) {
+  .adoption-animal-card {
+    grid-template-columns: 70px minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .adoption-animal-photo {
+    width: 70px;
+    height: 85px;
+  }
+
+  .adoption-form-card {
+    padding: 1rem;
+  }
+}

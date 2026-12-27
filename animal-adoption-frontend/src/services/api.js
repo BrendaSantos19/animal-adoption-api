@@ -69,6 +69,31 @@ function obterErroValidacao(data, operacao) {
 
 // Converte os códigos HTTP em mensagens adequadas ao utilizador
 function obterMensagemErro(status, data, operacao) {
+    // Erros específicos da submissão de candidaturas
+    if (operacao === 'createApplication') {
+      const codigo = data?.errors?.code;
+
+      const mensagens = {
+        DUPLICATE_APPLICATION:
+          'Já tens uma candidatura ativa para este animal.',
+
+        APPLICATION_LIMIT_REACHED:
+          'Atingiste o limite de 3 candidaturas ativas.',
+
+        ANIMAL_ADOPTED:
+          'Este animal já foi adotado.',
+
+        ANIMAL_UNAVAILABLE:
+          'Este animal já não está disponível para adoção.',
+
+        ANIMAL_NOT_FOUND:
+          'O animal selecionado não foi encontrado.',
+      };
+
+      if (Object.hasOwn(mensagens, codigo)) {
+        return mensagens[codigo];
+      }
+    }
   switch (status) {
     case 400:
       return 'Não foi possível processar o pedido. Verifica os dados introduzidos.';
@@ -161,14 +186,15 @@ export async function getAnimals() {
   return data;
 }
 
+// Consulta os detalhes de um animal disponível
 export async function getAnimal(id) {
-  const response = await fetch(`${API_URL}/animals/${id}`);
-
-  if (!response.ok) {
-    throw new Error('Erro ao obter animal');
-  }
-
-  return response.json();
+  return pedidoApi(
+    `/animals/${id}`,
+    {
+      method: 'GET',
+    },
+    'animal'
+  );
 }
 
 export async function login(email, password) {
@@ -288,6 +314,38 @@ export async function getMyApplications(token) {
   ) {
     throw new ApiError(
       'Não foi possível obter as tuas candidaturas.'
+    );
+  }
+
+  return resposta.data;
+}
+
+// Submete uma candidatura à adoção
+export async function createApplication(token, dados) {
+  const resposta = await pedidoApi(
+    '/applications',
+    {
+      method: 'POST',
+
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+
+      body: JSON.stringify({
+        animal_id: Number(dados.animalId),
+        applicant_name: dados.nome.trim(),
+        phone: dados.telefone.trim(),
+        notes: dados.motivo.trim(),
+      }),
+    },
+    'createApplication'
+  );
+
+  // Confirma que a candidatura foi criada
+  if (resposta?.data?.id == null) {
+    throw new ApiError(
+      'Não foi possível confirmar a submissão. Consulta as tuas candidaturas antes de tentares novamente.'
     );
   }
 

@@ -63,8 +63,14 @@ animal-adoption-frontend/
 | Navbar.jsx | Navegação principal, menu responsivo e apresentação da sessão |
 | Footer.jsx | Rodapé comum às páginas React |
 | AnimalCard.jsx | Apresentação individual dos animais e acesso aos detalhes |
+| ApplicationCard.jsx | Apresentação dos dados do animal, estado e progresso de cada candidatura |
 | AuthLayout.jsx | Estrutura visual partilhada pelo login e registo |
-| ProtectedRoute.jsx | Validação da sessão e controlo de acesso às rotas privadas |
+| ProtectedRoute | Validação da sessão e controlo de acesso às rotas privadas |
+| GuestRoute | Restrição do acesso ao login e registo para utilizadores autenticados |
+
+Os componentes `ProtectedRoute` e `GuestRoute` encontram-se
+definidos no ficheiro `src/routes/ProtectedRoute.jsx` e partilham
+a lógica de validação da sessão.
 
 ### Gestão de estado e serviços
 
@@ -74,21 +80,24 @@ animal-adoption-frontend/
 | AppRouter.jsx | Organização das rotas públicas e protegidas |
 | api.js | Comunicação com a API Laravel e tratamento de respostas HTTP |
 | config.js | Configuração do endereço da API nas páginas HTML |
-| sessao.js | Gestão da sessão e tratamento de erros das candidaturas em HTML |
+| sessao.js | Funções da implementação HTML anterior, pendentes de revisão após a migração das candidaturas |
 
 ## Rotas React
 
-A navegação da aplicação React é gerida através do React Router,
-com separação entre rotas públicas e rotas protegidas.
+A navegação da aplicação é gerida através do React Router,
+com separação entre rotas públicas, rotas exclusivas de
+visitantes e rotas protegidas.
 
 | Rota | Página | Acesso |
 |---|---|---|
 | `/` | Página inicial | Público |
 | `/animals` | Listagem de animais | Público |
 | `/animals/:id` | Detalhes de um animal | Público |
-| `/login` | Autenticação | Público |
-| `/register` | Registo de utilizador | Público |
+| `/login` | Autenticação | Visitante |
+| `/register` | Registo de utilizador | Visitante |
 | `/perfil` | Perfil do utilizador | Autenticado |
+| `/minhas-candidaturas` | Consulta das candidaturas | Adotante |
+| `/candidatura/:id` | Formulário de candidatura | Adotante |
 | `*` | Página não encontrada | Público |
 
 ### Integração entre HTML e React
@@ -97,48 +106,72 @@ A aplicação React funciona como ponto principal de navegação,
 mantendo a integração com páginas estáticas desenvolvidas
 em HTML, CSS e JavaScript puro.
 
-Foram implementadas as seguintes alterações:
+Foram implementadas as seguintes funcionalidades:
 
-- Redirecionamento do logótipo Novo Lar para a página inicial React.
-- Uniformização dos links de acesso à listagem de animais.
-- Utilização do componente Link do React Router na navegação interna.
-- Utilização de ligações HTML na transição entre React e páginas estáticas.
-- Preservação do acesso às páginas Como adotar, Quiz e Testemunhos.
-- Integração dos detalhes React com o formulário de candidatura HTML.
-- Transmissão do identificador do animal através do parâmetro animalId.
-- Regresso à listagem React ao cancelar uma candidatura.
+- Redirecionamento do logótipo para a página inicial React.
+- Navegação interna através do componente Link.
+- Integração com as páginas Como adotar, Quiz e Testemunhos.
+- Transmissão do identificador do animal através da rota dinâmica.
+- Preservação do animal selecionado após o login.
+- Redirecionamento dos antigos endereços HTML das candidaturas
+  para as respetivas páginas React.
 
-Algumas páginas HTML mantêm-se temporariamente disponíveis enquanto
-as respetivas funcionalidades são migradas para React.
+Os ficheiros HTML antigos de consulta e submissão de candidaturas
+foram mantidos como redirecionamentos para preservar a
+compatibilidade com as ligações existentes.
 
 ### Proteção das rotas
 
-Foi desenvolvido o componente reutilizável `ProtectedRoute.jsx`
-para centralizar o controlo de acesso às páginas privadas da SPA.
+O componente ProtectedRoute centraliza a validação do acesso
+às páginas privadas.
 
 O componente realiza as seguintes operações:
 
 - Verificação da existência de uma sessão.
 - Validação do token através do endpoint GET /api/me.
-- Apresentação de um estado de carregamento durante a validação.
+- Apresentação de um estado de carregamento.
 - Redirecionamento para o login quando não existe sessão.
 - Limpeza dos dados locais quando a API devolve HTTP 401.
-- Apresentação de uma mensagem de erro em caso de falha de ligação.
-- Possibilidade de repetir a validação sem perder a sessão.
+- Tratamento de falhas temporárias de comunicação.
+- Possibilidade de repetir a validação.
 - Distinção entre logout voluntário e sessão inválida.
-- Verificação opcional dos tipos de utilizador autorizados.
+- Verificação dos tipos de utilizador autorizados.
 
 A utilização de Outlet e useOutletContext permite disponibilizar
-às páginas protegidas os dados já obtidos durante a validação,
-evitando a repetição desnecessária de pedidos à API.
+às páginas protegidas os dados já obtidos durante a validação
+da sessão.
 
-Atualmente, a proteção centralizada encontra-se aplicada à página
-de perfil. A estrutura está preparada para receber futuras rotas
-exclusivas de adotantes e funcionários.
+A página de perfil encontra-se disponível para utilizadores
+autenticados. A consulta e a submissão de candidaturas estão
+reservadas aos adotantes.
+
+### Rotas exclusivas de visitantes
+
+O componente GuestRoute reutiliza a lógica de validação
+da sessão do ProtectedRoute.
+
+Quando um utilizador autenticado tenta aceder às páginas de
+login ou registo, a aplicação confirma a validade da sessão
+e encaminha-o para a página inicial.
+
+Quando a sessão deixa de ser válida, o utilizador pode voltar
+a aceder aos formulários de autenticação.
+
+### Redirecionamento após autenticação
+
+Quando um visitante tenta aceder a uma página privada,
+a aplicação guarda o destino através do estado de navegação
+do React Router.
+
+Após o login, o utilizador pode regressar ao perfil,
+à consulta das candidaturas ou ao formulário do animal
+anteriormente selecionado.
+
+Os destinos permitidos são validados antes do redirecionamento.
 
 A autorização dos pedidos protegidos continua a ser validada
-no servidor através dos mecanismos de autenticação e autorização
-do Laravel.
+no servidor através dos mecanismos de autenticação e
+autorização do Laravel.
 
 ## Comunicação com a API
 
@@ -222,8 +255,8 @@ não foram transferidas para o servidor de produção.
 | POST | /api/register | Registo de adotante |
 | GET | /api/me | Consulta do perfil |
 | POST | /api/logout | Terminar sessão e revogar o token atual |
-| GET | /api/my-applications | Consulta de candidaturas em HTML |
-| POST | /api/applications | Submissão de candidaturas em HTML |
+| GET | /api/my-applications | Consulta das candidaturas do adotante em React |
+| POST | /api/applications | Submissão de candidaturas através do formulário React |
 
 Os pedidos protegidos utilizam o token de autenticação
 no cabeçalho HTTP `Authorization`, através do esquema Bearer.
@@ -247,9 +280,24 @@ funções e estruturas:
 Os pedidos utilizam o cabeçalho `Accept: application/json`
 para solicitar respostas em formato JSON.
 
-Nas páginas HTML de candidaturas foram implementadas funções
-específicas no ficheiro `sessao.js` para interpretar os erros
-devolvidos pela API e apresentar mensagens acessíveis ao utilizador.
+A consulta e submissão de candidaturas utilizam as funções
+`getMyApplications()` e `createApplication()` do serviço
+centralizado `src/services/api.js`.
+
+O tratamento de erros das candidaturas considera os códigos
+HTTP e os códigos específicos devolvidos pela API.
+
+| Código da API | Situação |
+|---|---|
+| DUPLICATE_APPLICATION | Candidatura ativa já existente |
+| APPLICATION_LIMIT_REACHED | Limite de candidaturas atingido |
+| ANIMAL_ADOPTED | Animal já adotado |
+| ANIMAL_UNAVAILABLE | Animal indisponível |
+| ANIMAL_NOT_FOUND | Animal não encontrado |
+
+As mensagens são apresentadas em português. As páginas incluem
+também estados de carregamento, tratamento de falhas de ligação
+e possibilidade de repetir a consulta.
 
 #### Tratamento dos principais códigos HTTP
 
@@ -303,8 +351,10 @@ Foram ainda implementadas melhorias na validação dos formulários:
 - Redirecionamento para a página inicial após terminar sessão.
 - Redirecionamento dos antigos acessos à página `auth.html`
   para as páginas de login e registo desenvolvidas em React.
-- Partilha dos dados de autenticação entre React e as páginas
-  HTML de candidaturas através da chave `auth` do localStorage.
+- Gestão da sessão das candidaturas através do AuthContext.
+- Proteção das páginas de consulta e submissão para adotantes.
+- Restrição do acesso ao login e registo com sessão válida.
+- Recuperação do destino anterior após autenticação.
 
 ## Listagem e detalhes dos animais
 
@@ -360,82 +410,172 @@ em desenvolvimento.
 
 ## Candidaturas
 
-As páginas de consulta e submissão de candidaturas encontram-se
-atualmente implementadas em HTML e JavaScript puro, estando
-prevista a sua migração para React.
+A consulta e a submissão de candidaturas foram migradas para
+React, mantendo a integração com a API Laravel.
 
-### Submissão de candidaturas
+### Estrutura da implementação
 
-O formulário comunica com o endpoint POST /api/applications
-e utiliza o token do adotante autenticado.
-
-Foram implementadas as seguintes validações no front-end:
-
-- Existência de sessão e identificação do tipo de utilizador.
-- Seleção de um animal.
-- Preenchimento dos campos obrigatórios.
-- Validação do formato do telefone.
-- Aceitação dos termos.
-- Verificação local da aptidão para adoção.
-- Tratamento das respostas de erro da API.
-
-A API valida ainda a disponibilidade do animal, o limite
-de três candidaturas ativas e a existência de candidaturas
-ativas duplicadas.
+| Ficheiro | Responsabilidade |
+|---|---|
+| MyApplications.jsx | Consulta e apresentação das candidaturas |
+| ApplicationCard.jsx | Cartão reutilizável de candidatura |
+| ApplicationForm.jsx | Formulário, validações e submissão |
+| applications.css | Apresentação responsiva da listagem |
+| application-form.css | Apresentação responsiva do formulário |
+| api.js | Comunicação com os endpoints da API |
 
 ### Consulta das candidaturas
 
-O endpoint GET /api/my-applications devolve as candidaturas
-do adotante autenticado juntamente com os dados do animal associado.
+A página MyApplications utiliza o endpoint GET /api/my-applications
+com o token do adotante autenticado.
 
-A relação entre candidaturas e animais é carregada através
-de Eager Loading do Eloquent.
+A aplicação apresenta os seguintes estados:
 
-Cada cartão apresenta:
+- Carregamento dos dados.
+- Lista vazia.
+- Erro de comunicação com possibilidade de repetir o pedido.
+- Listagem das candidaturas.
+- Limite de candidaturas atingido.
 
-- Raça do animal.
-- Espécie traduzida para português.
-- Idade.
-- Porte traduzido para português.
+As candidaturas são apresentadas por ordem decrescente
+do identificador.
+
+Cada cartão é gerado através do componente ApplicationCard
+e apresenta:
+
+- Fotografia ilustrativa associada à raça.
+- Raça, espécie, idade e porte.
 - Data de submissão.
-- Estado da candidatura.
-- Linha temporal do processo.
+- Estado da candidatura em português.
+- Indicador visual do progresso.
 
-Os dados recebidos da API relativos à identificação e às
-características do animal são apresentados através de textContent.
+Os dados do animal são obtidos através da relação Eloquent
+incluída na resposta da API.
 
-Quando os dados do animal deixam de estar disponíveis devido
-a uma remoção lógica, a interface mantém o registo da candidatura
-e apresenta uma indicação de indisponibilidade.
+Quando o animal associado deixa de estar disponível para
+consulta, o histórico da candidatura é preservado e a interface
+apresenta uma indicação adequada.
 
-### Gestão das candidaturas ativas
+### Estados das candidaturas
 
-São consideradas ativas as candidaturas nos estados submitted
-e under-review.
+| Estado na API | Apresentação |
+|---|---|
+| submitted | Submetida |
+| under-review | Em análise |
+| approved | Aprovada |
+| rejected | Rejeitada |
+
+A progressão visual apresenta as etapas Submetida, Em análise
+e Decisão. Após uma decisão, a última etapa identifica
+a aprovação ou rejeição.
+
+### Gestão do limite de candidaturas
+
+São consideradas ativas as candidaturas nos estados
+`submitted` e `under-review`.
+
+A interface apresenta um contador e uma barra de progresso
+com o número de candidaturas ativas.
 
 O botão de criação de candidatura permanece disponível enquanto
 o adotante tiver menos de três candidaturas ativas.
 
-A API impede a existência de uma nova candidatura ativa do mesmo
-adotante ao mesmo animal através da validação implementada
-no controlador.
+### Formulário de candidatura
 
-A implementação das novas regras e da consulta relacionada
-dos animais foi validada localmente e através da API publicada
-no Alwaysdata.
+O formulário é apresentado através da rota dinâmica
+`/candidatura/:id` e encontra-se protegido para adotantes.
+
+A página reutiliza os dados do perfil disponibilizados pelo
+ProtectedRoute para preencher inicialmente o nome e o telefone.
+
+A consulta dos detalhes do animal e das candidaturas existentes
+é realizada através de Promise.all.
+
+Esta abordagem permite verificar antecipadamente:
+
+- Disponibilidade do animal.
+- Existência de uma candidatura ativa ao mesmo animal.
+- Limite de três candidaturas ativas.
+
+Quando uma candidatura não pode ser iniciada, a interface
+apresenta o motivo do bloqueio e ligações para consultar
+as candidaturas ou escolher outro animal.
+
+### Validação do formulário
+
+Foram implementadas as seguintes validações no front-end:
+
+- Autenticação e tipo de utilizador.
+- Identificador válido do animal.
+- Preenchimento dos campos obrigatórios.
+- Telefone com nove dígitos.
+- Preenchimento da motivação.
+- Aceitação dos termos de adoção responsável.
+- Verificação da validade da pré-avaliação.
+- Desativação do botão durante a submissão.
+
+O pedido é enviado através do endpoint POST /api/applications,
+utilizando autenticação Bearer.
+
+A API valida a disponibilidade do animal, as candidaturas
+duplicadas e o limite máximo de candidaturas ativas.
+
+Após uma submissão bem-sucedida, é apresentada uma confirmação
+e uma ligação para consultar as candidaturas.
+
+### Integração com o quiz
+
+A existência e a validade da aprovação no quiz são consultadas
+através da chave `quizPreAvaliacao` do localStorage.
+
+Quando não existe aprovação válida, o botão de submissão
+permanece desativado.
+
+O quiz pode ser aberto num novo separador, permitindo manter
+o formulário e o animal selecionado na página original.
+
+A validade é novamente consultada quando o utilizador regressa
+à página e no momento da submissão.
+
+### Adaptação a dispositivos móveis
+
+Na versão desktop, os cartões apresentam a fotografia,
+as características do animal e o progresso da candidatura.
+
+Na versão mobile, a informação inicial é reduzida à fotografia,
+identificação do animal, estado e data. Os restantes dados
+podem ser consultados através dos elementos details e summary.
+
+O formulário apresenta duas colunas no desktop. No mobile,
+o animal é apresentado num cartão compacto e os campos são
+organizados numa única coluna.
+
+### Limitações atuais
+
+- As fotografias são ilustrativas e associadas à raça.
+- A aptidão do quiz permanece armazenada no navegador.
+- A validade da aptidão ainda não é confirmada pelo Laravel.
+- A motivação e os contactos específicos introduzidos
+  na candidatura ainda não são guardados pela API.
+- O cancelamento de candidaturas permanece por implementar.
 
 ### Integração com a API de produção
 
-A comunicação do front-end com a API online foi testada através
-da versão de produção gerada pelo Vite e executada em ambiente
-de pré-visualização na porta 4173.
-
-Foram utilizados os seguintes comandos:
+A comunicação do front-end com a API online foi anteriormente
+testada através da versão de produção gerada pelo Vite
+e executada na porta 4173.
 
 ```bash
 npm run build
 npm run preview
 ```
+
+As novas páginas React de consulta e submissão de candidaturas
+foram desenvolvidas e testadas localmente.
+
+A repetição dos testes de integração destas páginas com
+a API online e com a versão publicada no Netlify permanece
+pendente.
 
 ## Responsividade
 
@@ -460,8 +600,10 @@ Foram desenvolvidas e adaptadas as seguintes páginas:
 - `quiz.html` — pré-avaliação de aptidão para adoção.
 - `animais.html` — versão estática da listagem de animais.
 - `detalhe.html` — versão estática dos detalhes do animal.
-- `candidatura.html` — formulário de candidatura.
-- `minhas-candidaturas.html` — consulta de candidaturas.
+- `candidatura.html` — redirecionamento para o formulário React,
+  preservando o identificador do animal.
+- `minhas-candidaturas.html` — redirecionamento para a consulta
+  das candidaturas em React.
 - `auth.html` — redirecionamento para a autenticação em React.
 
 A identidade visual Novo Lar foi aplicada às páginas de apresentação
@@ -535,9 +677,7 @@ e permitindo o acesso às funcionalidades principais.
 - Edição dos dados pessoais.
 - Eliminação da conta.
 - Aplicação do ProtectedRoute às futuras páginas privadas.
-- Implementação e validação das restrições por tipo de utilizador.
-- Encaminhamento de utilizadores autenticados que acedam
-  diretamente às páginas de login e registo.
+- Implementação e validação das futuras rotas exclusivas do staff.
 - Atualização dinâmica do cabeçalho das páginas HTML.
 - Validação adicional do comportamento perante tokens expirados.
 
@@ -554,16 +694,13 @@ e permitindo o acesso às funcionalidades principais.
 
 ### Candidaturas
 
-- Migração das páginas de candidaturas para React.
-- Melhoria da apresentação das candidaturas do utilizador.
-- Consulta detalhada das candidaturas.
-- Cancelamento de candidaturas.
-- Revisão das validações e dos dados submetidos.
+- Consulta detalhada de cada candidatura.
+- Cancelamento de candidaturas pelo adotante.
 - Armazenamento da motivação apresentada pelo adotante.
+- Revisão dos contactos e restantes dados específicos da candidatura.
 - Encerramento automático das restantes candidaturas ativas após adoção.
 - Prevenção de múltiplas aprovações para o mesmo animal.
-- Desativação do botão de candidatura quando não estiverem
-  reunidas as condições necessárias.
+- Integração futura de fotografias individuais provenientes da API.
 
 ### Quiz de pré-avaliação
 

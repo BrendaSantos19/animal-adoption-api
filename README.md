@@ -44,12 +44,12 @@ do repositório são responsabilidades partilhadas.
 ### Área do adotante
 
 - Consulta do perfil e gestão da sessão.
-- Submissão e consulta de candidaturas.
-- Apresentação das características dos animais associados às candidaturas.
+- Submissão e acompanhamento de candidaturas em React.
+- Formulário com preenchimento automático e validações.
+- Cartões com fotografias ilustrativas e progresso das candidaturas.
 - Limite de três candidaturas ativas por adotante.
-- Prevenção de candidaturas ativas duplicadas ao mesmo animal.
+- Prevenção de candidaturas duplicadas e validação antecipada do limite.
 - Consulta do histórico de candidaturas.
-- Validação local da aptidão para adoção.
 
 ### Área de funcionários
 
@@ -128,8 +128,8 @@ animal-adoption-api/
 
 - **React e Vite:** organização da SPA em páginas e componentes
   reutilizáveis, com gestão de estado através de Hooks.
-- **React Router:** definição de rotas públicas, dinâmicas
-  e protegidas, incluindo a validação de acesso ao perfil.
+- **React Router** — organização das rotas públicas, exclusivas
+  de visitantes e protegidas por autenticação e tipo de utilizador.
 - **Context API:** centralização da sessão e partilha dos dados
   de autenticação entre componentes.
 - **HTML, CSS e JavaScript puro:** desenvolvimento independente
@@ -237,14 +237,15 @@ a porta 5173 em localhost como ambiente de desenvolvimento.
 |---|---|
 | Início | `/` |
 | Animais | `/animals` |
-| Detalhes | `/animals/:id` |
+| Detalhes do animal | `/animals/:id` |
 | Login | `/login` |
 | Registo | `/register` |
-| Perfil protegido | `/perfil` |
+| Perfil | `/perfil` |
+| As minhas candidaturas | `/minhas-candidaturas` |
+| Formulário de candidatura | `/candidatura/:id` |
 | Apresentação HTML | `/landing/index.html` |
 | Como adotar | `/landing/como-adotar.html` |
 | Quiz | `/landing/quiz.html` |
-| Candidaturas | `/landing/minhas-candidaturas.html` |
 
 ## Requisitos do projeto
 
@@ -290,14 +291,12 @@ Os resultados detalhados estão disponíveis em
 
 ### Principais funcionalidades em desenvolvimento
 
-- Persistência da aptidão do quiz na conta do adotante.
-- Migração das candidaturas para React.
+- Persistência e validação da aptidão do quiz na API.
 - Cancelamento de candidaturas e armazenamento da motivação.
 - Filtros, paginação e melhoria da apresentação dos animais em React.
-- Edição e eliminação da conta.
+- Edição do perfil e eliminação da conta.
 - Interface de gestão de animais e candidaturas pelo staff.
 - Revisão das regras de aprovação das candidaturas.
-- Validação final da responsividade, acessibilidade e publicação.
 
 ## Documentação complementar
 

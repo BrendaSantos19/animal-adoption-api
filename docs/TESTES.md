@@ -172,8 +172,10 @@ de integração com a versão de produção do front-end executada
 através do Vite Preview.
 
 A correção do erro HTTP 500 em pedidos HTML não autenticados
-foi validada localmente e aguarda publicação e nova verificação
-no Alwaysdata.
+foi publicada e validada no Alwaysdata.
+
+Os quatro endpoints protegidos testados passaram a devolver
+HTTP 401 em formato JSON sem autenticação.
 
 Os resultados encontram-se na secção de testes de integração
 com a API online.
@@ -303,10 +305,11 @@ afetados para verificar o comportamento da aplicação.
 | Apresentação pública de animais indisponíveis e adotados | Restrição das consultas públicas ao estado available |
 | Ausência de separação entre consultas públicas e administrativas | Criação de endpoints específicos para o staff e validação das permissões |
 
-## Problemas e limitações pendentes
+## Acompanhamento de problemas e limitações
 
-Os seguintes problemas foram identificados através dos testes
-funcionais ou da análise do código e permanecem por corrigir.
+A tabela apresenta os problemas identificados durante os testes
+funcionais e a análise do código, incluindo as correções realizadas
+e as validações ainda necessárias.
 
 | ID | Problema ou limitação | Estado |
 |---|---|---|
@@ -318,28 +321,28 @@ funcionais ou da análise do código e permanecem por corrigir.
 | P06 | Tratamento incompleto das candidaturas concorrentes após aprovação | Pendente |
 | P07 | Ausência de cancelamento de candidaturas pelo adotante | Pendente |
 | P08 | Avisos identificados durante a análise de código com lint | A rever |
-| P09 | Acesso direto pelo navegador a rotas protegidas devolve HTTP 500 em pedidos HTML sem autenticação | Corrigido localmente, aguarda validação no Alwaysdata |
-| P10 | Página de login acessível com sessão autenticada | Pendente |
-| P11 | Comportamento da página de registo com sessão autenticada necessita de nova verificação | A investigar |
-| P12 | Formulário de candidatura permite o preenchimento antes de verificar a autenticação | Pendente |
-| P13 | Ausência de bloqueio antecipado de candidaturas duplicadas na interface | Pendente |
-| P14 | Ausência de bloqueio antecipado de novas candidaturas quando o limite é atingido | Pendente |
-| P15 | Cartões das candidaturas sem fotografias e com apresentação visual a melhorar | Pendente |
-| P16 | Adaptação do conteúdo das candidaturas à utilização em dispositivos móveis | Pendente |
+| P09 | Erro HTTP 500 no acesso direto a rotas protegidas sem autenticação | Corrigido e validado no Alwaysdata |
+| P10 | Página de login acessível com sessão autenticada | Corrigido com GuestRoute e testado localmente |
+| P11 | Comportamento da página de registo com sessão autenticada | Corrigido com GuestRoute e testado localmente |
+| P12 | Formulário de candidatura acessível antes da autenticação | Corrigido através de ProtectedRoute |
+| P13 | Ausência de bloqueio antecipado de candidaturas duplicadas | Corrigido e testado localmente |
+| P14 | Ausência de bloqueio antecipado quando o limite é atingido | Corrigido e testado localmente |
+| P15 | Cartões das candidaturas sem fotografias e com apresentação visual a melhorar | Corrigido através de ApplicationCard |
+| P16 | Adaptação do conteúdo das candidaturas a dispositivos móveis | Implementada e verificada em simulação mobile |
 
 ## Melhorias previstas
 
-- Concluir a migração das funcionalidades principais para React.
 - Uniformizar a apresentação da sessão nas páginas estáticas.
-- Migrar os cartões de candidaturas para React e integrar as fotografias dos animais.
 - Guardar os dados relevantes submetidos pelo adotante.
 - Permitir o cancelamento de candidaturas.
-- Desativar a submissão quando não estiverem reunidas as condições necessárias.
 - Associar o resultado e a validade do quiz à conta do utilizador.
 - Validar a aptidão para adoção diretamente na API.
 - Rever as regras de aprovação e encerramento das candidaturas.
-- Aplicar a proteção centralizada às futuras páginas privadas.
-- Implementar as restrições de acesso específicas de cada tipo de utilizador.
+- Implementar as futuras páginas exclusivas do staff.
+- Melhorar a listagem e os detalhes dos animais.
+- Implementar filtros e paginação adaptados a dispositivos móveis.
+- Rever os avisos identificados pelo lint.
+- Validar as novas páginas React com a API online e no Netlify.
 
 ## Acompanhamento dos testes adicionais
 
@@ -370,6 +373,94 @@ no Alwaysdata.
 | T42 | Validação final da navegação por teclado | Pendente |
 | T43 | Avaliação de acessibilidade através do Lighthouse | Pendente |
 | T44 | Validação da responsividade em diferentes dispositivos | Pendente |
+
+## Testes funcionais da migração das candidaturas para React
+
+### Ambiente
+
+| Elemento | Configuração |
+|---|---|
+| Data | 27/12/2026 |
+| Front-end | React e Vite |
+| API | Laravel local |
+| Endereço do front-end | http://localhost:5173 |
+| Endereço da API | http://127.0.0.1:8000/api |
+| Tipo de testes | Funcionais e visuais manuais |
+
+### Proteção das rotas
+
+| ID | Cenário | Resultado |
+|---|---|---|
+| T45 | Acesso ao login sem autenticação | Aprovado |
+| T46 | Acesso ao registo sem autenticação | Aprovado |
+| T47 | Redirecionamento do login com sessão válida | Aprovado |
+| T48 | Redirecionamento do registo com sessão válida | Aprovado |
+| T49 | Manutenção da proteção do perfil após a implementação de GuestRoute | Aprovado |
+| T50 | Acesso às candidaturas reservado a adotantes | Implementado, validação adicional com staff pendente |
+
+### Consulta das candidaturas em React
+
+| ID | Cenário | Resultado |
+|---|---|---|
+| T51 | Consulta das candidaturas através da API | Aprovado |
+| T52 | Apresentação de fotografias ilustrativas | Aprovado |
+| T53 | Apresentação das características do animal | Aprovado |
+| T54 | Apresentação do estado e progresso da candidatura | Aprovado |
+| T55 | Contagem das candidaturas ativas | Aprovado |
+| T56 | Apresentação do botão de nova candidatura abaixo do limite | Aprovado |
+| T57 | Expansão dos detalhes dos cartões em mobile | Aprovado |
+| T58 | Navegação para as candidaturas através da aplicação React | Aprovado |
+| T59 | Redirecionamento da antiga página HTML de candidaturas | Aprovado |
+
+### Formulário de candidatura em React
+
+| ID | Cenário | Resultado |
+|---|---|---|
+| T60 | Apresentação dos dados e fotografia do animal selecionado | Aprovado |
+| T61 | Preenchimento inicial dos dados do perfil | Aprovado |
+| T62 | Apresentação da validade da pré-avaliação | Aprovado |
+| T63 | Desativação do botão de submissão sem aptidão válida | Implementado |
+| T64 | Preservação do formulário durante a realização do quiz noutro separador | Implementado |
+| T65 | Validação dos campos obrigatórios e do telefone | Implementado |
+| T66 | Bloqueio da submissão sem aceitação dos termos | Aprovado |
+| T67 | Apresentação da confirmação após submissão | Aprovado |
+| T68 | Bloqueio antecipado de uma candidatura duplicada | Aprovado |
+| T69 | Bloqueio antecipado quando existem três candidaturas ativas | Aprovado |
+| T70 | Tratamento de animais indisponíveis ou adotados | Aprovado |
+| T71 | Preservação do animal selecionado após autenticação | Implementado |
+| T72 | Compatibilidade com o endereço antigo do formulário HTML | Implementado |
+
+### Apresentação responsiva
+
+Foram analisadas as páginas de consulta e submissão de
+candidaturas em desktop e em simulação de dispositivos móveis.
+
+Na listagem, a versão mobile apresenta cartões compactos
+com informação adicional expansível.
+
+No formulário, a apresentação passa de duas colunas para
+uma coluna, com redução da informação secundária do animal
+e reorganização dos botões.
+
+Foram verificadas visualmente a apresentação dos dados,
+as mensagens de erro, a confirmação de submissão e as
+mensagens de bloqueio.
+
+### Validação técnica
+
+| Verificação | Resultado |
+|---|---|
+| Compilação de produção com Vite | Concluída sem erros |
+| Módulos processados | 45 |
+| Análise com Oxlint | 6 avisos já existentes |
+| Novos avisos identificados nesta alteração | Nenhum |
+
+Os cenários identificados como implementados necessitam
+de confirmação individual dos respetivos resultados.
+
+A validação destas alterações com a API publicada no
+Alwaysdata e com a aplicação publicada no Netlify permanece
+pendente.
 
 ## Testes de integração com a API online
 
@@ -486,7 +577,7 @@ utilizando uma conta de adotante.
 | GET /api/staff/animals sem autenticação e com resposta JSON | HTTP 401 |
 | GET /api/staff/animals com token de adotante | HTTP 401 |
 | GET /api/staff/animals/1 com token de adotante | HTTP 401 |
-| Acesso direto pelo navegador às consultas administrativas com pedido HTML | HTTP 500 na versão testada em produção, corrigido localmente |
+| Acesso direto pelo navegador às consultas administrativas com pedido HTML | HTTP 500 inicialmente, corrigido e validado com HTTP 401 no Alwaysdata |
 
 A sessão do adotante permaneceu válida após a recusa dos
 pedidos administrativos.
@@ -517,7 +608,27 @@ inexistente e devolver uma resposta JSON com HTTP 401.
 | Repetição dos 14 testes automatizados anteriores | Aprovado |
 | Execução dos dois novos testes automatizados | Aprovado |
 
-A repetição destes testes no Alwaysdata permanece pendente.
+### Repetição dos testes no Alwaysdata
+
+Após a publicação da correção, foram repetidos os pedidos
+através do navegador sem autenticação.
+
+| Endpoint | Antes da correção | Após a correção |
+|---|---:|---:|
+| GET /api/staff/animals | 500 | 401 |
+| GET /api/staff/animals/1 | 500 | 401 |
+| GET /api/me | 500 | 401 |
+| GET /api/my-applications | 500 | 401 |
+
+Foi confirmada a apresentação das respostas em formato JSON.
+
+As consultas públicas continuaram a devolver HTTP 200 para
+animais disponíveis e HTTP 404 para o animal indisponível testado.
+
+A correção do erro HTTP 500 encontra-se validada em produção.
+
+A consulta com uma conta de staff autorizada permanece
+pendente de validação online.
 
 ### TI07 — Logout e proteção das páginas privadas
 

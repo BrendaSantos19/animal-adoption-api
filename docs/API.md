@@ -663,10 +663,22 @@ Foram realizados testes manuais e automatizados no ambiente local.
 A correção foi validada localmente através de dois novos testes
 automatizados, com vinte verificações.
 
+Após a atualização do servidor Alwaysdata, foram repetidos os
+pedidos sem autenticação através do navegador.
+
+Os quatro endpoints protegidos testados passaram a devolver
+HTTP 401 e respostas JSON, eliminando o erro HTTP 500
+anteriormente identificado.
+
+Foi também confirmado o funcionamento das consultas públicas
+de animais e a manutenção da resposta HTTP 404 para animais
+indisponíveis.
+
 ### Validações pendentes em produção
 
-- Publicação e validação da correção dos pedidos HTML não autenticados.
 - Consulta administrativa com uma conta de staff autorizada.
 - Confirmação da invalidação do token após terminar sessão.
+- Validação das novas páginas React de consulta e submissão
+  de candidaturas com a API online.
 
 Os resultados detalhados encontram-se em [TESTES.md](TESTES.md).

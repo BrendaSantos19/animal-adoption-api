@@ -262,3 +262,34 @@ export async function logout(token) {
     throw new Error('Não foi possível terminar a sessão.');
   }
 }
+
+// Consulta as candidaturas do adotante autenticado
+export async function getMyApplications(token) {
+  const resposta = await pedidoApi(
+    '/my-applications',
+    {
+      method: 'GET',
+
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    },
+    'applications'
+  );
+
+  // Confirma que a API devolveu uma lista válida
+  if (
+    !Array.isArray(resposta?.data) ||
+    resposta.data.some(
+      (item) =>
+        item?.id == null ||
+        typeof item.status !== 'string'
+    )
+  ) {
+    throw new ApiError(
+      'Não foi possível obter as tuas candidaturas.'
+    );
+  }
+
+  return resposta.data;
+}

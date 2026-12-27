@@ -7,7 +7,9 @@ import {
 import Footer from '../components/Footer';
 import Navbar from '../components/Navbar';
 
-import ProtectedRoute from './ProtectedRoute';
+import ProtectedRoute, {
+  GuestRoute,
+} from './ProtectedRoute';
 
 import Home from '../pages/Home';
 import Animals from '../pages/Animals';
@@ -49,15 +51,21 @@ function AppRouter() {
             element={<AnimalDetails />}
           />
 
-          <Route
-            path="/login"
-            element={<Login />}
-          />
+          {/* Rotas exclusivas para visitantes */}
 
-          <Route
-            path="/register"
-            element={<Register />}
-          />
+          <Route element={<GuestRoute />}>
+
+            <Route
+              path="/login"
+              element={<Login />}
+            />
+
+            <Route
+              path="/register"
+              element={<Register />}
+            />
+
+          </Route>
 
           {/* Rotas protegidas para utilizadores autenticados */}
 

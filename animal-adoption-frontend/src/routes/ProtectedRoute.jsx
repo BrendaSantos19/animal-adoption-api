@@ -14,7 +14,14 @@ import {
   getProfile,
 } from '../services/api';
 
-function ProtectedRoute({ roles }) {
+// Protege páginas destinadas exclusivamente a visitantes,
+// como o login e o registo.
+export function GuestRoute() {
+  return <ProtectedRoute guestsOnly />;
+}
+
+// Centraliza a validação da sessão e das permissões de acesso.
+function ProtectedRoute({ roles, guestsOnly = false }) {
   const {
     sessao,
     terminarSessao,
@@ -104,7 +111,13 @@ function ProtectedRoute({ roles }) {
     }
   }
 
-  // Redireciona visitantes e utilizadores sem sessão válida
+  // Permite o acesso de visitantes ao login e registo
+  if (guestsOnly && !sessao) {
+    return <Outlet />;
+  }
+
+  // Redireciona visitantes que tentam aceder
+  // a páginas privadas.
   if (!sessao) {
     if (saindo) {
       return <Navigate to="/" replace />;
@@ -165,6 +178,12 @@ function ProtectedRoute({ roles }) {
 
       </section>
     );
+  }
+
+  // Impede o acesso ao login e registo quando
+  // o utilizador já possui uma sessão válida.
+  if (guestsOnly) {
+    return <Navigate to="/" replace />;
   }
 
   // Verifica se o tipo de conta pode visualizar a página

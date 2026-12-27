@@ -93,9 +93,12 @@ function Navbar() {
               </li>
 
               <li>
-                <a href="/landing/minhas-candidaturas.html">
+                <Link
+                  to="/minhas-candidaturas"
+                  onClick={fecharMenu}
+                >
                   Candidaturas
-                </a>
+                </Link>
               </li>
 
               <li>

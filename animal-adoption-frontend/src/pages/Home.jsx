@@ -47,9 +47,12 @@ function Home() {
             <Link to="/animals" className="btn btn-primary">
               Ver animais
             </Link>
-            <a href="/landing/minhas-candidaturas.html" className="btn btn-secondary">
+            <Link
+              to="/minhas-candidaturas"
+              className="btn btn-secondary"
+            >
               As minhas candidaturas
-            </a>
+            </Link>
           </div>
         </div>
 

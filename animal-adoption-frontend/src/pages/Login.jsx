@@ -11,8 +11,16 @@ function Login() {
   // Identifica a página protegida que originou o login
   const paginaAnterior = location.state?.from?.pathname;
 
-  // Apenas permite destinos internos conhecidos
-  const destino = paginaAnterior === '/perfil' ? '/perfil' : '/';
+  // Páginas privadas para as quais o utilizador
+  // pode regressar após iniciar sessão.
+  const destinosPermitidos = [
+    '/perfil',
+    '/minhas-candidaturas',
+  ];
+
+  const destino = destinosPermitidos.includes(paginaAnterior)
+    ? paginaAnterior
+    : '/';
   const { iniciarSessao } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

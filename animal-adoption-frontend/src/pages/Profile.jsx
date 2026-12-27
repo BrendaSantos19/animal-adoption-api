@@ -1,5 +1,8 @@
 import { useState } from 'react';
-import { useOutletContext } from 'react-router-dom';
+import {
+  Link,
+  useOutletContext,
+} from 'react-router-dom';
 
 import { useAuth } from '../context/AuthContext';
 
@@ -105,12 +108,12 @@ function Profile() {
           <div className="profile-actions">
 
             {sessao.role === 'adopter' && (
-              <a
-                href="/landing/minhas-candidaturas.html"
+              <Link
+                to="/minhas-candidaturas"
                 className="btn btn-solid"
               >
                 As minhas candidaturas
-              </a>
+              </Link>
             )}
 
             <button

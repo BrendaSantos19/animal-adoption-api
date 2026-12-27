@@ -1,274 +1,36 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-PT">
+
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>As Minhas Candidaturas | Novo Lar</title>
-  <link rel="stylesheet" href="styles.css" />
-</head>
-<body id="topo">
-  <a class="skip-link" href="#conteudo">Saltar para o conteúdo</a>
+  <meta charset="UTF-8">
 
-  <header class="site-header">
-    <div class="container header-bar">
-      <a class="brand" href="/">Novo Lar</a>
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
 
-      <button
-        type="button"
-        class="menu-toggle"
-        aria-expanded="false"
-        aria-controls="menu-principal"
-        aria-label="Menu de navegação"
-      >
-        <span class="hamburger-icon" aria-hidden="true"></span>
-      </button>
+  <title>As minhas candidaturas | Novo Lar</title>
 
-      <div class="header-menu" id="menu-principal">
-        <nav aria-label="Navegação principal">
-          <ul class="nav-links">
-            <li><a href="/animals">Animais</a></li>
-            <li><a href="como-adotar.html">Como adotar</a></li>
-            <li><a href="quiz.html">Quiz</a></li>
-            <li><a href="minhas-candidaturas.html" aria-current="page">Candidaturas</a></li>
-            <li><a href="index.html#testemunhos">Testemunhos</a></li>
-          </ul>
-        </nav>
+  <meta name="robots" content="noindex">
 
-        <div class="auth-actions">
-          <a class="btn btn-outline" href="/login">Entrar</a>
-          <a class="btn btn-solid" href="/register">Registar</a>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <main id="conteudo" class="container section-space">
-    <div class="header-bar">
-      <h1>As minhas candidaturas</h1>
-      <div id="acao-candidatura" hidden>
-        <a class="btn btn-solid" href="/animals">Criar candidatura</a>
-      </div>
-    </div>
-    <div id="estado-candidaturas" role="status" aria-live="polite" style="margin-bottom: 1rem;"></div>
-    <div id="lista-candidaturas" style="display: grid; gap: 1rem;"></div>
-  </main>
-
-  <footer id="contactos" class="site-footer">
-    <div class="container footer-grid">
-      <div class="footer-col">
-        <h2>Morada</h2>
-        <p>Rua exemplo, Lisboa</p>
-      </div>
-      <div class="footer-col">
-        <h2>Horário</h2>
-        <p>Ter–Dom · 10h–18h</p>
-      </div>
-      <div class="footer-col">
-        <h2>Contactos</h2>
-        <p><a href="mailto:geral@novolar.pt">geral@novolar.pt</a></p>
-      </div>
-    </div>
-  </footer>
-
-  <script src="menu.js"></script>
-  <script src="config.js"></script>
-  <script src="sessao.js"></script>
-
-<script>
-
-    const LIMITE_ATIVAS = 3;
-    const acao = document.getElementById("acao-candidatura");
-    const estadoBox = document.getElementById("estado-candidaturas");
-    const listaBox = document.getElementById("lista-candidaturas");
-
-    function traduzirEstado(status) {
-      const s = String(status || "").toLowerCase();
-      if (s === "approved" || s === "aprovada") return { texto: "Aprovada", passo: 3 };
-      if (s === "rejected" || s === "rejeitada") return { texto: "Rejeitada", passo: 2 };
-      if (s === "under-review" || s === "in_review" || s === "em analise" || s === "em análise") return { texto: "Em análise", passo: 2 };
-      return { texto: "Submetida", passo: 1 };
-    }
-
-    function renderizarLinhaTemporal(passoAtual, textoFinal) {
-      const passos = ["Submetida", "Em análise", textoFinal === "Rejeitada" ? "Rejeitada" : "Aprovada"];
-      return `
-        <ol style="list-style:none; padding:0; margin:0.75rem 0; display:grid; gap:0.35rem;">
-          ${passos
-            .map((nome, idx) => {
-              const num = idx + 1;
-              const situacao = num < passoAtual ? "Concluído" : num === passoAtual ? "Atual" : "Por fazer";
-              return `<li><strong>${nome}</strong> — ${situacao}</li>`;
-            })
-            .join("")}
-        </ol>
-      `;
-    }
-
-    async function carregarCandidaturas() {
-      acao.hidden = true;
-      listaBox.replaceChildren();
-      const token = tokenAdotante(estadoBox);
-      if (!token) return;
-
-      estadoBox.innerHTML = `<p>A carregar candidaturas...</p>`;
-
-      try {
-        const resp = await fetch(`${API_URL}/my-applications`, {
-          headers: {
-            Accept: "application/json",
-            Authorization: `Bearer ${token}`
-          }
-        });
-
-      // Verifica se a sessão continua válida
-      if (!verificarSessao(resp, token, estadoBox)) {
-        return;
-      }
-
-      // Apresenta uma mensagem adequada ao erro devolvido pela API
-      if (!resp.ok) {
-        const mensagem = await obterErroCandidatura(resp);
-
-        mostrarErroCandidatura(estadoBox, mensagem);
-
-        return;
-      }
-
-      // Obtém as candidaturas devolvidas pela API
-      const json = await resp.json();
-
-        const lista = Array.isArray(json) ? json : json.data;
-        if (!Array.isArray(lista) || lista.some(item => typeof item?.status !== "string")) {
-          throw new Error("Resposta inválida da API");
-        }
-
-        // O Laravel só conta candidaturas submetidas ou em análise.
-        const ativas = lista.filter(item =>
-          item.status === "submitted" || item.status === "under-review"
-        ).length;
-
-        const limiteAtingido = ativas >= LIMITE_ATIVAS;
-        estadoBox.textContent = limiteAtingido
-          ? "Atingiste o limite de 3 candidaturas ativas. Podes criar outra quando uma delas for concluída."
-          : `${ativas} de ${LIMITE_ATIVAS} candidaturas ativas`;
-        acao.hidden = limiteAtingido;
-
-        if (!lista.length) {
-          listaBox.textContent = "Ainda não submeteste nenhuma candidatura.";
-          return;
-        }
-
-        // Tradução das espécies
-        const especies = {
-          dog: "Cão",
-          cat: "Gato"
-        };
-
-        // Tradução dos portes
-        const portes = {
-          small: "Pequeno",
-          medium: "Médio",
-          large: "Grande"
-        };
-
-        // Limpar a listagem anterior
-        listaBox.replaceChildren();
-
-        // Apresentar cada candidatura
-        lista.forEach((item) => {
-          const animal = item.animal;
-
-          // Identificação do animal
-          const tituloAnimal = animal
-            ? animal.name || animal.breed || `Animal #${animal.id}`
-            : `Animal #${item.animal_id}`;
-
-          // Formatar a data de submissão
-          const data = item.created_at
-            ? new Date(item.created_at).toLocaleDateString("pt-PT")
-            : "Data não disponível";
-
-          // Obter o estado e a etapa da candidatura
-          const { texto, passo } = traduzirEstado(item.status);
-
-          // Criar o cartão da candidatura
-          const artigo = document.createElement("article");
-
-          artigo.className = "story-card is-active";
-          artigo.style.display = "block";
-
-          artigo.innerHTML = `
-            <div class="header-bar">
-              <div>
-                <h2 class="candidatura-titulo"></h2>
-
-                <p class="meta candidatura-caracteristicas"></p>
-
-                <p class="meta candidatura-data"></p>
-              </div>
-
-              <span class="status-pill candidatura-estado"></span>
-            </div>
-
-            ${renderizarLinhaTemporal(passo, texto)}
-          `;
-
-          // Apresentar a identificação do animal
-          artigo.querySelector(".candidatura-titulo").textContent =
-            tituloAnimal;
-
-          // Apresentar as características do animal
-          const caracteristicas = artigo.querySelector(
-            ".candidatura-caracteristicas"
-          );
-
-          if (animal) {
-            const especie =
-              especies[animal.species] ?? animal.species ?? "Espécie não indicada";
-
-            const porte =
-              portes[animal.size] ?? animal.size ?? "Não indicado";
-
-            const idade = animal.age != null
-              ? `${animal.age} ${Number(animal.age) === 1 ? "ano" : "anos"}`
-              : "Idade não indicada";
-
-            caracteristicas.textContent =
-              `${especie} · ${idade} · Porte ${porte.toLowerCase()}`;
-          } else {
-            caracteristicas.textContent =
-              "Informações do animal indisponíveis.";
-          }
-
-          // Apresentar a data da candidatura
-          artigo.querySelector(".candidatura-data").textContent =
-            `Submetida a ${data}`;
-
-          // Apresentar o estado da candidatura
-          artigo.querySelector(".candidatura-estado").textContent =
-            texto;
-
-          // Adicionar o cartão à listagem
-          listaBox.appendChild(artigo);
-        });
-
-      } catch {
-      // Impede a criação de novas candidaturas enquanto
-      // não for possível confirmar o limite de candidaturas ativas
-      acao.hidden = true;
-
-      // Remove eventuais informações desatualizadas
-      listaBox.replaceChildren();
-
-      mostrarErroCandidatura(
-        estadoBox,
-        "Não foi possível carregar as tuas candidaturas. Verifica a ligação à Internet ou tenta novamente mais tarde."
-      );
-    }
-    }
-
-    // Recalcular também ao voltar à página pelo histórico do navegador.
-    window.addEventListener("pageshow", carregarCandidaturas);
+  <script>
+    // Mantém a compatibilidade com as ligações HTML antigas
+    window.location.replace("/minhas-candidaturas");
   </script>
+</head>
+
+<body>
+  <main>
+    <p>
+      A redirecionar para as tuas candidaturas...
+    </p>
+
+    <p>
+      <a href="/minhas-candidaturas">
+        Aceder às minhas candidaturas
+      </a>
+    </p>
+  </main>
 </body>
+
 </html>

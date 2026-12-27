@@ -17,6 +17,7 @@ import AnimalDetails from '../pages/AnimalDetails';
 import Login from '../pages/Login';
 import Register from '../pages/Register';
 import Profile from '../pages/Profile';
+import MyApplications from '../pages/MyApplications';
 import NotFound from '../pages/NotFound';
 
 function AppRouter() {
@@ -74,6 +75,17 @@ function AppRouter() {
             <Route
               path="/perfil"
               element={<Profile />}
+            />
+
+          </Route>
+
+          {/* Rotas exclusivas para adotantes */}
+
+          <Route element={<ProtectedRoute roles={['adopter']} />}>
+
+            <Route
+              path="/minhas-candidaturas"
+              element={<MyApplications />}
             />
 
           </Route>

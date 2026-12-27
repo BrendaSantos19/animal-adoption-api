@@ -18,6 +18,7 @@ import Login from '../pages/Login';
 import Register from '../pages/Register';
 import Profile from '../pages/Profile';
 import MyApplications from '../pages/MyApplications';
+import ApplicationForm from '../pages/ApplicationForm';
 import NotFound from '../pages/NotFound';
 
 function AppRouter() {
@@ -86,6 +87,11 @@ function AppRouter() {
             <Route
               path="/minhas-candidaturas"
               element={<MyApplications />}
+            />
+
+            <Route
+              path="/candidatura/:id"
+              element={<ApplicationForm />}
             />
 
           </Route>

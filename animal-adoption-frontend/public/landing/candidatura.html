@@ -1,285 +1,55 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-PT">
+
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Candidatura de Adoção | Novo Lar</title>
-  <link rel="stylesheet" href="styles.css" />
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <meta name="robots" content="noindex">
+
+  <title>Candidatura à adoção | Novo Lar</title>
+
+  <script>
+    // Recupera o identificador do animal
+    // presente nas ligações HTML antigas.
+    const parametros = new URLSearchParams(
+      window.location.search
+    );
+
+    const animalId =
+      parametros.get("animalId") ||
+      parametros.get("id");
+
+    // Encaminha para o formulário React
+    if (
+      animalId &&
+      /^[1-9]\d*$/.test(animalId)
+    ) {
+      window.location.replace(
+        `/candidatura/${animalId}`
+      );
+    } else {
+      window.location.replace("/animals");
+    }
+  </script>
 </head>
-<body id="topo">
-  <a class="skip-link" href="#conteudo">Saltar para o conteúdo</a>
 
-  <header class="site-header">
-    <div class="container header-bar">
-      <a class="brand" href="/">Novo Lar</a>
-
-      <button
-        type="button"
-        class="menu-toggle"
-        aria-expanded="false"
-        aria-controls="menu-principal"
-        aria-label="Menu de navegação"
-      >
-        <span class="hamburger-icon" aria-hidden="true"></span>
-      </button>
-
-      <div class="header-menu" id="menu-principal">
-        <nav aria-label="Navegação principal">
-          <ul class="nav-links">
-            <li><a href="/animals">Animais</a></li>
-            <li><a href="como-adotar.html">Como adotar</a></li>
-            <li><a href="quiz.html">Quiz</a></li>
-            <li><a href="minhas-candidaturas.html">Candidaturas</a></li>
-            <li><a href="index.html#testemunhos">Testemunhos</a></li>
-          </ul>
-        </nav>
-
-        <div class="auth-actions">
-          <a class="btn btn-outline" href="/login">Entrar</a>
-          <a class="btn btn-solid" href="/register">Registar</a>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <main id="conteudo" class="container section-space">
-    <h1 id="titulo-candidatura">Candidatura de adoção</h1>
-    <p class="hero-lead" style="display: block;">
-      Preenche os dados abaixo para submeter o teu pedido de adoção.
+<body>
+  <main>
+    <p>
+      A redirecionar para o formulário de candidatura...
     </p>
 
-    <div id="aviso-quiz" role="status" aria-live="polite" style="margin-bottom: 1rem;"></div>
-
-    <form id="form-candidatura" class="quiz-form" novalidate>
-      <label>
-        <span>Nome completo</span>
-        <input type="text" id="nome" name="nome" required />
-      </label>
-
-      <label>
-        <span>Telefone</span>
-        <input type="tel" id="telefone" name="telefone" required />
-      </label>
-
-      <label>
-        <span>Porque queres adotar?</span>
-        <textarea id="motivo" name="motivo" rows="4" required></textarea>
-      </label>
-
-      <label style="display: flex; gap: 0.5rem; align-items: center; margin-top: 0.75rem;">
-        <input type="checkbox" id="aceito-termos" name="aceitoTermos" required />
-        <span>Aceito os termos e condições de adoção responsável</span>
-      </label>
-
-      <div class="hero-cta" style="margin-top: 1.25rem;">
-        <button type="submit" class="btn btn-solid" id="btn-submeter-candidatura">Submeter candidatura</button>
-        <a class="btn btn-outline" href="/animals">Cancelar</a>
-      </div>
-    </form>
-
-    <section id="feedback-candidatura" aria-live="polite" hidden style="margin-top: 1.25rem;"></section>
+    <p>
+      <a href="/animals">
+        Consultar animais disponíveis
+      </a>
+    </p>
   </main>
-
-  <footer id="contactos" class="site-footer">
-    <div class="container footer-grid">
-      <div class="footer-col">
-        <h2>Morada</h2>
-        <p>Rua exemplo, Lisboa</p>
-      </div>
-      <div class="footer-col">
-        <h2>Horário</h2>
-        <p>Ter–Dom · 10h–18h</p>
-      </div>
-      <div class="footer-col">
-        <h2>Contactos</h2>
-        <p><a href="mailto:geral@novolar.pt">geral@novolar.pt</a></p>
-      </div>
-    </div>
-  </footer>
-
-  <script src="menu.js"></script>
-  <script src="config.js"></script>
-  <script src="sessao.js"></script>
-
-<script>
-
-    const params = new URLSearchParams(window.location.search);
-    const animalId = params.get("animalId") || params.get("id");
-    const avisoQuiz = document.getElementById("aviso-quiz");
-    const form = document.getElementById("form-candidatura");
-    const feedback = document.getElementById("feedback-candidatura");
-    const btnSubmeter = document.getElementById("btn-submeter-candidatura");
-
-    function quizValido() {
-      try {
-        const bruto = localStorage.getItem("quizPreAvaliacao");
-        if (!bruto) return false;
-        const dados = JSON.parse(bruto);
-        return Boolean(dados && dados.apto && typeof dados.validoAte === "number" && Date.now() <= dados.validoAte);
-      } catch {
-        return false;
-      }
-    }
-
-    const aptoNoQuiz = quizValido();
-    if (!aptoNoQuiz) {
-      avisoQuiz.innerHTML = `
-        <p role="alert">
-          Para avançar com a candidatura, convém concluir primeiro o <a href="quiz.html">quiz de pré-avaliação</a> (válido por 6 meses).
-        </p>
-      `;
-    } else {
-      avisoQuiz.innerHTML = `<p>Pré-avaliação concluída e válida.</p>`;
-    }
-
-// Submissão do formulário de candidatura
-form.addEventListener("submit", async (evento) => {
-  evento.preventDefault();
-
-  // Impede o envio repetido do formulário
-  if (btnSubmeter.disabled) {
-    return;
-  }
-
-  // Limpa mensagens anteriores
-  feedback.hidden = false;
-  feedback.replaceChildren();
-
-  // Verifica se o utilizador tem sessão iniciada
-  const token = tokenAdotante(feedback);
-
-  if (!token) {
-    return;
-  }
-
-  // Verifica se foi selecionado um animal válido
-  if (!Number.isInteger(Number(animalId)) || Number(animalId) < 1) {
-    feedback.innerHTML = `
-      <p role="alert">
-        Primeiro, <a href="/animals">escolhe um animal</a>.
-      </p>
-    `;
-
-    return;
-  }
-
-  // Verifica novamente a validade do quiz no momento da submissão
-  if (!quizValido()) {
-    feedback.innerHTML = `
-      <p role="alert">
-        Precisas de concluir o
-        <a href="quiz.html">quiz de pré-avaliação</a>
-        com aprovação antes de submeter uma candidatura.
-      </p>
-    `;
-
-    return;
-  }
-
-  // Obtém os dados preenchidos no formulário
-  const nome = form.nome.value.trim();
-  const telefone = form.telefone.value.trim();
-  const motivo = form.motivo.value.trim();
-  const aceitou = form.aceitoTermos.checked;
-
-  // Validação dos campos obrigatórios
-  if (!nome || !telefone || !motivo) {
-    mostrarErroCandidatura(
-      feedback,
-      "Preenche todos os campos obrigatórios."
-    );
-
-    return;
-  }
-
-  // Validação do número de telefone
-  if (!/^\d{9}$/.test(telefone)) {
-    mostrarErroCandidatura(
-      feedback,
-      "O número de telefone deve conter 9 dígitos."
-    );
-
-    return;
-  }
-
-  // Validação da aceitação dos termos
-  if (!aceitou) {
-    mostrarErroCandidatura(
-      feedback,
-      "Para submeteres a candidatura, precisas de aceitar os termos."
-    );
-
-    return;
-  }
-
-  // Desativa o botão durante o pedido à API
-  btnSubmeter.disabled = true;
-  btnSubmeter.textContent = "A enviar...";
-
-  try {
-    const resposta = await fetch(`${API_URL}/applications`, {
-      method: "POST",
-
-      headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`
-      },
-
-      body: JSON.stringify({
-        animal_id: Number(animalId),
-        applicant_name: nome,
-        phone: telefone,
-        notes: motivo
-      })
-    });
-
-    // Trata sessões expiradas e acessos não autorizados
-    if (!verificarSessao(resposta, token, feedback)) {
-      return;
-    }
-
-    // Identifica o motivo do erro devolvido pela API
-    if (!resposta.ok) {
-      const mensagem = await obterErroCandidatura(resposta);
-
-      mostrarErroCandidatura(feedback, mensagem);
-
-      return;
-    }
-
-    // Apresenta a confirmação de sucesso
-    feedback.innerHTML = `
-      <p role="status">
-        Candidatura submetida com sucesso.
-      </p>
-
-      <p>
-        <a
-          class="btn btn-outline"
-          href="minhas-candidaturas.html"
-        >
-          Ver as minhas candidaturas
-        </a>
-      </p>
-    `;
-
-    // Limpa os campos depois de uma submissão bem-sucedida
-    form.reset();
-
-  } catch {
-    // Trata falhas de ligação ao servidor
-    mostrarErroCandidatura(
-      feedback,
-      "Não foi possível confirmar a submissão. Verifica a ligação à Internet e consulta as tuas candidaturas antes de tentares novamente."
-    );
-
-  } finally {
-    // Repõe o estado normal do botão
-    btnSubmeter.disabled = false;
-    btnSubmeter.textContent = "Submeter candidatura";
-  }
-});
-  </script>
 </body>
+
 </html>

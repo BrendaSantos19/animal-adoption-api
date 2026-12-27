@@ -11,16 +11,25 @@ function Login() {
   // Identifica a página protegida que originou o login
   const paginaAnterior = location.state?.from?.pathname;
 
-  // Páginas privadas para as quais o utilizador
-  // pode regressar após iniciar sessão.
+  // Destinos privados conhecidos
   const destinosPermitidos = [
     '/perfil',
     '/minhas-candidaturas',
   ];
 
-  const destino = destinosPermitidos.includes(paginaAnterior)
-    ? paginaAnterior
-    : '/';
+  // Verifica se a página anterior corresponde
+  // ao formulário de candidatura de um animal
+  const candidaturaValida =
+    /^\/candidatura\/[1-9]\d*$/.test(
+      paginaAnterior ?? ''
+    );
+
+  // Regressa à página pretendida após o login
+  const destino =
+    destinosPermitidos.includes(paginaAnterior) ||
+    candidaturaValida
+      ? paginaAnterior
+      : '/';
   const { iniciarSessao } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

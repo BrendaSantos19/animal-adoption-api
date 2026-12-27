@@ -149,12 +149,12 @@ function AnimalDetails() {
         <div className="hero-cta">
 
           {disponivel ? (
-            <a
+            <Link
               className="btn btn-solid"
-              href={`/landing/candidatura.html?animalId=${animal.id}`}
+              to={`/candidatura/${animal.id}`}
             >
               Candidatar-me
-            </a>
+            </Link>
           ) : (
             <button
               type="button"

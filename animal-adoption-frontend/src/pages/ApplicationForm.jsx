@@ -116,7 +116,7 @@ function ApplicationFormContent({ animalId }) {
 
   const [erroConsulta, setErroConsulta] = useState('');
 
-  const [bloqueio, setBloqueio] = useState('');
+  const [bloqueio, setBloqueio] = useState(null);
 
   const [tentativa, setTentativa] = useState(0);
 
@@ -171,7 +171,7 @@ function ApplicationFormContent({ animalId }) {
     async function carregarDados() {
       setLoading(true);
       setErroConsulta('');
-      setBloqueio('');
+      setBloqueio(null);
 
       try {
         const [respostaAnimal, candidaturas] =
@@ -214,19 +214,30 @@ function ApplicationFormContent({ animalId }) {
             Number(item.animal_id) === animalId
         );
 
+        // Impede uma segunda candidatura ativa ao mesmo animal
         if (duplicada) {
-          setBloqueio(
-            'Já tens uma candidatura ativa para este animal.'
-          );
+          setBloqueio({
+            tipo: 'duplicada',
+            titulo: 'Candidatura já existente',
+            mensagem:
+              'Já tens uma candidatura ativa para este animal.',
+            orientacao:
+              'Podes acompanhar o progresso do teu pedido na área das candidaturas.',
+          });
 
           return;
         }
 
-        // Verifica o limite de candidaturas
+        // Impede novas candidaturas quando o limite é atingido
         if (ativas.length >= LIMITE_CANDIDATURAS) {
-          setBloqueio(
-            'Atingiste o limite de 3 candidaturas ativas.'
-          );
+          setBloqueio({
+            tipo: 'limite',
+            titulo: 'Limite de candidaturas atingido',
+            mensagem:
+              'Já tens 3 candidaturas ativas.',
+            orientacao:
+              'Podes apresentar uma nova candidatura quando uma das atuais for concluída.',
+          });
         }
       } catch (error) {
         if (!ativo) {
@@ -433,8 +444,7 @@ function ApplicationFormContent({ animalId }) {
           <h1>Candidatura submetida!</h1>
 
           <p>
-            A tua candidatura para adoção de {animal.breed}
-            {' '}foi recebida com sucesso.
+            Recebemos o teu pedido de adoção com sucesso.
           </p>
 
           <p>
@@ -481,7 +491,9 @@ function ApplicationFormContent({ animalId }) {
         </h1>
 
         <p>
-          Preenche os dados para apresentar o teu pedido de adoção.
+          {bloqueio
+            ? 'Consulta a situação da tua candidatura e os próximos passos.'
+            : 'Preenche os dados para apresentar o teu pedido de adoção.'}
         </p>
 
       </header>
@@ -541,18 +553,40 @@ function ApplicationFormContent({ animalId }) {
           {bloqueio ? (
             <div className="adoption-blocked">
 
-              <h2>Candidatura indisponível</h2>
+              <div
+                className={`adoption-blocked-icon ${bloqueio.tipo}`}
+                aria-hidden="true"
+              >
+                {bloqueio.tipo === 'duplicada' ? '✓' : '!'}
+              </div>
+
+              <h2>{bloqueio.titulo}</h2>
 
               <p role="status">
-                {bloqueio}
+                {bloqueio.mensagem}
               </p>
 
-              <Link
-                to="/minhas-candidaturas"
-                className="btn btn-solid"
-              >
-                Ver as minhas candidaturas
-              </Link>
+              <p>
+                {bloqueio.orientacao}
+              </p>
+
+              <div className="adoption-actions">
+
+                <Link
+                  to="/minhas-candidaturas"
+                  className="btn btn-solid"
+                >
+                  Ver as minhas candidaturas
+                </Link>
+
+                <Link
+                  to="/animals"
+                  className="btn btn-outline"
+                >
+                  Ver outros animais
+                </Link>
+
+              </div>
 
             </div>
           ) : (

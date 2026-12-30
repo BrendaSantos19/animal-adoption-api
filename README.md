@@ -36,7 +36,11 @@ do repositório são responsabilidades partilhadas.
 
 - Apresentação da plataforma e do processo de adoção.
 - Listagem exclusiva de animais disponíveis para adoção.
-- Consulta das características e detalhes dos animais disponíveis.
+- Pesquisa de animais por espécie, porte e idade.
+- Listagem com fotografias, disponibilidade e paginação.
+- Perfis individuais com nome, raça, sexo, idade, porte,
+  personalidade e descrição demonstrativa.
+- Apresentação responsiva com filtros expansíveis no mobile.
 - Quiz de pré-avaliação para adoção.
 - Testemunhos e conteúdos multimédia.
 - Registo e autenticação de utilizadores.
@@ -130,6 +134,10 @@ animal-adoption-api/
   reutilizáveis, com gestão de estado através de Hooks.
 - **React Router** — organização das rotas públicas, exclusivas
   de visitantes e protegidas por autenticação e tipo de utilizador.
+  - **Perfis dos animais** — utilização de funções reutilizáveis
+  para traduções, fotografias e formatação dos dados. Os nomes,
+  o sexo e as descrições individuais são dados demonstrativos
+  complementares à informação disponibilizada pela API.
 - **Context API:** centralização da sessão e partilha dos dados
   de autenticação entre componentes.
 - **HTML, CSS e JavaScript puro:** desenvolvimento independente
@@ -293,7 +301,8 @@ Os resultados detalhados estão disponíveis em
 
 - Persistência e validação da aptidão do quiz na API.
 - Cancelamento de candidaturas e armazenamento da motivação.
-- Filtros, paginação e melhoria da apresentação dos animais em React.
+- Validação da paginação com várias páginas de resultados.
+- Gestão dos perfis individuais dos animais através da API.
 - Edição do perfil e eliminação da conta.
 - Interface de gestão de animais e candidaturas pelo staff.
 - Revisão das regras de aprovação das candidaturas.

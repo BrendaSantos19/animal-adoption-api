@@ -674,11 +674,44 @@ Foi também confirmado o funcionamento das consultas públicas
 de animais e a manutenção da resposta HTTP 404 para animais
 indisponíveis.
 
+### Integração das candidaturas React com a API online
+
+Após a migração das páginas de candidaturas para React,
+foram realizados testes de integração através do Vite Preview,
+utilizando a API publicada no Alwaysdata.
+
+Foram confirmadas as seguintes funcionalidades:
+
+- Autenticação e consulta do perfil.
+- Consulta das candidaturas existentes.
+- Apresentação dos dados dos animais associados.
+- Identificação antecipada de candidaturas duplicadas.
+- Identificação do limite de três candidaturas ativas.
+- Submissão de uma nova candidatura com HTTP 201.
+- Atualização do contador após a submissão.
+- Persistência dos dados após atualização da página.
+- Terminação da sessão.
+
+### Dados complementares dos animais
+
+A API disponibiliza o identificador, espécie, raça, idade,
+porte e estado de disponibilidade dos animais.
+
+O front-end complementa estes dados com perfis demonstrativos
+associados ao identificador e à raça de cada animal.
+
+Os nomes, o sexo, as descrições, os traços de personalidade,
+as preferências e as características do lar pretendido
+encontram-se definidos no front-end.
+
+As fotografias são ilustrativas e associadas à raça.
+
+A gestão destes dados através da API constitui uma melhoria
+futura.
+
 ### Validações pendentes em produção
 
 - Consulta administrativa com uma conta de staff autorizada.
 - Confirmação da invalidação do token após terminar sessão.
-- Validação das novas páginas React de consulta e submissão
-  de candidaturas com a API online.
 
 Os resultados detalhados encontram-se em [TESTES.md](TESTES.md).

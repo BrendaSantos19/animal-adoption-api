@@ -339,8 +339,9 @@ e as validações ainda necessárias.
 - Validar a aptidão para adoção diretamente na API.
 - Rever as regras de aprovação e encerramento das candidaturas.
 - Implementar as futuras páginas exclusivas do staff.
-- Melhorar a listagem e os detalhes dos animais.
-- Implementar filtros e paginação adaptados a dispositivos móveis.
+- Validar a navegação entre várias páginas de resultados.
+- Integrar os perfis individuais dos animais na API.
+- Rever a qualidade e correspondência das fotografias ilustrativas.
 - Rever os avisos identificados pelo lint.
 - Validar as novas páginas React com a API online e no Netlify.
 
@@ -458,9 +459,113 @@ mensagens de bloqueio.
 Os cenários identificados como implementados necessitam
 de confirmação individual dos respetivos resultados.
 
-A validação destas alterações com a API publicada no
-Alwaysdata e com a aplicação publicada no Netlify permanece
+### Repetição dos testes das candidaturas com a API online
+
+A versão React das candidaturas foi posteriormente testada
+através do Vite Preview, utilizando a API publicada no
+Alwaysdata.
+
+| Cenário | Resultado |
+|---|---|
+| Proteção das páginas de login e registo | Aprovado |
+| Regresso às candidaturas após autenticação | Aprovado |
+| Consulta das três candidaturas existentes | Aprovado |
+| Apresentação de fotografias e indicadores de progresso | Aprovado |
+| Contador e barra de limite atingido | Aprovado |
+| Ocultação da opção de nova candidatura no limite | Aprovado |
+| Apresentação mobile dos cartões | Aprovado |
+| Bloqueio antecipado de candidatura duplicada | Aprovado |
+| Bloqueio antecipado do limite de candidaturas | Aprovado |
+| Redirecionamento do antigo formulário HTML | Aprovado |
+| Submissão de uma nova candidatura | HTTP 201 |
+| Atualização do contador para uma de três candidaturas | Aprovado |
+| Persistência da candidatura após F5 | Aprovado |
+| Terminação da sessão | Aprovado |
+
+A validação da aplicação publicada no Netlify permanece
 pendente.
+
+## Testes funcionais da listagem e detalhes dos animais
+
+### Ambiente de testes
+
+| Elemento | Configuração |
+|---|---|
+| Data | 30/12/2026 |
+| Front-end | React e Vite |
+| API | Laravel |
+| Tipo de testes | Funcionais e visuais manuais |
+| Dispositivos | Desktop e simulação mobile |
+
+### Listagem e filtros
+
+| ID | Cenário | Resultado |
+|---|---|---|
+| T73 | Apresentação dos quatro animais disponíveis | Aprovado |
+| T74 | Apresentação das fotografias ilustrativas | Aprovado |
+| T75 | Apresentação do estado de disponibilidade | Aprovado |
+| T76 | Filtragem por espécie | Aprovado |
+| T77 | Filtragem por porte | Aprovado |
+| T78 | Filtragem por idade | Aprovado |
+| T79 | Combinação de diferentes filtros | Aprovado |
+| T80 | Limpeza dos filtros | Aprovado |
+| T81 | Apresentação da quantidade de resultados | Aprovado |
+| T82 | Tratamento de pesquisas sem resultados | Aprovado |
+| T83 | Persistência dos filtros após atualização da página | Aprovado |
+| T84 | Apresentação expansível dos filtros no mobile | Aprovado |
+| T85 | Tratamento de uma página de resultados inexistente | Aprovado |
+| T86 | Navegação entre várias páginas de resultados existentes | Pendente |
+
+### Resultados das pesquisas
+
+| Critério | Resultado observado |
+|---|---|
+| Sem filtros | 4 animais |
+| Cães | 2 animais |
+| Gatos | 2 animais |
+| Porte grande | 2 animais |
+| Idade de três anos | 2 animais |
+| Gato de porte pequeno com um ano | 1 animal |
+| Cão de porte pequeno | 0 animais |
+
+### Detalhes e perfis individuais
+
+| ID | Cenário | Resultado |
+|---|---|---|
+| T87 | Apresentação do nome individual e da raça nos cartões | Aprovado |
+| T88 | Correspondência da fotografia entre listagem e detalhes | Aprovado |
+| T89 | Apresentação das características individuais | Aprovado |
+| T90 | Apresentação da descrição e personalidade | Aprovado |
+| T91 | Apresentação das preferências e do lar pretendido | Aprovado |
+| T92 | Regresso à listagem com preservação dos filtros | Aprovado |
+| T93 | Apresentação expansível dos detalhes adicionais no mobile | Aprovado |
+| T94 | Consistência dos nomes entre detalhes e candidaturas | Aprovado |
+| T95 | Manutenção das restrições de animais indisponíveis e adotados | Aprovado |
+| T96 | Associação do sexo aos oito perfis demonstrativos | Verificado através do código |
+| T97 | Apresentação visual do sexo nos cartões e detalhes | Aprovado |
+
+### Verificação da compilação
+
+| Verificação | Resultado |
+|---|---|
+| Compilação de produção com Vite | Concluída sem erros |
+| Módulos processados | 50 |
+| Análise com Oxlint | 6 avisos já existentes |
+| Novos erros identificados | Nenhum |
+
+### Limitações dos testes
+
+A API disponibiliza quatro animais para consulta pública
+e utiliza dez registos por página.
+
+A navegação entre duas ou mais páginas de resultados existentes
+permanece pendente de validação na interface.
+
+Os perfis individuais são demonstrativos e complementam os
+dados recebidos da API.
+
+A validação final das novas páginas de animais com a API
+online e no Netlify permanece pendente.
 
 ## Testes de integração com a API online
 

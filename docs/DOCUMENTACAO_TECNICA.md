@@ -37,6 +37,7 @@ animal-adoption-frontend/
 │   ├── pages/
 │   ├── routes/
 │   ├── services/
+│   ├── utils/
 │   ├── App.jsx
 │   └── main.jsx
 ├── index.html
@@ -62,7 +63,8 @@ animal-adoption-frontend/
 |---|---|
 | Navbar.jsx | Navegação principal, menu responsivo e apresentação da sessão |
 | Footer.jsx | Rodapé comum às páginas React |
-| AnimalCard.jsx | Apresentação individual dos animais e acesso aos detalhes |
+| AnimalCard.jsx | Cartão individual com fotografia, nome, raça, sexo, disponibilidade e acesso aos detalhes |
+| AnimalFilters.jsx | Seleção de filtros por espécie, porte e idade, com apresentação expansível no mobile |
 | ApplicationCard.jsx | Apresentação dos dados do animal, estado e progresso de cada candidatura |
 | AuthLayout.jsx | Estrutura visual partilhada pelo login e registo |
 | ProtectedRoute | Validação da sessão e controlo de acesso às rotas privadas |
@@ -81,6 +83,8 @@ a lógica de validação da sessão.
 | api.js | Comunicação com a API Laravel e tratamento de respostas HTTP |
 | config.js | Configuração do endereço da API nas páginas HTML |
 | sessao.js | Funções da implementação HTML anterior, pendentes de revisão após a migração das candidaturas |
+| animalUtils.js | Traduções, formatação da idade, identificação do animal e associação de fotografias |
+| animalProfiles.js | Perfis individuais demonstrativos associados ao identificador e à raça do animal |
 
 ## Rotas React
 
@@ -358,31 +362,190 @@ Foram ainda implementadas melhorias na validação dos formulários:
 
 ## Listagem e detalhes dos animais
 
-A aplicação React permite consultar a listagem de animais
-e aceder aos detalhes individuais através de rotas dinâmicas.
+A aplicação React permite pesquisar animais disponíveis para
+adoção e consultar os respetivos perfis individuais através
+de rotas dinâmicas.
 
-A página `AnimalDetails.jsx` utiliza o identificador recebido
-através de useParams para consultar o endpoint GET /api/animals/{id}.
+### Organização da implementação
 
-### Funcionalidades implementadas
+| Ficheiro | Responsabilidade |
+|---|---|
+| Animals.jsx | Consulta, filtros, paginação e apresentação dos resultados |
+| AnimalCard.jsx | Apresentação individual dos animais na listagem |
+| AnimalFilters.jsx | Gestão dos campos e aplicação dos filtros |
+| AnimalDetails.jsx | Consulta e apresentação dos detalhes individuais |
+| animalUtils.js | Traduções, fotografias e formatação dos dados |
+| animalProfiles.js | Informação demonstrativa complementar |
+| animals.css | Estilos responsivos da listagem e filtros |
+| animal-details.css | Estilos responsivos dos detalhes |
 
-- Consulta dos dados individuais do animal através da API.
-- Apresentação da raça, espécie, idade, porte e estado.
-- Tradução das espécies, portes e estados para português
-  na página de detalhe React.
-- Apresentação da idade com singular e plural.
-- Tratamento dos estados de carregamento e erro.
-- Navegação de regresso à listagem React.
-- Apresentação do botão de candidatura para animais disponíveis.
-- Desativação do botão para animais indisponíveis ou adotados.
-- Apresentação de mensagens específicas conforme o estado do animal.
-- Encaminhamento para o formulário HTML com o identificador
-  do animal selecionado.
+### Listagem dos animais
+
+A página Animals utiliza a função getAnimals do serviço
+centralizado de comunicação com a API.
+
+A consulta é realizada através do endpoint GET /api/animals.
+
+Os resultados são apresentados através de componentes AnimalCard,
+gerados dinamicamente com o método map.
+
+Cada cartão apresenta:
+
+- Fotografia ilustrativa.
+- Nome individual.
+- Raça traduzida, quando aplicável.
+- Sexo demonstrativo.
+- Estado de disponibilidade.
+- Ligação para os detalhes.
+
+A interface contempla estados de carregamento, erro,
+ausência de resultados e repetição da consulta.
+
+### Pesquisa e filtros
+
+O componente AnimalFilters permite selecionar os seguintes
+critérios de pesquisa:
+
+| Filtro | Parâmetro da API |
+|---|---|
+| Espécie | species |
+| Porte | size |
+| Idade exata em anos | age |
+| Página | page |
+
+Os parâmetros são construídos através de URLSearchParams
+e enviados para a API Laravel.
+
+Exemplo de pesquisa de gatos de porte pequeno:
+
+```http
+GET /api/animals?species=cat&size=small&page=1
+```
+
+Os filtros são aplicados no servidor antes da paginação.
+
+A interface apresenta a quantidade de resultados encontrados
+e permite limpar os filtros selecionados.
+
+### Persistência dos filtros
+
+A utilização de useSearchParams permite manter os filtros
+no endereço da página.
+
+Os critérios selecionados são recuperados após atualização
+do navegador.
+
+Ao abrir os detalhes de um animal, os parâmetros da pesquisa
+são transmitidos através do estado de navegação do React Router.
+
+As ligações de regresso à listagem recuperam a pesquisa anterior.
+
+### Paginação
+
+A API devolve metadados associados à consulta dos animais.
+
+| Campo | Finalidade |
+|---|---|
+| total | Quantidade total de resultados |
+| current_page | Página atual |
+| last_page | Última página disponível |
+| per_page | Quantidade máxima de animais por página |
+
+A interface apresenta os controlos de paginação quando
+existe mais de uma página de resultados.
+
+As alterações aos filtros reiniciam a pesquisa na primeira
+página.
+
+Quando é solicitada uma página inexistente, a interface
+permite regressar à primeira página disponível.
+
+A API utiliza dez registos por página. A validação da navegação
+entre várias páginas na interface permanece pendente devido
+à quantidade atual de animais disponíveis.
+
+### Detalhes individuais
+
+A página AnimalDetails utiliza o identificador recebido através
+de useParams para consultar o endpoint GET /api/animals/{id}.
+
+A apresentação inclui:
+
+- Fotografia ilustrativa correspondente à listagem.
+- Nome e raça.
+- Espécie, sexo, idade e porte.
+- Estado de disponibilidade.
+- Descrição individual.
+- Características da personalidade.
+- Preferências do animal.
+- Características do lar pretendido.
+- Ligação para o formulário React de candidatura.
+- Regresso à pesquisa anterior.
+
+As características principais são apresentadas através dos
+elementos semânticos dl, dt e dd.
+
+São tratados os estados de carregamento, identificadores
+inválidos, animais inexistentes e falhas de comunicação.
+
+### Perfis demonstrativos
+
+O ficheiro animalProfiles.js contém oito perfis fictícios
+criados para complementar a apresentação académica do projeto.
+
+Cada perfil é associado ao identificador individual do animal
+e é confirmada a correspondência da raça antes da sua utilização.
+
+Os nomes, o sexo, as descrições, a personalidade, as preferências
+e as informações sobre o lar pretendido são demonstrativos.
+
+A espécie, raça, idade, porte e disponibilidade são obtidos
+através da API Laravel.
+
+A ausência de um perfil correspondente é tratada através
+de valores alternativos na interface.
+
+### Reutilização de funções
+
+O ficheiro animalUtils.js centraliza funções utilizadas
+na listagem, detalhes e candidaturas.
+
+| Função | Finalidade |
+|---|---|
+| obterTituloAnimal | Obter o nome ou identificador do animal |
+| obterImagemAnimal | Identificar a fotografia ilustrativa |
+| obterSexoAnimal | Consultar o sexo demonstrativo |
+| traduzirRaca | Traduzir a raça |
+| traduzirEspecie | Traduzir a espécie |
+| traduzirPorte | Traduzir o porte |
+| formatarIdade | Apresentar a idade em português |
+
+Esta organização reduz a duplicação de código e permite manter
+a consistência da informação entre diferentes páginas React.
+
+### Adaptação a dispositivos móveis
+
+Na versão desktop, os filtros são apresentados diretamente
+acima da listagem e os cartões são organizados em várias colunas.
+
+Na versão mobile, os filtros são apresentados num painel
+expansível, com indicação da quantidade de critérios ativos.
+
+A página de detalhes apresenta a fotografia e a informação
+principal em colunas no desktop e numa sequência vertical
+no mobile.
+
+As características principais são organizadas numa grelha
+de quatro colunas nos ecrãs maiores e de duas colunas nos
+ecrãs mais estreitos.
+
+As preferências e informações complementares são apresentadas
+em cartões no desktop e através de elementos details e summary
+no mobile.
 
 ### Estados e visibilidade dos animais
 
-A API foi adaptada para distinguir a consulta pública
-da consulta administrativa.
+A API distingue as consultas públicas das administrativas.
 
 | Estado | Tradução | Listagem pública | Listagem administrativa |
 |---|---|---|---|
@@ -393,20 +556,14 @@ da consulta administrativa.
 A listagem React e a listagem HTML utilizam o mesmo endpoint
 público, recebendo apenas os animais disponíveis.
 
-A filtragem é realizada diretamente no Laravel antes da paginação,
-garantindo que os totais correspondem aos animais que podem
-efetivamente ser apresentados.
+A consulta pública individual de animais indisponíveis ou
+adotados devolve HTTP 404.
 
-A consulta pública individual de animais indisponíveis ou adotados
-devolve HTTP 404.
+Foram disponibilizados endpoints exclusivos para o staff
+consultar todos os estados.
 
-Foram também disponibilizados endpoints exclusivos para o staff
-consultar todos os estados. A integração destes endpoints
-na interface administrativa React permanece pendente.
-
-A apresentação das fotografias nos detalhes, a descrição individual,
-os filtros e a paginação na interface React encontram-se
-em desenvolvimento.
+A integração destes endpoints numa interface administrativa
+React permanece pendente.
 
 ## Candidaturas
 
@@ -570,11 +727,15 @@ npm run build
 npm run preview
 ```
 
-As novas páginas React de consulta e submissão de candidaturas
-foram desenvolvidas e testadas localmente.
+As páginas React de consulta e submissão de candidaturas
+foram testadas localmente e através da API publicada no
+Alwaysdata.
 
-A repetição dos testes de integração destas páginas com
-a API online e com a versão publicada no Netlify permanece
+Foram confirmados o carregamento das candidaturas existentes,
+os bloqueios antecipados, a submissão com HTTP 201 e a
+persistência dos dados após atualização da página.
+
+A validação da aplicação publicada no Netlify permanece
 pendente.
 
 ## Responsividade
@@ -683,14 +844,11 @@ e permitindo o acesso às funcionalidades principais.
 
 ### Animais
 
-- Filtros e paginação na listagem React.
-- Apresentação do estado de disponibilidade nos cartões da listagem.
-- Tradução das informações apresentadas na listagem.
-- Melhoria visual da página de detalhe.
-- Apresentação da fotografia e descrição individual do animal.
-- Manutenção da mesma fotografia entre listagem e detalhe.
-- Integração dos endpoints administrativos de animais na interface React do staff.
-- Adaptação dos filtros e da apresentação dos animais à versão mobile.
+- Validação da paginação com várias páginas de resultados.
+- Gestão dos perfis individuais através da API.
+- Armazenamento de fotografias individuais dos animais.
+- Integração das consultas administrativas na interface do staff.
+- Possibilidade futura de pesquisa por sexo após suporte da API.
 
 ### Candidaturas
 

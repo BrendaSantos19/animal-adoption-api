@@ -1,3 +1,5 @@
+import { obterPerfilAnimal } from './animalProfiles';
+
 // Tradução das espécies
 export const especies = {
   dog: 'Cão',
@@ -47,13 +49,19 @@ export function traduzirRaca(raca) {
   return racas[raca] ?? raca ?? 'Raça não indicada';
 }
 
-// Obtém o nome ou a raça do animal
+// Obtém o nome individual do animal
 export function obterTituloAnimal(animal) {
   if (!animal) {
     return 'Animal não disponível';
   }
 
-  return animal.name || traduzirRaca(animal.breed);
+  const perfil = obterPerfilAnimal(animal);
+
+  return (
+    animal.name ||
+    perfil?.nome ||
+    `Animal #${animal.id}`
+  );
 }
 
 // Obtém a imagem correspondente à raça
@@ -82,4 +90,8 @@ export function traduzirEspecie(especie) {
 // Traduz o porte
 export function traduzirPorte(porte) {
   return portes[porte] ?? porte ?? 'Não indicado';
+}
+// O sexo é demonstrativo enquanto a API não fornecer este campo.
+export function obterSexoAnimal(animal) {
+  return obterPerfilAnimal(animal)?.sexo ?? 'Não indicado';
 }

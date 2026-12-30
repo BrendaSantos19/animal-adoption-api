@@ -15,33 +15,18 @@ import {
   createApplication,
 } from '../services/api';
 
+import {
+  obterTituloAnimal,
+  obterImagemAnimal,
+  traduzirRaca,
+  traduzirEspecie,
+  traduzirPorte,
+  formatarIdade,
+} from '../utils/animalUtils';
+
 import '../css/application-form.css';
 
 const LIMITE_CANDIDATURAS = 3;
-
-// Tradução das características do animal
-const especies = {
-  dog: 'Cão',
-  cat: 'Gato',
-};
-
-const portes = {
-  small: 'Pequeno',
-  medium: 'Médio',
-  large: 'Grande',
-};
-
-// Fotografias ilustrativas existentes no projeto
-const imagens = {
-  'Labrador Retriever': '/img/Labrador Retriever.jpg',
-  Beagle: '/img/Beagle.jpg',
-  'German Shepherd': '/img/German Shepherd.jpg',
-  Poodle: '/img/Poodle.jpg',
-  Siamese: '/img/Siamese.jpg',
-  Persian: '/img/Persian.jpg',
-  'Maine Coon': '/img/Maine Coon.jpg',
-  'British Shorthair': '/img/British Shorthair.jpg',
-};
 
 // Consulta a validade da pré-avaliação
 function obterAptidao() {
@@ -465,17 +450,17 @@ function ApplicationFormContent({ animalId }) {
     );
   }
 
-  const imagem = imagens[animal.breed];
+  const nomeAnimal = obterTituloAnimal(animal);
 
-  const especie =
-    especies[animal.species] ?? animal.species;
+  const imagem = obterImagemAnimal(animal);
 
-  const porte =
-    portes[animal.size] ?? animal.size;
+  const raca = traduzirRaca(animal.breed);
 
-  const idade = animal.age == null
-    ? 'Idade não indicada'
-    : `${animal.age} ${Number(animal.age) === 1 ? 'ano' : 'anos'}`;
+  const especie = traduzirEspecie(animal.species);
+
+  const porte = traduzirPorte(animal.size);
+
+  const idade = formatarIdade(animal.age);
 
   return (
     <section
@@ -511,7 +496,7 @@ function ApplicationFormContent({ animalId }) {
             {imagem && !erroImagem ? (
               <img
                 src={imagem}
-                alt={`Imagem ilustrativa de ${animal.breed}`}
+                alt={`Imagem ilustrativa de ${nomeAnimal}, ${raca}`}
                 onError={() => setErroImagem(true)}
               />
             ) : (
@@ -522,7 +507,9 @@ function ApplicationFormContent({ animalId }) {
 
           <div className="adoption-animal-info">
 
-            <h2>{animal.breed}</h2>
+            <h2>{nomeAnimal}</h2>
+
+            <p>{raca}</p>
 
             <p>
               {especie} · {idade}

@@ -1,17 +1,13 @@
 import { useState } from 'react';
 
-// Tradução das espécies
-const especies = {
-  dog: 'Cão',
-  cat: 'Gato',
-};
-
-// Tradução dos portes
-const portes = {
-  small: 'Pequeno',
-  medium: 'Médio',
-  large: 'Grande',
-};
+import {
+  obterTituloAnimal,
+  obterImagemAnimal,
+  traduzirEspecie,
+  traduzirPorte,
+  traduzirRaca,
+  formatarIdade,
+} from '../utils/animalUtils';
 
 // Estados possíveis das candidaturas
 const estados = {
@@ -39,27 +35,6 @@ const estados = {
     etapa: 3,
   },
 };
-
-// Fotografias ilustrativas disponíveis no projeto
-const imagens = {
-  'Labrador Retriever': '/img/Labrador Retriever.jpg',
-  Beagle: '/img/Beagle.jpg',
-  'German Shepherd': '/img/German Shepherd.jpg',
-  Poodle: '/img/Poodle.jpg',
-  Siamese: '/img/Siamese.jpg',
-  Persian: '/img/Persian.jpg',
-  'Maine Coon': '/img/Maine Coon.jpg',
-  'British Shorthair': '/img/British Shorthair.jpg',
-};
-
-// Formata a idade do animal
-function formatarIdade(idade) {
-  if (idade == null) {
-    return 'Idade não indicada';
-  }
-
-  return `${idade} ${Number(idade) === 1 ? 'ano' : 'anos'}`;
-}
 
 // Formata a data de submissão
 function formatarData(data) {
@@ -128,12 +103,13 @@ function ApplicationCard({ candidatura }) {
 
   const animal = candidatura.animal;
 
-  const titulo =
-    animal?.name ||
-    animal?.breed ||
-    `Animal #${candidatura.animal_id}`;
+  const titulo = animal
+    ? obterTituloAnimal(animal)
+    : `Animal #${candidatura.animal_id}`;
 
-  const imagem = imagens[animal?.breed];
+  const imagem = obterImagemAnimal(animal);
+
+  const raca = traduzirRaca(animal?.breed);
 
   const estado = estados[candidatura.status] ?? {
     nome: 'Estado desconhecido',
@@ -143,15 +119,9 @@ function ApplicationCard({ candidatura }) {
 
   const data = formatarData(candidatura.created_at);
 
-  const especie =
-    especies[animal?.species] ??
-    animal?.species ??
-    'Espécie não indicada';
+  const especie = traduzirEspecie(animal?.species);
 
-  const porte =
-    portes[animal?.size] ??
-    animal?.size ??
-    'Não indicado';
+  const porte = traduzirPorte(animal?.size);
 
   const idade = formatarIdade(animal?.age);
 
@@ -164,7 +134,7 @@ function ApplicationCard({ candidatura }) {
         </p>
       ) : (
         <p className="application-animal-info">
-          Os dados deste animal já não estão disponíveis.
+          {raca} · {especie} · {idade} · Porte {porte.toLowerCase()}
         </p>
       )}
 

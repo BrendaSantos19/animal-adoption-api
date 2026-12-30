@@ -324,21 +324,6 @@
   line-height: 1.3;
 }
 
-.pet-card-info,
-.pet-card-size {
-  margin: 0 0 0.4rem;
-
-  color: #52615b;
-  font-size: 0.95rem;
-  line-height: 1.5;
-}
-
-/* Ocultar informação secundária no mobile */
-
-.pet-card-size {
-  display: none;
-}
-
 .pet-card-button {
   display: inline-flex;
   justify-content: space-between;
@@ -356,10 +341,6 @@
 
 .pet-card-content p:last-of-type {
   margin-bottom: 1.25rem;
-}
-
-.pet-card-info {
-  padding-bottom: 0.75rem;
 }
 
 .pet-card-button span {
@@ -508,13 +489,6 @@
     flex: none;
   }
 
-  .pet-card-size {
-    display: block;
-  }
-
-  .pet-card-info {
-    padding-bottom: 0;
-  }
 }
 
 @media (min-width: 960px) {
@@ -537,5 +511,36 @@
 
   .pet-filter-actions {
     grid-column: auto;
+  }
+}
+
+/* ==========================================
+   IDENTIFICAÇÃO INDIVIDUAL DO ANIMAL
+   ========================================== */
+
+.pet-card-content h2 {
+  margin: 0 0 0.3rem;
+
+  color: #20362e;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.pet-card-breed {
+  margin: 0 0 1.25rem;
+
+  color: #52615b;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 767px) {
+  .pet-card-content h2 {
+    font-size: 1.3rem;
+  }
+
+  .pet-card-breed {
+    font-size: 0.95rem;
   }
 }

@@ -1,0 +1,483 @@
+/* ==========================================
+   DETALHES DO ANIMAL
+   ========================================== */
+
+.pet-details-page {
+  padding-bottom: 3rem;
+  color: #242424;
+}
+
+.pet-details-page,
+.pet-details-page * {
+  box-sizing: border-box;
+}
+
+/* Ligação para regressar à listagem */
+
+.pet-details-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  margin-bottom: 1.25rem;
+  padding: 0.4rem 0;
+
+  color: #236852;
+
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pet-details-back:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.pet-details-back span {
+  font-size: 1.3rem;
+}
+
+/* ==========================================
+   CARTÃO PRINCIPAL
+   ========================================== */
+
+.pet-details-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  overflow: hidden;
+
+  background: #fff;
+  border: 1px solid #e1e5e2;
+  border-radius: 20px;
+
+  box-shadow: 0 4px 16px rgba(28, 54, 43, 0.06);
+}
+
+/* Fotografia */
+
+.pet-details-photo {
+  position: relative;
+
+  width: 100%;
+  aspect-ratio: 4 / 3;
+
+  overflow: hidden;
+
+  background: #edf2ef;
+}
+
+.pet-details-photo img {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+  object-position: center 30%;
+}
+
+.pet-details-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  height: 100%;
+
+  padding: 1rem;
+
+  color: #52615b;
+  text-align: center;
+}
+
+/* ==========================================
+   INFORMAÇÃO PRINCIPAL
+   ========================================== */
+
+.pet-details-content {
+  min-width: 0;
+  padding: 1.25rem;
+}
+
+.pet-details-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.pet-details-heading h1 {
+  margin: 0 0 0.3rem;
+
+  color: #20362e;
+  font-size: clamp(1.9rem, 4vw, 2.7rem);
+  line-height: 1.2;
+}
+
+.pet-details-breed {
+  margin: 0;
+
+  color: #52615b;
+  font-size: 1.05rem;
+}
+
+/* Estado do animal */
+
+.pet-details-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+
+  padding: 0.45rem 0.85rem;
+
+  background: #edf2ef;
+  color: #34483e;
+
+  border-radius: 30px;
+
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.pet-details-status::before {
+  content: "";
+
+  width: 8px;
+  height: 8px;
+
+  background: currentColor;
+  border-radius: 50%;
+}
+
+.pet-details-status.status-available {
+  background: #dff3e5;
+  color: #17613b;
+}
+
+.pet-details-status.status-unavailable {
+  background: #fff0d6;
+  color: #855000;
+}
+
+.pet-details-status.status-adopted {
+  background: #e5efff;
+  color: #214f91;
+}
+
+/* ==========================================
+   ESPÉCIE, IDADE E PORTE
+   ========================================== */
+
+.pet-details-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  gap: 0.5rem;
+
+  margin: 0 0 1.5rem;
+}
+
+.pet-details-facts > div {
+  min-width: 0;
+
+  padding: 0.85rem 0.4rem;
+
+  background: #edf5f0;
+  border-radius: 12px;
+
+  text-align: center;
+}
+
+.pet-details-facts dt {
+  margin-bottom: 0.3rem;
+
+  color: #52615b;
+  font-size: 0.8rem;
+}
+
+.pet-details-facts dd {
+  margin: 0;
+
+  color: #205849;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+/* ==========================================
+   DESCRIÇÃO DO ANIMAL
+   ========================================== */
+
+.pet-details-about h2 {
+  margin: 0 0 0.75rem;
+
+  color: #20362e;
+  font-size: 1.3rem;
+}
+
+.pet-details-about p {
+  margin: 0;
+
+  color: #46594f;
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+/* Características da personalidade */
+
+.pet-personality {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  margin: 1.25rem 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.pet-personality li {
+  padding: 0.45rem 0.8rem;
+
+  background: #f5f1eb;
+  border: 1px solid #e7ded2;
+  border-radius: 30px;
+
+  color: #66503a;
+
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* ==========================================
+   BOTÕES
+   ========================================== */
+
+.pet-details-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+
+  margin-top: 1.5rem;
+}
+
+.pet-details-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 48px;
+
+  text-align: center;
+  text-decoration: none;
+}
+
+.pet-details-actions button:disabled {
+  background: #dce4df;
+  border-color: #dce4df;
+  color: #52615b;
+
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.pet-details-note {
+  margin: 1rem 0 0;
+
+  color: #52615b;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+/* ==========================================
+   INFORMAÇÃO COMPLEMENTAR MOBILE
+   ========================================== */
+
+.pet-extra-desktop {
+  display: none;
+}
+
+.pet-extra-mobile {
+  display: grid;
+  gap: 0.75rem;
+
+  margin-top: 1.25rem;
+}
+
+.pet-extra-mobile details {
+  padding: 1rem 1.25rem;
+
+  background: #fff;
+  border: 1px solid #e1e5e2;
+  border-radius: 14px;
+}
+
+.pet-extra-mobile summary {
+  padding: 0.35rem 0;
+
+  color: #236852;
+  font-size: 1rem;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.pet-extra-mobile p {
+  margin: 0.75rem 0 0;
+
+  color: #46594f;
+  line-height: 1.7;
+}
+
+/* ==========================================
+   CARREGAMENTO E ERROS
+   ========================================== */
+
+.pet-details-message {
+  max-width: 650px;
+
+  margin: 2rem auto;
+  padding: 2rem 1.5rem;
+
+  background: #fff;
+  border: 1px solid #e1e5e2;
+  border-radius: 18px;
+
+  text-align: center;
+}
+
+.pet-details-message h1 {
+  margin: 0 0 1rem;
+
+  color: #20362e;
+  font-size: 1.6rem;
+}
+
+.pet-details-message p {
+  color: #52615b;
+  line-height: 1.6;
+}
+
+.pet-details-message .pet-details-actions {
+  justify-content: center;
+}
+
+/* ==========================================
+   ACESSIBILIDADE
+   ========================================== */
+
+.pet-details-back:focus-visible,
+.pet-extra-mobile summary:focus-visible,
+.pet-details-actions .btn:focus-visible {
+  outline: 3px solid #b45309;
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+/* ==========================================
+   TABLET E DESKTOP
+   ========================================== */
+
+@media (min-width: 768px) {
+  .pet-details-main {
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(0, 1.15fr);
+  }
+
+  .pet-details-photo {
+    aspect-ratio: auto;
+    min-height: 440px;
+  }
+
+  .pet-details-photo img {
+    position: absolute;
+    inset: 0;
+  }
+
+  .pet-details-content {
+    padding: 2rem;
+  }
+
+  .pet-details-facts {
+    gap: 0.75rem;
+  }
+
+  .pet-details-facts > div {
+    padding: 1rem 0.6rem;
+  }
+
+  .pet-details-facts dt {
+    font-size: 0.85rem;
+  }
+
+  .pet-details-facts dd {
+    font-size: 1rem;
+  }
+
+  .pet-details-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .pet-details-actions .btn {
+    width: auto;
+  }
+
+  /* Informação complementar em dois cartões */
+
+  .pet-extra-desktop {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 1.5rem;
+
+    margin-top: 1.5rem;
+  }
+
+  .pet-extra-mobile {
+    display: none;
+  }
+
+  .pet-extra-card {
+    padding: 1.5rem;
+
+    background: #fff;
+    border: 1px solid #e1e5e2;
+    border-radius: 18px;
+
+    box-shadow: 0 3px 12px rgba(28, 54, 43, 0.05);
+  }
+
+  .pet-extra-card h2 {
+    margin: 0 0 0.75rem;
+
+    color: #205849;
+    font-size: 1.2rem;
+  }
+
+  .pet-extra-card p {
+    margin: 0;
+
+    color: #46594f;
+    line-height: 1.75;
+  }
+}
+
+@media (min-width: 1050px) {
+  .pet-details-facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .pet-details-content {
+    padding: 2.5rem;
+  }
+
+  .pet-extra-card {
+    padding: 2rem;
+  }
+}

@@ -1,27 +1,28 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+
+import {
+  Link,
+  useLocation,
+} from 'react-router-dom';
 
 import {
   obterImagemAnimal,
   obterTituloAnimal,
-  formatarIdade,
-  traduzirEspecie,
-  traduzirPorte,
+  obterSexoAnimal,
+  traduzirRaca,
   estadosAnimais,
 } from '../utils/animalUtils';
 
 function AnimalCard({ animal }) {
   const [erroImagem, setErroImagem] = useState(false);
 
-  const titulo = obterTituloAnimal(animal);
+  const location = useLocation();
+
+  const nome = obterTituloAnimal(animal);
+
+  const raca = traduzirRaca(animal.breed);
 
   const imagem = obterImagemAnimal(animal);
-
-  const especie = traduzirEspecie(animal.species);
-
-  const porte = traduzirPorte(animal.size);
-
-  const idade = formatarIdade(animal.age);
 
   const estado =
     estadosAnimais[animal.status] ??
@@ -36,7 +37,7 @@ function AnimalCard({ animal }) {
         {imagem && !erroImagem ? (
           <img
             src={imagem}
-            alt={`Imagem ilustrativa de ${titulo}`}
+            alt={`Imagem ilustrativa de ${nome}, ${raca}`}
             loading="lazy"
             onError={() => setErroImagem(true)}
           />
@@ -54,26 +55,26 @@ function AnimalCard({ animal }) {
 
       </div>
 
-      {/* Características do animal */}
+      {/* Identificação do animal */}
       <div className="pet-card-content">
 
-        <h2>{titulo}</h2>
+        <h2>{nome}</h2>
 
-        <p className="pet-card-info">
-          {especie} · {idade}
-        </p>
-
-        <p className="pet-card-size">
-          Porte {porte.toLowerCase()}
+        <p className="pet-card-breed">
+          {raca} · {obterSexoAnimal(animal)}
         </p>
 
         <Link
           to={`/animals/${animal.id}`}
+          state={{ pesquisa: location.search }}
           className="btn btn-solid pet-card-button"
-          aria-label={`Ver detalhes de ${titulo}`}
+          aria-label={`Ver detalhes de ${nome}, ${raca}`}
         >
           Ver detalhes
-          <span aria-hidden="true">→</span>
+
+          <span aria-hidden="true">
+            →
+          </span>
         </Link>
 
       </div>

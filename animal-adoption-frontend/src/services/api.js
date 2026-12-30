@@ -174,16 +174,56 @@ async function pedidoApi(endpoint, options = {}, operacao = '') {
   return data;
 }
 
-export async function getAnimals() {
-  const response = await fetch(`${API_URL}/animals`);
+// Consulta animais disponíveis com filtros e paginação
+export async function getAnimals(
+  filtros = {},
+  pagina = 1
+) {
+  const parametros = new URLSearchParams();
 
-  if (!response.ok) {
-    throw new Error('Erro ao obter animais');
+  // Filtrar por espécie
+  if (filtros.species) {
+    parametros.set('species', filtros.species);
   }
 
-  const data = await response.json();
+  // Filtrar por porte
+  if (filtros.size) {
+    parametros.set('size', filtros.size);
+  }
 
-  return data;
+  // Filtrar por idade exata
+  if (
+    filtros.age !== '' &&
+    filtros.age != null
+  ) {
+    parametros.set('age', String(filtros.age));
+  }
+
+  // Página atual
+  parametros.set('page', String(pagina));
+
+  const resposta = await pedidoApi(
+    `/animals?${parametros.toString()}`,
+    {
+      method: 'GET',
+    },
+    'animals'
+  );
+
+  // Verificar o formato da resposta
+  if (
+    !Array.isArray(resposta?.data) ||
+    !resposta.meta ||
+    !Number.isInteger(resposta.meta.total) ||
+    !Number.isInteger(resposta.meta.current_page) ||
+    !Number.isInteger(resposta.meta.last_page)
+  ) {
+    throw new ApiError(
+      'Não foi possível interpretar a lista de animais.'
+    );
+  }
+
+  return resposta;
 }
 
 // Consulta os detalhes de um animal disponível

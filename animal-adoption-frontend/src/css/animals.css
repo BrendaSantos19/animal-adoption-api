@@ -1,0 +1,541 @@
+/* ==========================================
+   ANIMAIS PARA ADOÇÃO
+   ========================================== */
+
+.pets-page {
+  padding-bottom: 3rem;
+  color: #242424;
+}
+
+.pets-page,
+.pets-page * {
+  box-sizing: border-box;
+}
+
+/* Cabeçalho */
+
+.pets-heading {
+  margin-bottom: 1.5rem;
+}
+
+.pets-heading h1 {
+  margin: 0 0 0.5rem;
+
+  font-size: clamp(1.7rem, 4vw, 2.5rem);
+  line-height: 1.2;
+}
+
+.pets-heading p {
+  display: none;
+
+  margin: 0;
+
+  color: #52615b;
+  line-height: 1.6;
+}
+
+/* ==========================================
+   FILTROS
+   ========================================== */
+
+.pet-filters {
+  margin-bottom: 1.5rem;
+}
+
+/* Botão de filtros mobile */
+
+.pet-filters-toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  width: 100%;
+  min-height: 48px;
+
+  padding: 0.8rem 1rem;
+
+  background: #e7f3ed;
+  color: #205849;
+
+  border: 1px solid #c5ded1;
+  border-radius: 12px;
+
+  font: inherit;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.pet-filters-toggle span:last-child {
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+/* Painel de filtros */
+
+.pet-filters-form {
+  display: none;
+
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+
+  padding: 1.25rem;
+  margin-top: 0.75rem;
+
+  background: #fff;
+  border: 1px solid #e1e5e2;
+  border-radius: 16px;
+
+  box-shadow: 0 3px 12px rgba(28, 54, 43, 0.05);
+}
+
+.pet-filters-form.is-open {
+  display: grid;
+}
+
+.pet-filter-field {
+  display: grid;
+  gap: 0.45rem;
+
+  min-width: 0;
+}
+
+.pet-filter-field label {
+  color: #263a32;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.pet-filter-field select,
+.pet-filter-field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+
+  padding: 0.7rem 0.8rem;
+
+  background: #fff;
+  color: #242424;
+
+  border: 1px solid #bdcbc3;
+  border-radius: 10px;
+
+  font: inherit;
+  font-size: 1rem;
+}
+
+.pet-filter-field select:focus,
+.pet-filter-field input:focus {
+  outline: 2px solid #287c66;
+  outline-offset: 2px;
+}
+
+.pet-filter-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.pet-filter-actions .btn {
+  flex: 1;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 46px;
+}
+
+/* ==========================================
+   RESULTADOS
+   ========================================== */
+
+.pets-results-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex-wrap: wrap;
+  gap: 0.75rem;
+
+  margin-bottom: 1.25rem;
+}
+
+.pets-results-count {
+  margin: 0;
+
+  color: #52615b;
+  font-size: 0.95rem;
+}
+
+.pets-results-count strong {
+  color: #205849;
+  font-size: 1.1rem;
+}
+
+.pets-clear-link {
+  padding: 0.35rem 0;
+
+  background: transparent;
+  color: #236852;
+
+  border: 0;
+
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+
+  cursor: pointer;
+}
+
+/* ==========================================
+   GRELHA DOS ANIMAIS
+   ========================================== */
+
+.pets-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  gap: 1.25rem;
+}
+
+/* Cartão */
+
+.pet-card {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+
+  overflow: hidden;
+
+  background: #fff;
+  border: 1px solid #e1e5e2;
+  border-radius: 18px;
+
+  box-shadow: 0 3px 12px rgba(28, 54, 43, 0.06);
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+/* Fotografia */
+
+.pet-card-photo {
+  position: relative;
+
+  width: 100%;
+  aspect-ratio: 4 / 3;
+
+  overflow: hidden;
+
+  background: #edf2ef;
+}
+
+.pet-card-photo img {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+  object-position: center 30%;
+
+  transition: transform 0.3s ease;
+}
+
+.pet-card-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  height: 100%;
+
+  color: #52615b;
+  text-align: center;
+}
+
+/* Estado do animal */
+
+.pet-status {
+  position: absolute;
+
+  top: 0.85rem;
+  left: 0.85rem;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+
+  padding: 0.4rem 0.8rem;
+
+  background: #fff;
+  color: #205849;
+
+  border-radius: 30px;
+
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.pet-status::before {
+  content: "";
+
+  width: 8px;
+  height: 8px;
+
+  background: currentColor;
+  border-radius: 50%;
+}
+
+.pet-status-available {
+  color: #17613b;
+}
+
+.pet-status-unavailable {
+  color: #855000;
+}
+
+.pet-status-adopted {
+  color: #214f91;
+}
+
+/* Informação do cartão */
+
+.pet-card-content {
+  display: flex;
+  flex-direction: column;
+
+  flex: 1;
+
+  padding: 1.25rem;
+}
+
+.pet-card-content h2 {
+  margin: 0 0 0.5rem;
+
+  color: #20362e;
+  font-size: 1.35rem;
+  line-height: 1.3;
+}
+
+.pet-card-info,
+.pet-card-size {
+  margin: 0 0 0.4rem;
+
+  color: #52615b;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+/* Ocultar informação secundária no mobile */
+
+.pet-card-size {
+  display: none;
+}
+
+.pet-card-button {
+  display: inline-flex;
+  justify-content: space-between;
+  align-items: center;
+
+  gap: 1rem;
+
+  width: 100%;
+  min-height: 46px;
+
+  margin-top: auto;
+
+  text-decoration: none;
+}
+
+.pet-card-content p:last-of-type {
+  margin-bottom: 1.25rem;
+}
+
+.pet-card-info {
+  padding-bottom: 0.75rem;
+}
+
+.pet-card-button span {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+/* Efeitos para dispositivos com rato */
+
+@media (hover: hover) {
+  .pet-card:hover {
+    transform: translateY(-4px);
+
+    box-shadow: 0 8px 20px rgba(28, 54, 43, 0.12);
+  }
+
+  .pet-card:hover .pet-card-photo img {
+    transform: scale(1.04);
+  }
+}
+
+/* ==========================================
+   ESTADOS DE CARREGAMENTO, ERRO E LISTA VAZIA
+   ========================================== */
+
+.pets-message {
+  padding: 2.5rem 1.25rem;
+
+  background: #fff;
+  border: 1px solid #e1e5e2;
+  border-radius: 16px;
+
+  text-align: center;
+}
+
+.pets-message h2 {
+  margin: 0 0 0.75rem;
+
+  color: #20362e;
+  font-size: 1.4rem;
+}
+
+.pets-message p {
+  margin: 0 0 1rem;
+
+  color: #52615b;
+  line-height: 1.6;
+}
+
+.pets-message p[role="alert"] {
+  color: #922626;
+}
+
+/* ==========================================
+   PAGINAÇÃO
+   ========================================== */
+
+.pets-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 1rem;
+
+  margin-top: 2rem;
+}
+
+.pets-pagination span {
+  color: #34483e;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.pets-pagination button:disabled {
+  background: #e4e9e6;
+  border-color: #e4e9e6;
+  color: #52615b;
+
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+/* ==========================================
+   ACESSIBILIDADE
+   ========================================== */
+
+.pet-filters-toggle:focus-visible,
+.pets-clear-link:focus-visible,
+.pet-card-button:focus-visible,
+.pets-pagination button:focus-visible {
+  outline: 3px solid #b45309;
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pet-card,
+  .pet-card-photo img {
+    transition: none;
+  }
+
+  .pet-card:hover,
+  .pet-card:hover .pet-card-photo img {
+    transform: none;
+  }
+}
+
+/* ==========================================
+   TABLET
+   ========================================== */
+
+@media (min-width: 560px) {
+  .pets-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ==========================================
+   DESKTOP
+   ========================================== */
+
+@media (min-width: 768px) {
+  .pets-heading p {
+    display: block;
+  }
+
+  .pet-filters-toggle {
+    display: none;
+  }
+
+  .pet-filters-form {
+    display: grid;
+
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    margin-top: 0;
+    padding: 1.5rem;
+  }
+
+  .pet-filter-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+
+  .pet-filter-actions .btn {
+    flex: none;
+  }
+
+  .pet-card-size {
+    display: block;
+  }
+
+  .pet-card-info {
+    padding-bottom: 0;
+  }
+}
+
+@media (min-width: 960px) {
+  .pets-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+}
+
+@media (min-width: 1050px) {
+  .pet-filters-form {
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(0, 1fr)
+      minmax(0, 1fr)
+      auto;
+
+    align-items: end;
+  }
+
+  .pet-filter-actions {
+    grid-column: auto;
+  }
+}

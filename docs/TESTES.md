@@ -17,8 +17,9 @@ de adoção.
 | Componente | Configuração |
 |---|---|
 | Front-end | React, Vite, HTML, CSS e JavaScript |
-| Execução do front-end | Pré-visualização da versão de produção |
-| Endereço de teste | http://localhost:4173 |
+| Execução do front-end | Pré-visualização local e publicação no Netlify |
+| Endereço de teste local | http://localhost:4173 |
+| Endereço público | https://novo-lar-adocao.netlify.app/ |
 | Backend | Laravel 13.9.0 |
 | PHP | 8.5 |
 | Alojamento da API | Alwaysdata |
@@ -343,7 +344,8 @@ e as validações ainda necessárias.
 - Integrar os perfis individuais dos animais na API.
 - Rever a qualidade e correspondência das fotografias ilustrativas.
 - Rever os avisos identificados pelo lint.
-- Validar as novas páginas React com a API online e no Netlify.
+- Concluir a validação da versão publicada em dispositivos móveis.
+- Confirmar a publicação automática após um novo push para a branch main.
 
 ## Acompanhamento dos testes adicionais
 
@@ -370,7 +372,7 @@ no Alwaysdata.
 | T38 | Aprovação e rejeição de candidaturas pelo staff | Pendente |
 | T39 | Encerramento das candidaturas concorrentes após adoção | Pendente |
 | T40 | Prevenção de múltiplas aprovações para o mesmo animal | Pendente |
-| T41 | Validação da versão mais recente publicada no Netlify | Pendente |
+| T41 | Validação da versão mais recente publicada no Netlify | Aprovado |
 | T42 | Validação final da navegação por teclado | Pendente |
 | T43 | Avaliação de acessibilidade através do Lighthouse | Pendente |
 | T44 | Validação da responsividade em diferentes dispositivos | Pendente |
@@ -482,8 +484,9 @@ Alwaysdata.
 | Persistência da candidatura após F5 | Aprovado |
 | Terminação da sessão | Aprovado |
 
-A validação da aplicação publicada no Netlify permanece
-pendente.
+A consulta das candidaturas foi validada na versão publicada
+no Netlify, com autenticação através da API do Alwaysdata
+e manutenção da sessão após a atualização da página.
 
 ## Testes funcionais da listagem e detalhes dos animais
 
@@ -564,8 +567,9 @@ permanece pendente de validação na interface.
 Os perfis individuais são demonstrativos e complementam os
 dados recebidos da API.
 
-A validação final das novas páginas de animais com a API
-online e no Netlify permanece pendente.
+Foi confirmada a publicação da versão atualizada das páginas
+de animais no Netlify e a comunicação com a API online.
+A validação visual final em dispositivos móveis permanece pendente.
 
 ## Testes de integração com a API online
 
@@ -585,7 +589,8 @@ Os testes foram realizados após a atualização da API no
 Alwaysdata, utilizando a versão de produção do front-end
 executada localmente.
 
-A validação da publicação no Netlify será realizada separadamente.
+Os resultados da validação da versão publicada no Netlify
+encontram-se registados no teste TI08.
 
 ### TI01 — Listagem e detalhes dos animais
 
@@ -761,22 +766,73 @@ Estado geral — Aprovado com ressalvas.
 
 ### TI08 — Integração com o Netlify
 
-- Verificação da versão publicada.
-- Comunicação com a API do Alwaysdata.
-- Navegação direta entre rotas React.
-- Atualização das páginas sem erros de encaminhamento.
-- Autenticação e consulta de candidaturas.
-- Validação em dispositivos móveis.
+**Data:** 31/12/2026
 
-Estado geral — Pendente.
+**Ambiente:** versão de produção publicada no Netlify.
+
+- Front-end: https://novo-lar-adocao.netlify.app/
+- API: https://novolar-api.alwaysdata.net/api
+
+**Objetivo**
+
+Verificar a publicação da aplicação React e a comunicação
+com a API Laravel alojada no Alwaysdata.
+
+**Procedimento**
+
+1. Aceder à aplicação através de uma janela anónima.
+2. Confirmar o carregamento da versão atualizada.
+3. Verificar os endereços utilizados nos pedidos à API.
+4. Consultar os animais disponíveis.
+5. Iniciar sessão com uma conta de teste.
+6. Consultar o perfil do utilizador.
+7. Atualizar a página através do F5.
+8. Consultar as candidaturas existentes.
+
+**Resultados**
+
+| Verificação | Resultado | Estado |
+|---|---|---|
+| Acesso público sem autenticação | HTTP 200 | Aprovado |
+| Publicação da versão React atualizada | Confirmada | Aprovado |
+| Acesso direto às rotas React | HTTP 200 | Aprovado |
+| Acesso às páginas HTML | HTTP 200 | Aprovado |
+| Comunicação com a API do Alwaysdata | Funcional | Aprovado |
+| GET /api/animals | HTTP 200 | Aprovado |
+| GET /api/animals/5 | HTTP 200 | Aprovado |
+| POST /api/login | HTTP 200 | Aprovado |
+| GET /api/me | HTTP 200 | Aprovado |
+| GET /api/my-applications | HTTP 200 | Aprovado |
+| Persistência da sessão após F5 | Sessão mantida | Aprovado |
+| Apresentação das candidaturas | Dados apresentados corretamente | Aprovado |
+| Acesso à API privada sem autenticação | HTTP 401 | Aprovado |
+| Comunicação entre domínios (CORS) | Permitida | Aprovado |
+
+**Observações**
+
+A publicação anterior utilizava uma versão desatualizada
+do front-end com referência à API local.
+
+Foi criada uma nova publicação associada ao repositório GitHub,
+utilizando a pasta animal-adoption-frontend e a versão
+de produção gerada pelo Vite.
+
+A integração funcional com a API online foi confirmada.
+
+**Validações complementares pendentes**
+
+- Confirmar a publicação automática após um novo push.
+- Concluir os testes em dispositivos móveis na versão publicada.
+
+**Estado geral:** Aprovado com ressalvas.
 
 ### Resumo dos testes de integração
 
 | Estado | Quantidade |
 |---|---:|
 | Aprovados funcionalmente | 4 |
-| Aprovados com ressalvas | 3 |
-| Pendentes | 1 |
+| Aprovados com ressalvas | 4 |
+| Pendentes | 0 |
 | Total | 8 |
 
 Os problemas encontrados permanecem registados para correção

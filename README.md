@@ -25,7 +25,7 @@ do repositório são responsabilidades partilhadas.
 
 | Recurso | Ligação |
 |---|---|
-| Aplicação web | Netlify — ligação pública a confirmar |
+| Aplicação web | [Novo Lar — Netlify](https://novo-lar-adocao.netlify.app/) |
 | Repositório | [GitHub](https://github.com/BrendaSantos19/animal-adoption-api) |
 | API REST | [Alwaysdata](https://novolar-api.alwaysdata.net/api/animals) |
 | Estado do servidor | [Laravel Health Check](https://novolar-api.alwaysdata.net/up) |
@@ -292,7 +292,12 @@ Foram realizados testes de integração com a API online através
 da pré-visualização da versão de produção do front-end, incluindo
 autenticação, consulta de animais, candidaturas e permissões de acesso.
 
-A validação da versão publicada no Netlify permanece pendente.
+A aplicação encontra-se publicada no Netlify e ligada ao repositório
+GitHub para publicação contínua a partir da branch `main`.
+
+Foi validada a comunicação da versão publicada com a API do Alwaysdata,
+incluindo a consulta de animais, autenticação, persistência da sessão
+e acesso às candidaturas do utilizador.
 
 Os resultados detalhados estão disponíveis em
 [TESTES.md](docs/TESTES.md).

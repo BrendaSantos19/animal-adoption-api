@@ -215,3 +215,275 @@
   font-size: 0.95rem;
   text-align: center;
 }
+
+/* ==========================================
+   PRÉ-AVALIAÇÃO NO PERFIL DO ADOTANTE
+   ========================================== */
+
+.profile-quiz {
+  margin-top: 1.75rem;
+}
+
+.profile-quiz h2 {
+  margin: 0 0 1rem;
+
+  font-size: 1.2rem;
+  line-height: 1.4;
+
+  color: var(--text-main);
+}
+
+/* Cartão do resultado */
+
+.profile-quiz-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+
+  padding: 1rem;
+
+  border: 1px solid;
+  border-radius: 16px;
+
+  overflow-wrap: anywhere;
+}
+
+.profile-quiz-card p {
+  margin: 0;
+
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+/* Cabeçalho do resultado */
+
+.profile-quiz-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.profile-quiz-heading h3 {
+  margin: 0;
+
+  font-size: 1.05rem;
+  line-height: 1.4;
+
+  color: inherit;
+}
+
+/* Indicador visual do estado */
+
+.profile-quiz-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 32px;
+  height: 32px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  font-size: 1.1rem;
+  font-weight: 700;
+
+  color: white;
+}
+
+/* Estado aprovado */
+
+.profile-quiz-valid {
+  background-color: #e8f5ee;
+  border-color: #b7dfca;
+  color: #15583f;
+}
+
+.profile-quiz-valid .profile-quiz-icon {
+  background-color: #24765c;
+}
+
+/* Estado por realizar */
+
+.profile-quiz-pending {
+  background-color: #edf4ff;
+  border-color: #c4d9f5;
+  color: #204c80;
+}
+
+.profile-quiz-pending .profile-quiz-icon {
+  background-color: #315f9d;
+}
+
+/* Estado reprovado */
+
+.profile-quiz-failed {
+  background-color: #fff0ed;
+  border-color: #efc3bb;
+  color: #872e25;
+}
+
+.profile-quiz-failed .profile-quiz-icon {
+  background-color: #a63c30;
+}
+
+/* Estado expirado ou nova tentativa disponível */
+
+.profile-quiz-warning {
+  background-color: #fff6e5;
+  border-color: #ebd3a6;
+  color: #764909;
+}
+
+.profile-quiz-warning .profile-quiz-icon {
+  background-color: #946010;
+}
+
+/* Descrição */
+
+.profile-quiz-description {
+  color: var(--text-main);
+}
+
+/* Data da próxima tentativa */
+
+.profile-quiz-retry {
+  width: 100%;
+
+  padding: 0.85rem;
+
+  background-color: rgb(255 255 255 / 65%);
+  border-radius: 10px;
+}
+
+/* Informação detalhada */
+
+.profile-quiz-info {
+  display: grid;
+  gap: 0.7rem;
+
+  width: 100%;
+
+  margin: 0;
+
+  font-size: 0.9rem;
+}
+
+.profile-quiz-info > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+
+  padding-bottom: 0.6rem;
+
+  border-bottom: 1px solid rgb(0 0 0 / 10%);
+}
+
+.profile-quiz-info > div:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.profile-quiz-info dt {
+  font-weight: 500;
+}
+
+.profile-quiz-info dd {
+  margin: 0;
+
+  font-weight: 700;
+  text-align: right;
+}
+
+/* Apresentação mobile */
+
+.profile-quiz-desktop {
+  display: none;
+}
+
+.profile-quiz-mobile {
+  display: block;
+  width: 100%;
+}
+
+.profile-quiz-mobile summary {
+  cursor: pointer;
+
+  font-size: 0.9rem;
+  font-weight: 600;
+
+  line-height: 1.5;
+}
+
+.profile-quiz-mobile[open] summary {
+  margin-bottom: 1rem;
+}
+
+/* Botões do cartão */
+
+.profile-quiz-card .btn {
+  width: 100%;
+  min-height: 44px;
+
+  text-align: center;
+  white-space: normal;
+
+  background-color: white;
+}
+
+/* Acessibilidade por teclado */
+
+.profile-quiz-mobile summary:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* TABLET E DESKTOP */
+
+@media (min-width: 768px) {
+  .profile-quiz {
+    margin-top: 2rem;
+  }
+
+  .profile-quiz h2 {
+    font-size: 1.35rem;
+  }
+
+  .profile-quiz-card {
+    padding: 1.4rem;
+    gap: 1.15rem;
+  }
+
+  .profile-quiz-heading h3 {
+    font-size: 1.15rem;
+  }
+
+  .profile-quiz-icon {
+    width: 38px;
+    height: 38px;
+
+    font-size: 1.25rem;
+  }
+
+  .profile-quiz-card p {
+    font-size: 1rem;
+  }
+
+  .profile-quiz-desktop {
+    display: block;
+    width: 100%;
+  }
+
+  .profile-quiz-mobile {
+    display: none;
+  }
+
+  .profile-quiz-card .btn {
+    width: auto;
+  }
+}

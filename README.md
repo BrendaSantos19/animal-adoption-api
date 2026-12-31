@@ -54,6 +54,11 @@ do repositório são responsabilidades partilhadas.
 - Limite de três candidaturas ativas por adotante.
 - Prevenção de candidaturas duplicadas e validação antecipada do limite.
 - Consulta do histórico de candidaturas.
+- Consulta do estado da pré-avaliação no perfil.
+- Apresentação da pontuação, validade e próxima tentativa do quiz.
+- Validação da aptidão antes da submissão de candidaturas.
+- Perfil responsivo com informação organizada em colunas no desktop
+  e detalhes expansíveis no mobile.
 
 ### Área de funcionários
 
@@ -152,6 +157,15 @@ animal-adoption-api/
   e media queries para adaptar a apresentação a diferentes ecrãs.
 - **Publicação:** separação do alojamento do front-end e da API,
   permitindo executar a aplicação sem um servidor Laravel local.
+- **Pré-avaliação:** o Laravel calcula a pontuação, associa o
+  resultado à conta do adotante e valida a aptidão antes da
+  criação de candidaturas. A aprovação exige pelo menos quatro
+  respostas favoráveis em cinco, tem validade de 180 dias e uma
+  reprovação implica um período de espera de 30 dias.
+- **Organização das páginas:** foram removidas as implementações
+  HTML duplicadas das funcionalidades migradas para React.
+  Mantiveram-se as páginas estáticas de apresentação, processo
+  de adoção e pré-avaliação.
 
 ## Instalação e execução
 
@@ -282,7 +296,14 @@ através do PHPUnit e do Laravel, utilizando SQLite em memória.
 | Candidaturas | 8 | 50 |
 | Visibilidade e permissões dos animais | 6 | 33 |
 | Autenticação e respostas da API | 2 | 20 |
-| **Total** | **16** | **103** |
+| Quiz de pré-avaliação | 5 | 47 |
+| **Total desenvolvido para o projeto** | **21** | **150** |
+
+A execução completa inclui ainda dois testes de exemplo do Laravel,
+totalizando 23 testes aprovados e 152 verificações.
+
+Os testes foram executados localmente em 31/12/2026, utilizando
+uma base de dados SQLite em memória.
 
 A API publicada no Alwaysdata inclui a prevenção de candidaturas
 duplicadas, a consulta dos animais associados às candidaturas e
@@ -299,18 +320,28 @@ Foi validada a comunicação da versão publicada com a API do Alwaysdata,
 incluindo a consulta de animais, autenticação, persistência da sessão
 e acesso às candidaturas do utilizador.
 
+A nova implementação da persistência da pré-avaliação, a sua
+integração no formulário de candidatura e o perfil atualizado
+foram desenvolvidos e testados localmente. A publicação destas
+alterações e a integração final do formulário HTML do quiz
+encontram-se pendentes.
+
 Os resultados detalhados estão disponíveis em
 [TESTES.md](docs/TESTES.md).
 
 ### Principais funcionalidades em desenvolvimento
 
-- Persistência e validação da aptidão do quiz na API.
+- Integração do formulário HTML do quiz com o serviço da API.
+- Restrição da submissão do quiz a adotantes autenticados.
+- Publicação e validação das novas funcionalidades em produção.
 - Cancelamento de candidaturas e armazenamento da motivação.
 - Validação da paginação com várias páginas de resultados.
 - Gestão dos perfis individuais dos animais através da API.
 - Edição do perfil e eliminação da conta.
 - Interface de gestão de animais e candidaturas pelo staff.
+- Adaptação da navegação ao tipo de utilizador autenticado.
 - Revisão das regras de aprovação das candidaturas.
+- Avaliação final de acessibilidade e responsividade.
 
 ## Documentação complementar
 

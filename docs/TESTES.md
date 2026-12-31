@@ -121,6 +121,30 @@ de exceções, os dois testes foram aprovados.
 
 Resultado de dois testes aprovados e vinte verificações.
 
+### Testes da pré-avaliação
+
+Ficheiro [QuizTest.php](../tests/Feature/QuizTest.php)
+
+| ID | Cenário | Resultado |
+|---|---|---|
+| AT17 | Impedir a submissão do quiz por visitantes e funcionários | Aprovado |
+| AT18 | Impedir que respostas inválidas iniciem o período de espera | Aprovado |
+| AT19 | Bloquear novas tentativas durante 30 dias após reprovação, preservando a data original | Aprovado |
+| AT20 | Proteger a aprovação durante 180 dias e permitir a renovação após expiração | Aprovado |
+| AT21 | Impedir candidaturas sem aprovação válida | Aprovado |
+
+Foram utilizadas as funcionalidades `travel()` e `travelTo()`
+do Laravel para simular a passagem do tempo.
+
+Os testes verificam o comportamento imediatamente antes
+e no momento exato do fim dos períodos de espera e validade.
+
+Também foi verificado que a API calcula a pontuação diretamente
+a partir das respostas e ignora valores de aprovação enviados
+manualmente pelo cliente.
+
+Resultado de cinco testes aprovados e 47 verificações.
+
 ### Execução dos testes
 
 Na raiz do repositório, com as dependências de desenvolvimento
@@ -145,10 +169,22 @@ php artisan test --filter=AnimalVisibilityTest
 php artisan test --filter=ApiAuthenticationTest
 ```
 
-**Execução conjunta dos três conjuntos de testes**
+**Testes da pré-avaliação**
 
 ```bash
-php artisan test --filter="ApplicationTest|AnimalVisibilityTest|ApiAuthenticationTest"
+php artisan test --filter=QuizTest
+```
+
+**Execução conjunta dos testes desenvolvidos para o projeto**
+
+```bash
+php artisan test --filter="ApplicationTest|AnimalVisibilityTest|ApiAuthenticationTest|QuizTest"
+```
+
+**Execução completa**
+
+```bash
+php artisan test
 ```
 
 ### Resultado global
@@ -158,13 +194,16 @@ php artisan test --filter="ApplicationTest|AnimalVisibilityTest|ApiAuthenticatio
 | ApplicationTest | 8 | 50 | Aprovado |
 | AnimalVisibilityTest | 6 | 33 | Aprovado |
 | ApiAuthenticationTest | 2 | 20 | Aprovado |
-| **Total** | **16** | **103** | **Aprovado** |
+| QuizTest | 5 | 47 | Aprovado |
+| **Total desenvolvido para o projeto** | **21** | **150** | **Aprovado** |
+| Exemplos do Laravel | 2 | 2 | Aprovado |
+| **Total executado** | **23** | **152** | **Aprovado** |
 
-Os testes foram executados com sucesso no ambiente local
-em 26/12/2026, utilizando SQLite em memória.
+Os testes foram executados em ambiente local em 31/12/2026,
+utilizando SQLite em memória.
 
-Os resultados correspondem exclusivamente aos três conjuntos
-de testes desenvolvidos para estas funcionalidades.
+A execução completa inclui dois testes de exemplo originalmente
+disponibilizados pelo Laravel.
 
 ### Validação em ambiente de produção
 
@@ -196,15 +235,15 @@ com a API online.
 | T09 | Navegação entre HTML e React | Parcial | A navegação principal foi uniformizada e o regresso à página inicial React foi corrigido e testado. A atualização dinâmica do cabeçalho HTML permanece pendente. |
 | T10 | Terminar sessão | Aprovado | HTTP 200, limpeza dos dados locais, atualização da navegação e redirecionamento. |
 | T11 | Consulta de candidaturas sem registos | Aprovado | Apresentação do estado vazio e do botão de criação. |
-| T12 | Candidatura sem quiz concluído | Aprovado no front-end | Submissão impedida pelo JavaScript. Falta validação no servidor. |
-| T13 | Realização do quiz de pré-avaliação | Aprovado no front-end | Validação de respostas, pontuação, aptidão e armazenamento local. |
+| T12 | Candidatura sem quiz concluído | Aprovado localmente | A API impede a submissão através de HTTP 422 e o formulário React desativa o botão. |
+| T13 | Realização do quiz de pré-avaliação | Parcialmente aprovado | Serviço da API validado. Integração dos eventos da interface HTML pendente. |
 | T14 | Submissão de candidatura | Parcial | HTTP 201 e criação do registo. A análise do backend identificou dados adicionais do formulário que não são guardados. |
 | T15 | Consulta das candidaturas submetidas | Aprovado após correção local | A consulta passou a incluir os dados dos animais associados. A interface apresenta raça, espécie, idade e porte. |
 | T16 | Candidatura a animais indisponíveis e adotados | Aprovado nos cenários corrigidos | A API bloqueou as candidaturas com HTTP 422. Após a correção, foram apresentadas mensagens específicas e o botão foi desativado nos detalhes React. |
 | T17 | Limite de três candidaturas ativas | Aprovado | A terceira candidatura foi aceite, o botão foi ocultado e a quarta candidatura foi bloqueada com HTTP 422. Após a correção, o formulário passou a apresentar a mensagem específica do limite atingido. |
 | T18 | Candidatura duplicada ao mesmo animal | Aprovado após correção local | Inicialmente a API permitia a duplicação com HTTP 201. Após a correção, a segunda candidatura ativa ao mesmo animal é bloqueada com HTTP 409. |
 | T19 | Recuperação de candidaturas após novo login | Aprovado | As três candidaturas permaneceram associadas à conta. |
-| T20 | Recuperação da aptidão após novo login | Reprovado | O resultado do quiz foi eliminado no logout e não foi recuperado após nova autenticação. |
+| T20 | Recuperação da aptidão após novo login | Corrigido localmente | A perda da aptidão identificada inicialmente foi resolvida através da persistência na API. |
 | T21 | Acesso ao perfil sem autenticação | Aprovado | O utilizador foi encaminhado para o login sem apresentação dos dados privados. |
 | T22 | Regresso à página protegida após login | Aprovado | Após tentar aceder ao perfil sem sessão, o utilizador regressou ao perfil depois de se autenticar. |
 | T23 | Validação da sessão através da API | Aprovado | A consulta ao endpoint GET /api/me permitiu apresentar os dados do utilizador autenticado. |
@@ -239,26 +278,47 @@ como problemáticos.
 
 ## Validação do quiz de pré-avaliação
 
-Foram realizados testes adicionais ao funcionamento do quiz
-desenvolvido em JavaScript puro.
+### Implementação inicial
 
-| Cenário | Resultado |
+A versão inicial do questionário calculava a pontuação
+e guardava o resultado no armazenamento local do navegador.
+
+Os primeiros testes confirmaram a perda da aptidão após
+o encerramento da sessão e a ausência de validação no servidor.
+
+Estas limitações motivaram a implementação da persistência
+na API Laravel.
+
+### Validação da nova implementação local
+
+Data de execução — 31/12/2026.
+
+| Verificação | Resultado |
 |---|---|
-| Questionário com respostas em falta | Submissão bloqueada |
-| Pontuação inferior ao mínimo exigido | Aptidão não concedida |
-| Pontuação igual ou superior a quatro respostas corretas | Aptidão concedida |
-| Apresentação da data de validade | Verificada |
-| Armazenamento no localStorage | Verificado |
-| Reconhecimento da aptidão pelo formulário de candidatura | Verificado |
-| Manutenção do resultado após atualizar a página | Verificada |
-| Recuperação da aptidão após terminar sessão | Por implementar |
-| Validação da aptidão diretamente na API | Por implementar |
+| Identificação do adotante autenticado | Aprovado |
+| Bloqueio de pedidos à API sem autenticação | Aprovado |
+| Bloqueio de funcionários no endpoint do quiz | Aprovado |
+| Validação das cinco respostas | Aprovado |
+| Aprovação com quatro respostas favoráveis | Aprovado |
+| Reprovação com três respostas favoráveis | Aprovado |
+| Validade da aprovação durante 180 dias | Aprovado |
+| Espera de 30 dias após reprovação | Aprovado |
+| Preservação do resultado após tentativa bloqueada | Aprovado |
+| Renovação após expiração | Aprovado |
+| Recuperação da aptidão após logout e novo login | Aprovado |
+| Consulta dos resultados através de GET /api/me | Aprovado |
+| Bloqueio de candidaturas sem aptidão válida | Aprovado |
+| Validação da aptidão noutro dispositivo | Pendente |
+| Integração dos eventos do formulário HTML com a API | Pendente |
+| Bloqueio da submissão de visitantes na interface HTML | Não aprovado |
+| Validação da nova implementação em produção | Pendente |
 
-A validade do quiz é atualmente calculada para um período
-de 180 dias e armazenada no navegador.
+Os testes do serviço JavaScript foram realizados através
+da consola do navegador, utilizando contas fictícias e a API local.
 
-A associação do resultado à conta do adotante encontra-se
-prevista para uma próxima etapa de desenvolvimento.
+A interface HTML ainda utiliza o processamento anterior,
+pelo que a validação integral do fluxo através dos botões do quiz
+permanece pendente.
 
 ## Validação das regras de negócio das candidaturas
 
@@ -267,7 +327,7 @@ prevista para uma próxima etapa de desenvolvimento.
 | Exigir autenticação para consultar candidaturas | Implementada e testada |
 | Impedir a submissão de formulários incompletos | Implementada no front-end |
 | Exigir a aceitação dos termos | Implementada no front-end |
-| Exigir aptidão válida para adoção | Implementada apenas no front-end |
+| Exigir aptidão válida para adoção | Implementada no Laravel e no formulário React, com validação local |
 | Impedir candidaturas a animais indisponíveis | Implementada e testada na API |
 | Impedir candidaturas a animais adotados | Implementada e testada na API |
 | Limitar cada adotante a três candidaturas ativas | Implementada e testada |
@@ -317,8 +377,8 @@ e as validações ainda necessárias.
 | P01 | Cabeçalho das páginas HTML não acompanha dinamicamente a autenticação | Pendente |
 | P02 | Existência temporária de páginas HTML e React com funcionalidades semelhantes | Pendente |
 | P03 | Dados adicionais do formulário de candidatura não são guardados integralmente na API | Pendente |
-| P04 | Resultado do quiz armazenado apenas no navegador | Pendente |
-| P05 | Ausência de validação da aptidão diretamente no servidor | Pendente |
+| P04 | Resultado do quiz armazenado apenas no navegador | Persistência na API implementada e testada localmente. Integração da interface HTML pendente |
+| P05 | Ausência de validação da aptidão diretamente no servidor | Corrigida e testada localmente |
 | P06 | Tratamento incompleto das candidaturas concorrentes após aprovação | Pendente |
 | P07 | Ausência de cancelamento de candidaturas pelo adotante | Pendente |
 | P08 | Avisos identificados durante a análise de código com lint | A rever |
@@ -330,14 +390,16 @@ e as validações ainda necessárias.
 | P14 | Ausência de bloqueio antecipado quando o limite é atingido | Corrigido e testado localmente |
 | P15 | Cartões das candidaturas sem fotografias e com apresentação visual a melhorar | Corrigido através de ApplicationCard |
 | P16 | Adaptação do conteúdo das candidaturas a dispositivos móveis | Implementada e verificada em simulação mobile |
+| P17 | O formulário HTML permite apresentar um resultado do quiz sem autenticação | Pendente de correção na interface. O endpoint Laravel já exige autenticação de adotante |
 
 ## Melhorias previstas
 
 - Uniformizar a apresentação da sessão nas páginas estáticas.
 - Guardar os dados relevantes submetidos pelo adotante.
 - Permitir o cancelamento de candidaturas.
-- Associar o resultado e a validade do quiz à conta do utilizador.
-- Validar a aptidão para adoção diretamente na API.
+- Integrar os eventos do formulário HTML do quiz com o serviço da API.
+- Impedir a submissão do quiz na interface sem autenticação.
+- Validar a implementação da pré-avaliação no ambiente de produção.
 - Rever as regras de aprovação e encerramento das candidaturas.
 - Implementar as futuras páginas exclusivas do staff.
 - Validar a navegação entre várias páginas de resultados.
@@ -366,9 +428,9 @@ no Alwaysdata.
 | T32 | Edição dos dados pessoais | Pendente |
 | T33 | Eliminação da conta | Pendente |
 | T34 | Cancelamento de candidaturas | Pendente |
-| T35 | Recuperação da aptidão após novo login | Não aprovado — aptidão removida ao terminar sessão |
+| T35 | Recuperação da aptidão após novo login | Aprovado localmente após implementação da persistência |
 | T36 | Recuperação da aptidão noutro dispositivo | Pendente |
-| T37 | Bloqueio da candidatura com aptidão expirada através da API | Pendente |
+| T37 | Bloqueio da candidatura com aptidão expirada através da API | Aprovado localmente |
 | T38 | Aprovação e rejeição de candidaturas pelo staff | Pendente |
 | T39 | Encerramento das candidaturas concorrentes após adoção | Pendente |
 | T40 | Prevenção de múltiplas aprovações para o mesmo animal | Pendente |
@@ -414,6 +476,10 @@ no Alwaysdata.
 | T57 | Expansão dos detalhes dos cartões em mobile | Aprovado |
 | T58 | Navegação para as candidaturas através da aplicação React | Aprovado |
 | T59 | Redirecionamento da antiga página HTML de candidaturas | Aprovado |
+
+**Nota:** os testes de redirecionamento dos antigos ficheiros HTML
+correspondem à fase intermédia da migração. Estes ficheiros foram
+posteriormente removidos após a atualização das ligações internas.
 
 ### Formulário de candidatura em React
 
@@ -755,12 +821,15 @@ pendente de validação online.
 | Acesso ao registo sem sessão através da ligação direta | Aprovado |
 | Acesso ao registo sem sessão através da navegação | Aprovado |
 
-A remoção da aptidão do quiz ao terminar sessão implica
-a necessidade de repetir a pré-avaliação após novo login.
+Na versão online testada inicialmente, a remoção da aptidão
+durante o logout obrigava à repetição do questionário.
 
-A persistência da aptidão na conta do adotante e a validação
-da revogação do token através de um pedido posterior permanecem
-pendentes.
+A persistência da avaliação na conta foi posteriormente
+implementada e testada em ambiente local.
+
+A validação desta alteração em produção e a confirmação
+da revogação do token através de um pedido posterior
+permanecem pendentes.
 
 Estado geral — Aprovado com ressalvas.
 
@@ -837,6 +906,64 @@ A integração funcional com a API online foi confirmada.
 
 Os problemas encontrados permanecem registados para correção
 e posterior repetição dos respetivos testes.
+
+## Testes locais da integração da pré-avaliação e revisão do front-end
+
+Data de execução — 31/12/2026.
+
+### Serviço JavaScript do quiz
+
+| ID | Verificação | Resultado |
+|---|---|---|
+| T98 | Consulta da aptidão sem sessão através do serviço JavaScript | Aprovado |
+| T99 | Consulta de uma conta sem avaliação anterior | Aprovado |
+| T100 | Submissão de respostas válidas através do serviço | Aprovado |
+| T101 | Recuperação da aprovação após atualização da página | Aprovado |
+| T102 | Bloqueio de nova tentativa durante uma aprovação válida | Aprovado |
+| T103 | Recuperação da aptidão após logout e novo login | Aprovado |
+
+### Formulário de candidatura React
+
+| ID | Verificação | Resultado |
+|---|---|---|
+| T104 | Apresentação da aprovação e da respetiva validade | Aprovado |
+| T105 | Bloqueio da submissão quando o quiz não foi realizado | Aprovado |
+| T106 | Atualização da aptidão após regressar do separador do quiz | Aprovado |
+| T107 | Apresentação da reprovação e data da próxima tentativa | Aprovado |
+| T108 | Preservação da reprovação após novo login | Aprovado |
+
+### Perfil do utilizador
+
+| ID | Verificação | Resultado |
+|---|---|---|
+| T109 | Apresentação da aptidão válida no perfil | Aprovado |
+| T110 | Apresentação da reprovação e período de espera | Aprovado |
+| T111 | Apresentação do estado de avaliação por realizar | Aprovado |
+| T112 | Ausência da pré-avaliação no perfil do funcionário | Aprovado |
+| T113 | Expansão da informação secundária no mobile | Aprovado |
+| T114 | Organização horizontal do perfil no desktop | Aprovado |
+| T115 | Correção do contraste dos botões durante a interação | Aprovado |
+
+### Revisão da estrutura e qualidade do código
+
+| ID | Verificação | Resultado |
+|---|---|---|
+| T116 | Eliminação dos cinco ficheiros HTML obsoletos | Aprovado |
+| T117 | Pesquisa de referências internas aos ficheiros eliminados | Aprovado |
+| T118 | Consulta da pré-avaliação após simplificação do sessao.js | Aprovado |
+| T119 | Compilação de produção através do Vite | Aprovado |
+| T120 | Análise estática através de npm run lint | Sem erros, com cinco avisos |
+| T121 | Submissão do formulário HTML do quiz sem autenticação | Não aprovado |
+
+Os cinco avisos identificados pelo lint estão relacionados
+com funções e variáveis dos scripts HTML e com a organização
+das exportações do contexto de autenticação React.
+
+Não foram identificados erros de compilação.
+
+A falha T121 corresponde ao problema P17 e deverá ser
+novamente testada após a integração do formulário HTML
+com o serviço da API.
 
 ## Avaliação de acessibilidade
 

@@ -86,6 +86,29 @@ a lógica de validação da sessão.
 | animalUtils.js | Traduções, formatação da idade, identificação do animal e associação de fotografias |
 | animalProfiles.js | Perfis individuais demonstrativos associados ao identificador e à raça do animal |
 
+### QuizStatusCard
+
+Ficheiro `src/components/QuizStatusCard.jsx`.
+
+Componente responsável pela apresentação da pré-avaliação
+no perfil do adotante.
+
+Recebe os dados da API através de propriedades React e apresenta:
+
+- Estado da pré-avaliação.
+- Pontuação obtida.
+- Data de realização.
+- Data de validade da aprovação.
+- Data da próxima tentativa após reprovação.
+- Ações disponíveis de acordo com o estado do utilizador.
+- Estados de carregamento e erro.
+
+A informação detalhada permanece visível no desktop e pode
+ser expandida no mobile através dos elementos HTML nativos
+`details` e `summary`.
+
+O componente é apresentado exclusivamente aos adotantes.
+
 ## Rotas React
 
 A navegação da aplicação é gerida através do React Router,
@@ -112,7 +135,7 @@ em HTML, CSS e JavaScript puro.
 
 Foram implementadas as seguintes funcionalidades:
 
-- Redirecionamento do logótipo para a página inicial React.
+- Encaminhamento direto das páginas estáticas para as rotas React.
 - Navegação interna através do componente Link.
 - Integração com as páginas Como adotar, Quiz e Testemunhos.
 - Transmissão do identificador do animal através da rota dinâmica.
@@ -120,9 +143,13 @@ Foram implementadas as seguintes funcionalidades:
 - Redirecionamento dos antigos endereços HTML das candidaturas
   para as respetivas páginas React.
 
-Os ficheiros HTML antigos de consulta e submissão de candidaturas
-foram mantidos como redirecionamentos para preservar a
-compatibilidade com as ligações existentes.
+Após a migração das funcionalidades, foram eliminados os ficheiros
+HTML duplicados da listagem de animais, detalhes, autenticação,
+formulário de candidatura e consulta das candidaturas.
+
+A navegação interna utiliza diretamente as rotas React.
+Os antigos endereços HTML eliminados deixaram de possuir
+redirecionamentos individuais.
 
 ### Proteção das rotas
 
@@ -353,12 +380,133 @@ Foram ainda implementadas melhorias na validação dos formulários:
 - Limpeza dos dados da sessão no navegador.
 - Atualização do estado de autenticação através do AuthContext.
 - Redirecionamento para a página inicial após terminar sessão.
-- Redirecionamento dos antigos acessos à página `auth.html`
-  para as páginas de login e registo desenvolvidas em React.
 - Gestão da sessão das candidaturas através do AuthContext.
 - Proteção das páginas de consulta e submissão para adotantes.
 - Restrição do acesso ao login e registo com sessão válida.
 - Recuperação do destino anterior após autenticação.
+
+### Persistência da pré-avaliação
+
+A pré-avaliação para adoção passou a estar associada à conta
+do adotante na base de dados SQLite.
+
+Foi criada uma migration para acrescentar três campos à tabela
+`adopters`, preservando os registos existentes.
+
+| Campo | Tipo | Finalidade |
+|---|---|---|
+| `quiz_score` | Inteiro anulável | Pontuação da última avaliação |
+| `quiz_completed_at` | Data e hora anulável | Momento da realização |
+| `quiz_valid_until` | Data e hora anulável | Validade da aprovação |
+
+Os campos são atualizados explicitamente pelo controlador
+e não estão disponíveis para preenchimento em massa.
+
+A implementação guarda o resultado mais recente de cada adotante.
+
+### Regras de negócio
+
+| Regra | Valor |
+|---|---|
+| Número de perguntas | 5 |
+| Pontuação mínima | 4 |
+| Validade da aprovação | 180 dias |
+| Espera após reprovação | 30 dias |
+
+A pontuação e as datas são calculadas pelo servidor.
+
+Uma submissão com respostas inválidas não inicia o período
+de espera. Uma tentativa bloqueada não altera o resultado
+anterior nem reinicia os prazos.
+
+Durante uma aprovação válida, a repetição do questionário
+é impedida.
+
+### Modelo Adopter
+
+O modelo `app/Models/Adopter.php` centraliza as regras
+da pré-avaliação.
+
+| Método | Responsabilidade |
+|---|---|
+| `quizStatus()` | Determinar o estado da avaliação |
+| `hasValidQuiz()` | Verificar a existência de aprovação válida |
+| `quizRetryAt()` | Calcular a data da próxima tentativa após reprovação |
+| `canTakeQuiz()` | Verificar se uma nova tentativa é permitida |
+| `quizData()` | Organizar os dados devolvidos pela API |
+
+As regras são definidas através das constantes
+`QUIZ_MIN_SCORE`, `QUIZ_TOTAL_QUESTIONS`,
+`QUIZ_VALIDITY_DAYS` e `QUIZ_RETRY_DAYS`.
+
+### Estados da pré-avaliação
+
+| Estado | Significado |
+|---|---|
+| `not_completed` | Questionário ainda não realizado |
+| `failed` | Pontuação insuficiente |
+| `valid` | Aprovação dentro do prazo |
+| `expired` | Aprovação expirada |
+
+O campo `can_take_quiz` indica a possibilidade de realizar
+uma nova tentativa.
+
+O campo `retry_at` identifica o fim do período de espera,
+quando aplicável.
+
+### Comunicação com a API
+
+O controlador `app/Http/Controllers/QuizController.php`
+recebe as respostas através de `POST /api/quiz`.
+
+A rota utiliza autenticação de adotantes através do Laravel
+Sanctum.
+
+A API valida as cinco respostas, aceita apenas valores
+inteiros entre zero e um, calcula a pontuação e guarda
+o resultado na conta autenticada.
+
+O endpoint `GET /api/me` devolve os dados da pré-avaliação
+dentro do objeto `quiz` para os adotantes.
+
+Os funcionários continuam a receber o respetivo perfil
+sem informação de pré-avaliação.
+
+### Serviço JavaScript das páginas estáticas
+
+Foi desenvolvido o ficheiro `public/landing/quiz-api.js`
+para disponibilizar a comunicação entre o questionário
+HTML e a API.
+
+| Função | Finalidade |
+|---|---|
+| `obterTokenQuiz()` | Recuperar e verificar os dados da sessão |
+| `pedidoQuiz()` | Executar pedidos HTTP autenticados |
+| `consultarAptidao()` | Consultar a pré-avaliação através do perfil |
+| `submeterQuiz()` | Enviar as respostas para avaliação pelo servidor |
+
+O serviço reutiliza o endereço definido em `config.js`
+e a função `lerSessao()` existente em `sessao.js`.
+
+A integração deste serviço com os eventos do formulário
+em `quiz.js` permanece pendente.
+
+### Perfil do utilizador
+
+A página `Profile.jsx` utiliza os dados disponibilizados
+pela rota protegida e apresenta o componente `QuizStatusCard`
+aos adotantes.
+
+Os resultados são atualizados após o regresso à página
+e permitem repetir a consulta em caso de erro.
+
+No desktop, os dados pessoais e a pré-avaliação são
+apresentados em colunas.
+
+No mobile, a informação secundária pode ser expandida.
+
+O perfil dos funcionários mantém uma apresentação própria,
+sem a secção da pré-avaliação.
 
 ## Listagem e detalhes dos animais
 
@@ -682,17 +830,44 @@ e uma ligação para consultar as candidaturas.
 
 ### Integração com o quiz
 
-A existência e a validade da aprovação no quiz são consultadas
-através da chave `quizPreAvaliacao` do localStorage.
+O formulário React de candidatura consulta a informação
+da pré-avaliação associada ao perfil autenticado através
+do endpoint `GET /api/me`.
 
-Quando não existe aprovação válida, o botão de submissão
-permanece desativado.
+A autorização para submeter uma candidatura deixou de depender
+da chave `quizPreAvaliacao` do armazenamento local.
 
-O quiz pode ser aberto num novo separador, permitindo manter
-o formulário e o animal selecionado na página original.
+O formulário apresenta mensagens específicas para:
 
-A validade é novamente consultada quando o utilizador regressa
-à página e no momento da submissão.
+- Pré-avaliação ainda não realizada.
+- Reprovação durante o período de espera.
+- Disponibilidade de uma nova tentativa.
+- Aprovação válida.
+- Aprovação expirada.
+- Erro na consulta da API.
+
+O botão de submissão permanece desativado quando não existe
+uma aprovação válida ou durante a consulta da pré-avaliação.
+
+O questionário pode ser aberto num novo separador,
+preservando os dados introduzidos no formulário.
+
+Os eventos `focus` e `pageshow` permitem atualizar
+a informação quando o utilizador regressa à página.
+
+A validação definitiva é efetuada pelo Laravel durante
+a criação da candidatura.
+
+| Código de erro | HTTP | Significado |
+|---|---|---|
+| `QUIZ_NOT_COMPLETED` | 422 | Questionário não realizado |
+| `QUIZ_FAILED` | 422 | Pré-avaliação reprovada |
+| `QUIZ_EXPIRED` | 422 | Aprovação expirada |
+| `QUIZ_INVALID` | 422 | Aptidão inválida |
+
+As verificações de disponibilidade do animal, candidaturas
+duplicadas e limite de três candidaturas ativas permanecem
+aplicadas.
 
 ### Adaptação a dispositivos móveis
 
@@ -710,8 +885,10 @@ organizados numa única coluna.
 ### Limitações atuais
 
 - As fotografias são ilustrativas e associadas à raça.
-- A aptidão do quiz permanece armazenada no navegador.
-- A validade da aptidão ainda não é confirmada pelo Laravel.
+- A integração dos eventos do formulário HTML do quiz com a API
+  permanece pendente.
+- A nova implementação da pré-avaliação aguarda publicação
+  e validação no ambiente de produção.
 - A motivação e os contactos específicos introduzidos
   na candidatura ainda não são guardados pela API.
 - O cancelamento de candidaturas permanece por implementar.
@@ -759,13 +936,6 @@ Foram desenvolvidas e adaptadas as seguintes páginas:
 - `index.html` — apresentação do projeto.
 - `como-adotar.html` — processo de adoção e perguntas frequentes.
 - `quiz.html` — pré-avaliação de aptidão para adoção.
-- `animais.html` — versão estática da listagem de animais.
-- `detalhe.html` — versão estática dos detalhes do animal.
-- `candidatura.html` — redirecionamento para o formulário React,
-  preservando o identificador do animal.
-- `minhas-candidaturas.html` — redirecionamento para a consulta
-  das candidaturas em React.
-- `auth.html` — redirecionamento para a autenticação em React.
 
 A identidade visual Novo Lar foi aplicada às páginas de apresentação
 e à página inicial da aplicação React.
@@ -773,37 +943,53 @@ e à página inicial da aplicação React.
 Os contactos, horários e informações do abrigo encontram-se
 organizados no rodapé.
 
-### Listagem estática de animais
+### Consolidação das páginas HTML e React
 
-A implementação HTML da listagem inclui:
+Após a migração das funcionalidades para React, foram removidas
+as implementações HTML duplicadas e atualizadas as ligações internas.
 
-- Comunicação com o endpoint GET /api/animals.
-- Normalização dos dados recebidos da API.
-- Filtros dinâmicos.
-- Gestão de favoritos através do localStorage.
-- Acesso à página de detalhe.
+As páginas estáticas mantidas correspondem à apresentação
+institucional, ao processo de adoção e ao questionário
+em JavaScript puro.
 
-A navegação principal utiliza atualmente a listagem React.
-A versão HTML permanece disponível durante o processo
-de migração das funcionalidades.
+Foram removidas funções JavaScript anteriormente utilizadas
+pelas candidaturas HTML e regras CSS sem utilização nas páginas
+React de autenticação e perfil.
+
+Os estilos e scripts partilhados com as páginas estáticas
+foram preservados para revisão conjunta.
+
+### Alterações relativamente aos protótipos
+
+A funcionalidade de favoritos representada nos wireframes
+iniciais não foi mantida na versão React.
+
+Durante o desenvolvimento, optou-se por concentrar o trabalho
+na pesquisa de animais, consulta de detalhes, autenticação
+e acompanhamento das candidaturas.
 
 ### Quiz de pré-avaliação
 
-O quiz foi desenvolvido em JavaScript puro, recorrendo
-à manipulação do DOM e ao tratamento de eventos.
+O questionário utiliza JavaScript puro, manipulação do DOM
+e tratamento de eventos.
 
-Inclui:
+A implementação atual da interface HTML permite preencher
+as cinco perguntas, validar respostas em falta e apresentar
+um resultado calculado localmente.
 
-- Cinco perguntas relacionadas com a preparação para adoção.
-- Validação do preenchimento das respostas.
-- Cálculo da pontuação.
-- Aprovação a partir de quatro respostas corretas.
-- Apresentação do resultado e da data de validade.
-- Armazenamento local através da chave quizPreAvaliacao.
+Foi entretanto desenvolvido um serviço separado para comunicar
+com a API Laravel e associar o resultado à conta autenticada.
 
-A validade é atualmente calculada para 180 dias.
-A associação do resultado à conta do adotante está prevista
-para uma próxima etapa.
+A ligação dos eventos do formulário ao serviço `quiz-api.js`
+permanece pendente.
+
+Foi identificado que a interface ainda permite apresentar
+um resultado sem autenticação. O endpoint Laravel já impede
+a submissão de visitantes e funcionários.
+
+A correção deverá garantir a utilização do resultado do servidor,
+a validação da sessão e a apresentação dos períodos de validade
+e de espera.
 
 ### Testemunhos e multimédia
 
@@ -862,8 +1048,12 @@ e permitindo o acesso às funcionalidades principais.
 
 ### Quiz de pré-avaliação
 
-- Associação do resultado do quiz ao perfil do utilizador.
-- Registo e validação da validade da aptidão através da API.
+- Integrar os eventos do formulário HTML com o serviço `quiz-api.js`.
+- Impedir a submissão do questionário por visitantes e funcionários.
+- Substituir o cálculo local pelo resultado devolvido pelo Laravel.
+- Apresentar a validade da aprovação e a data da próxima tentativa.
+- Validar a recuperação da aptidão em dispositivos diferentes.
+- Publicar e testar a implementação completa em produção.
 
 ### Área de funcionários
 

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+
 import {
   Link,
   useOutletContext,
@@ -6,10 +7,17 @@ import {
 
 import { useAuth } from '../context/AuthContext';
 
+import {
+  ApiError,
+  getProfile,
+} from '../services/api';
+
+import QuizStatusCard from '../components/QuizStatusCard';
+
 import '../css/profile.css';
 
 function Profile() {
-  const { sessao } = useAuth();
+  const { sessao, limparSessao } = useAuth();
 
   // Dados disponibilizados pelo ProtectedRoute
   const {
@@ -18,7 +26,113 @@ function Profile() {
     saindo,
   } = useOutletContext();
 
+  const token = sessao?.token;
+
+  const adotante = sessao?.role === 'adopter';
+
+  // Estado do logout
   const [erroLogout, setErroLogout] = useState('');
+
+  // Dados da pré-avaliação
+  const [quiz, setQuiz] = useState(
+    perfil?.quiz ?? null
+  );
+
+  const [loadingQuiz, setLoadingQuiz] =
+    useState(false);
+
+  const [erroQuiz, setErroQuiz] = useState('');
+
+  const [tentativaQuiz, setTentativaQuiz] =
+    useState(0);
+
+  // Atualizar a pré-avaliação quando necessário
+  useEffect(() => {
+    if (!token || !adotante) {
+      return;
+    }
+
+    let ativo = true;
+    let pedidoAtual = 0;
+
+    async function atualizarQuiz() {
+      const pedido = ++pedidoAtual;
+
+      setLoadingQuiz(true);
+      setErroQuiz('');
+
+      try {
+        const dados = await getProfile(token);
+
+        if (!ativo || pedido !== pedidoAtual) {
+          return;
+        }
+
+        if (!dados?.quiz) {
+          throw new Error(
+            'Informação da pré-avaliação indisponível.'
+          );
+        }
+
+        setQuiz(dados.quiz);
+
+      } catch (error) {
+        if (!ativo || pedido !== pedidoAtual) {
+          return;
+        }
+
+        if (
+          error instanceof ApiError &&
+          error.status === 401
+        ) {
+          limparSessao(token);
+
+          return;
+        }
+
+        setQuiz(null);
+
+        setErroQuiz(
+          'Não foi possível consultar a tua pré-avaliação.'
+        );
+
+      } finally {
+        if (ativo && pedido === pedidoAtual) {
+          setLoadingQuiz(false);
+        }
+      }
+    }
+
+    // Evitar repetir a consulta inicial do ProtectedRoute
+    if (!perfil?.quiz || tentativaQuiz > 0) {
+      atualizarQuiz();
+    }
+
+    // Atualizar ao regressar à página
+    window.addEventListener('focus', atualizarQuiz);
+    window.addEventListener('pageshow', atualizarQuiz);
+
+    return () => {
+      ativo = false;
+
+      window.removeEventListener(
+        'focus',
+        atualizarQuiz
+      );
+
+      window.removeEventListener(
+        'pageshow',
+        atualizarQuiz
+      );
+    };
+
+  }, [
+    token,
+    adotante,
+    perfil?.quiz,
+    tentativaQuiz,
+    limparSessao,
+  ]);
 
   // Terminar a sessão do utilizador
   async function handleLogout() {
@@ -30,6 +144,7 @@ function Profile() {
 
     try {
       await sair();
+
     } catch {
       setErroLogout(
         'Não foi possível terminar a sessão. Verifica a ligação e tenta novamente.'
@@ -93,9 +208,10 @@ function Profile() {
               <dd>{perfil.email}</dd>
             </div>
 
-            {sessao.role === 'adopter' && (
+            {adotante && (
               <div className="profile-field">
                 <dt>Telefone</dt>
+
                 <dd>
                   {perfil.phone || 'Não indicado'}
                 </dd>
@@ -104,10 +220,24 @@ function Profile() {
 
           </dl>
 
+          {/* Pré-avaliação exclusiva dos adotantes */}
+          {adotante && (
+            <QuizStatusCard
+              quiz={quiz}
+              loading={loadingQuiz}
+              erro={erroQuiz}
+              onRetry={() =>
+                setTentativaQuiz(
+                  (anterior) => anterior + 1
+                )
+              }
+            />
+          )}
+
           {/* Ações disponíveis no perfil */}
           <div className="profile-actions">
 
-            {sessao.role === 'adopter' && (
+            {adotante && (
               <Link
                 to="/minhas-candidaturas"
                 className="btn btn-solid"

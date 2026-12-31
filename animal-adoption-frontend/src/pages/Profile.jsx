@@ -169,7 +169,15 @@ function Profile() {
       aria-labelledby="profile-title"
     >
 
-      <div className="profile-card">
+      <div
+        className={
+          `profile-card ${
+            adotante
+              ? 'profile-card-adopter'
+              : 'profile-card-staff'
+          }`
+        }
+      >
 
         {/* Cabeçalho do perfil */}
         <div className="profile-header">
@@ -191,48 +199,63 @@ function Profile() {
 
         </div>
 
-        {/* Informações pessoais */}
+        {/* Conteúdo do perfil */}
         <div className="profile-content">
 
-          <h2>Dados pessoais</h2>
+          {/* Organização dos dados pessoais e da pré-avaliação */}
+          <div className="profile-grid">
 
-          <dl className="profile-info">
+            {/* Informações pessoais */}
+            <section
+              className="profile-personal"
+              aria-labelledby="profile-personal-title"
+            >
 
-            <div className="profile-field">
-              <dt>Nome</dt>
-              <dd>{perfil.name}</dd>
-            </div>
+              <h2 id="profile-personal-title">
+                Dados pessoais
+              </h2>
 
-            <div className="profile-field">
-              <dt>Email</dt>
-              <dd>{perfil.email}</dd>
-            </div>
+              <dl className="profile-info">
 
+                <div className="profile-field">
+                  <dt>Nome</dt>
+                  <dd>{perfil.name}</dd>
+                </div>
+
+                <div className="profile-field">
+                  <dt>Email</dt>
+                  <dd>{perfil.email}</dd>
+                </div>
+
+                {adotante && (
+                  <div className="profile-field">
+                    <dt>Telefone</dt>
+
+                    <dd>
+                      {perfil.phone || 'Não indicado'}
+                    </dd>
+                  </div>
+                )}
+
+              </dl>
+
+            </section>
+
+            {/* Pré-avaliação exclusiva dos adotantes */}
             {adotante && (
-              <div className="profile-field">
-                <dt>Telefone</dt>
-
-                <dd>
-                  {perfil.phone || 'Não indicado'}
-                </dd>
-              </div>
+              <QuizStatusCard
+                quiz={quiz}
+                loading={loadingQuiz}
+                erro={erroQuiz}
+                onRetry={() =>
+                  setTentativaQuiz(
+                    (anterior) => anterior + 1
+                  )
+                }
+              />
             )}
 
-          </dl>
-
-          {/* Pré-avaliação exclusiva dos adotantes */}
-          {adotante && (
-            <QuizStatusCard
-              quiz={quiz}
-              loading={loadingQuiz}
-              erro={erroQuiz}
-              onRetry={() =>
-                setTentativaQuiz(
-                  (anterior) => anterior + 1
-                )
-              }
-            />
-          )}
+          </div>
 
           {/* Ações disponíveis no perfil */}
           <div className="profile-actions">

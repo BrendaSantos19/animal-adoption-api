@@ -11,7 +11,7 @@
 
 .profile-card {
   width: 100%;
-  max-width: 580px;
+  max-width: 1120px;
   min-width: 0;
   background-color: var(--bg-card);
   border: 1px solid var(--border-soft);
@@ -433,6 +433,28 @@
   white-space: normal;
 
   background-color: white;
+  color: var(--brand-green-dark);
+
+  border: 1px solid var(--brand-green-dark);
+
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+/* Interação com o rato e teclado */
+
+.profile-quiz-card .btn:hover,
+.profile-quiz-card .btn:focus-visible {
+  background-color: var(--brand-green-dark);
+  color: white;
+  border-color: var(--brand-green-dark);
+}
+
+.profile-quiz-card .btn:focus-visible {
+  outline: 3px solid var(--brand-green-dark);
+  outline-offset: 3px;
 }
 
 /* Acessibilidade por teclado */
@@ -485,5 +507,216 @@
 
   .profile-quiz-card .btn {
     width: auto;
+  }
+}
+
+/* ==========================================
+   ORGANIZAÇÃO RESPONSIVA DO PERFIL
+   ========================================== */
+
+/* MOBILE FIRST */
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  gap: 1.5rem;
+}
+
+.profile-personal,
+.profile-quiz {
+  min-width: 0;
+}
+
+.profile-grid .profile-quiz {
+  margin-top: 0;
+}
+
+.profile-grid h2 {
+  margin: 0 0 1rem;
+
+  font-size: 1.2rem;
+  line-height: 1.4;
+
+  color: #173e35;
+}
+
+/* Evitar que os dados pessoais ultrapassem o cartão */
+
+.profile-field dd {
+  overflow-wrap: anywhere;
+}
+
+.profile-header h1 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* TABLET */
+
+@media (min-width: 768px) {
+  .profile-card {
+    max-width: 760px;
+  }
+
+  .profile-header {
+    display: grid;
+
+    grid-template-columns: auto minmax(0, 1fr);
+
+    grid-template-areas:
+      "avatar nome"
+      "avatar tipo";
+
+    justify-items: start;
+    align-items: center;
+
+    gap: 0.5rem 1.5rem;
+
+    padding: 2rem 2.5rem;
+
+    text-align: left;
+  }
+
+  .profile-avatar {
+    grid-area: avatar;
+
+    width: 90px;
+    height: 90px;
+
+    font-size: 2.2rem;
+  }
+
+  .profile-header h1 {
+    grid-area: nome;
+
+    align-self: end;
+
+    font-size: 2rem;
+  }
+
+  .profile-role {
+    grid-area: tipo;
+
+    align-self: start;
+  }
+
+  .profile-grid h2 {
+    font-size: 1.35rem;
+  }
+
+  .profile-actions {
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+
+    gap: 1rem;
+
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+
+    border-top: 1px solid var(--border-soft);
+  }
+
+  .profile-actions .btn {
+    width: auto;
+    min-width: 180px;
+  }
+}
+
+/* DESKTOP */
+
+@media (min-width: 992px) {
+  .profile-page {
+    padding-block: 2.5rem;
+  }
+
+  .profile-card-adopter {
+    max-width: 1120px;
+  }
+
+  .profile-content {
+    padding: 2.5rem;
+  }
+
+  .profile-card-adopter .profile-grid {
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(0, 1.1fr);
+
+    align-items: start;
+    gap: 2.5rem;
+  }
+
+  .profile-card-adopter .profile-personal {
+    padding-right: 2rem;
+
+    border-right: 1px solid var(--border-soft);
+
+    align-self: stretch;
+  }
+
+  .profile-field {
+    grid-template-columns:
+      100px minmax(0, 1fr);
+
+    gap: 1rem;
+
+    padding-block: 1.2rem;
+  }
+
+  .profile-field dd {
+    text-align: right;
+  }
+
+  .profile-quiz-card {
+    padding: 1.5rem;
+  }
+
+  .profile-quiz-info {
+    font-size: 0.95rem;
+  }
+
+  /* Perfil específico dos funcionários */
+
+  .profile-card-staff {
+    max-width: 850px;
+
+    display: grid;
+
+    grid-template-columns:
+      minmax(230px, 0.8fr)
+      minmax(0, 1.5fr);
+  }
+
+  .profile-card-staff .profile-header {
+    display: flex;
+    flex-direction: column;
+
+    justify-content: center;
+    align-items: center;
+
+    gap: 1rem;
+
+    padding: 2rem;
+
+    text-align: center;
+
+    border-bottom: none;
+    border-right: 1px solid var(--border-soft);
+  }
+
+  .profile-card-staff .profile-header h1 {
+    align-self: center;
+
+    font-size: 1.65rem;
+  }
+
+  .profile-card-staff .profile-role {
+    align-self: center;
+  }
+
+  .profile-card-staff .profile-actions {
+    justify-content: flex-start;
   }
 }

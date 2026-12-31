@@ -13,6 +13,7 @@ import {
   getAnimal,
   getMyApplications,
   createApplication,
+  getProfile,
 } from '../services/api';
 
 import {
@@ -28,25 +29,28 @@ import '../css/application-form.css';
 
 const LIMITE_CANDIDATURAS = 3;
 
-// Consulta a validade da pré-avaliação
-function obterAptidao() {
-  try {
-    const dados = JSON.parse(
-      localStorage.getItem('quizPreAvaliacao')
-    );
-
-    if (
-      dados?.apto === true &&
-      typeof dados.validoAte === 'number' &&
-      Date.now() <= dados.validoAte
-    ) {
-      return dados.validoAte;
-    }
-
-    return null;
-  } catch {
-    return null;
+// Formata as datas da pré-avaliação
+function formatarDataQuiz(data) {
+  if (!data) {
+    return 'Data indisponível';
   }
+
+  return new Date(data).toLocaleDateString('pt-PT');
+}
+
+// Formata a data e hora da próxima tentativa
+function formatarTentativaQuiz(data) {
+  if (!data) {
+    return 'Data indisponível';
+  }
+
+  return new Date(data).toLocaleString('pt-PT', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 }
 
 // O identificador permite reiniciar o formulário
@@ -125,25 +129,116 @@ function ApplicationFormContent({ animalId }) {
 
   const [sucesso, setSucesso] = useState(false);
 
-  // Validade do quiz
-  const [aptidao, setAptidao] = useState(obterAptidao);
+  // Dados da pré-avaliação recebidos através da API
+  const [quiz, setQuiz] = useState(
+    perfil?.quiz ?? null
+  );
 
-  // Atualiza a aptidão após regressar do quiz
+  // Estado da consulta da pré-avaliação
+  const [consultandoQuiz, setConsultandoQuiz] =
+    useState(false);
+
+  // Mensagem de erro da consulta
+  const [erroQuiz, setErroQuiz] = useState('');
+
+  // Permite repetir a consulta manualmente
+  const [tentativaQuiz, setTentativaQuiz] = useState(0);
+
+  // Confirma se a API reconhece uma aprovação válida
+  const aptidao =
+    quiz?.status === 'valid' &&
+    quiz?.approved === true &&
+    !consultandoQuiz &&
+    !erroQuiz;
+
+  // Atualiza os dados do quiz quando o utilizador
+  // regressa à página ou solicita uma nova consulta
   useEffect(() => {
-    function atualizarAptidao() {
-      setAptidao(obterAptidao());
+    if (!token) {
+      return;
     }
 
+    let ativo = true;
+    let pedidoAtual = 0;
+
+    async function atualizarAptidao() {
+      const pedido = ++pedidoAtual;
+
+      setConsultandoQuiz(true);
+      setErroQuiz('');
+
+      try {
+        const perfilAtualizado = await getProfile(token);
+
+        if (!ativo || pedido !== pedidoAtual) {
+          return;
+        }
+
+        if (!perfilAtualizado?.quiz) {
+          throw new Error(
+            'Dados da pré-avaliação indisponíveis.'
+          );
+        }
+
+        setQuiz(perfilAtualizado.quiz);
+
+      } catch (error) {
+        if (!ativo || pedido !== pedidoAtual) {
+          return;
+        }
+
+        if (
+          error instanceof ApiError &&
+          error.status === 401
+        ) {
+          limparSessao(token);
+          return;
+        }
+
+        setQuiz(null);
+
+        setErroQuiz(
+          'Não foi possível consultar a tua pré-avaliação.'
+        );
+
+      } finally {
+        if (ativo && pedido === pedidoAtual) {
+          setConsultandoQuiz(false);
+        }
+      }
+    }
+
+    // Consultar novamente se não existirem dados
+    // ou se o utilizador solicitar uma nova tentativa
+    if (!perfil?.quiz || tentativaQuiz > 0) {
+      atualizarAptidao();
+    }
+
+    // Atualizar quando regressar do separador do quiz
     window.addEventListener('focus', atualizarAptidao);
-    window.addEventListener('storage', atualizarAptidao);
     window.addEventListener('pageshow', atualizarAptidao);
 
+    // Remover os eventos quando sair da página
     return () => {
-      window.removeEventListener('focus', atualizarAptidao);
-      window.removeEventListener('storage', atualizarAptidao);
-      window.removeEventListener('pageshow', atualizarAptidao);
+      ativo = false;
+
+      window.removeEventListener(
+        'focus',
+        atualizarAptidao
+      );
+
+      window.removeEventListener(
+        'pageshow',
+        atualizarAptidao
+      );
     };
-  }, []);
+
+  }, [
+    token,
+    limparSessao,
+    tentativaQuiz,
+    perfil?.quiz,
+  ]);
 
   // Consulta o animal e as candidaturas do adotante
   useEffect(() => {
@@ -278,14 +373,10 @@ function ApplicationFormContent({ animalId }) {
 
     setErro('');
 
-    // Verifica novamente a validade do quiz
-    const validadeAtual = obterAptidao();
-
-    if (!validadeAtual) {
-      setAptidao(null);
-
+    // Impedir a submissão sem pré-avaliação válida
+    if (!aptidao) {
       setErro(
-        'Conclui o quiz de pré-avaliação antes de submeteres a candidatura.'
+        'Precisas de uma pré-avaliação válida para te candidatares.'
       );
 
       return;
@@ -334,6 +425,7 @@ function ApplicationFormContent({ animalId }) {
 
       setSucesso(true);
     } catch (error) {
+      // Sessão inválida ou expirada
       if (
         error instanceof ApiError &&
         error.status === 401
@@ -343,11 +435,21 @@ function ApplicationFormContent({ animalId }) {
         return;
       }
 
+      // Atualizar a pré-avaliação caso a API
+      // rejeite a submissão por uma regra de validação
+      if (
+        error instanceof ApiError &&
+        error.status === 422
+      ) {
+        setTentativaQuiz((anterior) => anterior + 1);
+      }
+
       setErro(
         error instanceof ApiError
           ? error.message
           : 'Não foi possível confirmar a candidatura. Consulta as tuas candidaturas antes de tentares novamente.'
       );
+
     } finally {
       setEnviando(false);
     }
@@ -580,7 +682,38 @@ function ApplicationFormContent({ animalId }) {
             <>
               <h2>Os teus dados</h2>
 
-              {aptidao ? (
+              {/* Consulta da pré-avaliação */}
+              {consultandoQuiz ? (
+                <div
+                  className="adoption-quiz-warning"
+                  role="status"
+                >
+                  <strong>A consultar a pré-avaliação...</strong>
+
+                  <p>Aguarda um momento.</p>
+                </div>
+
+              ) : erroQuiz ? (
+                <div
+                  className="adoption-quiz-warning"
+                  role="alert"
+                >
+                  <strong>Não foi possível verificar a aptidão</strong>
+
+                  <p>{erroQuiz}</p>
+
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    onClick={() =>
+                      setTentativaQuiz((anterior) => anterior + 1)
+                    }
+                  >
+                    Tentar novamente
+                  </button>
+                </div>
+
+              ) : aptidao ? (
                 <div
                   className="adoption-quiz-valid"
                   role="status"
@@ -588,35 +721,112 @@ function ApplicationFormContent({ animalId }) {
                   <strong>✓ Pré-avaliação válida</strong>
 
                   <p>
-                    Válida até{' '}
-                    {new Date(aptidao).toLocaleDateString('pt-PT')}.
+                    Obtiveste {quiz.score} de {quiz.total} pontos.
+                  </p>
+
+                  <p>
+                    Válida até {formatarDataQuiz(quiz.valid_until)}.
                   </p>
                 </div>
+
               ) : (
                 <div
                   className="adoption-quiz-warning"
                   role="status"
                 >
-                  <strong>Pré-avaliação necessária</strong>
 
-                  <p>
-                    Antes de submeteres a candidatura,
-                    precisas de concluir o quiz com aprovação.
-                  </p>
+                  {/* Quiz ainda não realizado */}
+                  {quiz?.status === 'not_completed' && (
+                    <>
+                      <strong>Pré-avaliação necessária</strong>
 
-                  <a
-                    href="/landing/quiz.html"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn-outline"
-                  >
-                    Realizar quiz
-                  </a>
+                      <p>
+                        Antes de submeteres a candidatura,
+                        precisas de concluir o quiz com aprovação.
+                      </p>
+                    </>
+                  )}
 
-                  <p className="adoption-quiz-note">
-                    O quiz abre num novo separador.
-                    Quando terminares, regressa a esta página.
-                  </p>
+                  {/* Quiz reprovado durante o período de espera */}
+                  {quiz?.status === 'failed' &&
+                    !quiz.can_take_quiz && (
+                      <>
+                        <strong>Pré-avaliação não aprovada</strong>
+
+                        <p>
+                          Obtiveste {quiz.score} de {quiz.total} pontos.
+                        </p>
+
+                        <p>
+                          Poderás realizar uma nova pré-avaliação
+                          a partir de{' '}
+                          <strong>
+                            {formatarTentativaQuiz(quiz.retry_at)}
+                          </strong>.
+                        </p>
+
+                        <a
+                          href="/landing/como-adotar.html"
+                          className="btn btn-outline"
+                        >
+                          Consultar guia de adoção
+                        </a>
+                      </>
+                    )}
+
+                  {/* Período de espera terminado */}
+                  {quiz?.status === 'failed' &&
+                    quiz.can_take_quiz && (
+                      <>
+                        <strong>
+                          Já podes repetir a pré-avaliação
+                        </strong>
+
+                        <p>
+                          O período de espera terminou.
+                          Realiza novamente o quiz para te candidatares.
+                        </p>
+                      </>
+                    )}
+
+                  {/* Aprovação expirada */}
+                  {quiz?.status === 'expired' && (
+                    <>
+                      <strong>Pré-avaliação expirada</strong>
+
+                      <p>
+                        A tua aprovação terminou em{' '}
+                        {formatarDataQuiz(quiz.valid_until)}.
+                      </p>
+
+                      <p>
+                        Realiza novamente o quiz para renovares
+                        a tua aptidão.
+                      </p>
+                    </>
+                  )}
+
+                  {/* Ligação ao quiz apenas quando permitido */}
+                  {quiz?.can_take_quiz && (
+                    <>
+                      <a
+                        href="/landing/quiz.html"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn-outline"
+                      >
+                        {quiz.status === 'not_completed'
+                          ? 'Realizar quiz'
+                          : 'Repetir quiz'}
+                      </a>
+
+                      <p className="adoption-quiz-note">
+                        O quiz abre num novo separador.
+                        Quando terminares, regressa a esta página.
+                      </p>
+                    </>
+                  )}
+
                 </div>
               )}
 

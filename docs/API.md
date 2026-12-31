@@ -547,9 +547,87 @@ da constante `ACTIVE_STATUSES` e do método `scopeActive()`.
 A validação inicial do Laravel pode também devolver HTTP 422
 quando o identificador do animal é inválido ou inexistente.
 
+### Pré-avaliação para adoção
+
+#### POST /api/quiz
+
+Permite submeter as respostas da pré-avaliação e guardar
+o resultado na conta do adotante autenticado.
+
+Autenticação obrigatória através de Bearer Token.
+
+**Exemplo de pedido**
+
+```json
+{
+  "answers": [1, 1, 0, 1, 1]
+}
+```
+
+Cada resposta deve ser um número inteiro com valor zero ou um.
+A lista deve conter exatamente cinco respostas.
+
+A API calcula a pontuação e determina a aprovação.
+
+**Exemplo ilustrativo de resposta HTTP 200**
+
+```json
+{
+  "data": {
+    "status": "valid",
+    "approved": true,
+    "score": 4,
+    "total": 5,
+    "completed_at": "2026-12-31T12:00:00.000000Z",
+    "valid_until": "2027-06-29T12:00:00.000000Z",
+    "can_take_quiz": false,
+    "retry_at": null
+  },
+  "meta": null,
+  "errors": null
+}
+```
+
+| HTTP | Código | Significado |
+|---|---|---|
+| 200 | — | Avaliação processada, aprovada ou reprovada |
+| 401 | — | Autenticação de adotante inexistente ou inválida |
+| 409 | QUIZ_ALREADY_VALID | Aprovação ainda válida |
+| 409 | QUIZ_RETRY_BLOCKED | Período de espera ainda em curso |
+| 422 | INVALID_QUIZ_ANSWERS | Respostas inválidas ou incompletas |
+
+A aprovação tem validade de 180 dias e exige pelo menos
+quatro respostas favoráveis.
+
+Uma reprovação impede uma nova tentativa durante 30 dias.
+
+#### GET /api/me — informação complementar
+
+A resposta do perfil do adotante inclui o objeto `data.quiz`,
+com o mesmo formato dos dados devolvidos após a submissão.
+
+Os perfis de funcionários não incluem este objeto.
+
+#### POST /api/applications — validação adicional
+
+A criação de candidaturas exige uma pré-avaliação válida.
+
+| HTTP | Código |
+|---|---|
+| 422 | QUIZ_NOT_COMPLETED |
+| 422 | QUIZ_FAILED |
+| 422 | QUIZ_EXPIRED |
+| 422 | QUIZ_INVALID |
+
+### Estado da atualização da pré-avaliação
+
+A versão local inclui nove migrations e 21 rotas da API.
+
+As alterações foram verificadas em desenvolvimento e aguardam
+publicação no Alwaysdata e validação em produção.
+
 ### Regras pendentes
 
-- Validação da aptidão para adoção diretamente na API.
 - Cancelamento de candidaturas.
 - Armazenamento da motivação apresentada pelo adotante.
 - Encerramento automático de candidaturas concorrentes após adoção.

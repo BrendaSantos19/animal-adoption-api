@@ -65,9 +65,34 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * Consultar os dados do utilizador autenticado
+     * e o estado da pré-avaliação, quando aplicável.
+     */
     public function me(Request $request)
     {
-        return ApiResponse::success($request->user());
+        // 1. Obter o utilizador autenticado
+        $user = $request->user();
+
+        // 2. Converter os dados do utilizador num array
+        $data = $user->toArray();
+
+        // 3. Acrescentar a pré-avaliação apenas aos adotantes
+        if ($user instanceof Adopter) {
+
+            // Remover os campos individuais para evitar duplicação
+            unset(
+                $data['quiz_score'],
+                $data['quiz_completed_at'],
+                $data['quiz_valid_until']
+            );
+
+            // Organizar os dados da pré-avaliação
+            $data['quiz'] = $user->quizData();
+        }
+
+        // 4. Devolver os dados do perfil
+        return ApiResponse::success($data);
     }
 
     public function updateProfile(Request $request)

@@ -126,18 +126,6 @@
   min-height: 48px;
 }
 
-/* Mensagens de carregamento e erro */
-
-.profile-message {
-  text-align: center;
-  padding: 2rem 1rem;
-  color: var(--text-muted);
-}
-
-.profile-message[role="alert"] {
-  color: #922c25;
-}
-
 /* TABLET E DESKTOP */
 
 @media (min-width: 768px) {

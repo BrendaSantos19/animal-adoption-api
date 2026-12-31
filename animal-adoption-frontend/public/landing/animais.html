@@ -1,259 +1,37 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-PT">
+
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Animais para Adoção | Novo Lar</title>
-  <link rel="stylesheet" href="styles.css" />
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <meta name="robots" content="noindex">
+
+  <title>Animais para adoção | Novo Lar</title>
 </head>
+
 <body>
-  <a class="skip-link" href="#conteudo">Saltar para o conteúdo</a>
+  <main>
+    <p>A encaminhar para a listagem de animais...</p>
 
-  <header class="site-header">
-    <div class="container header-bar">
-      <a class="brand" href="/">Novo Lar</a>
-
-      <button
-        type="button"
-        class="menu-toggle"
-        aria-expanded="false"
-        aria-controls="menu-principal"
-        aria-label="Menu de navegação"
-      >
-        <span class="hamburger-icon" aria-hidden="true"></span>
-      </button>
-
-      <div class="header-menu" id="menu-principal">
-        <nav aria-label="Navegação principal">
-          <ul class="nav-links">
-            <li><a href="/animals">Animais</a></li>
-            <li><a href="como-adotar.html">Como adotar</a></li>
-            <li><a href="quiz.html">Quiz</a></li>
-            <li><a href="minhas-candidaturas.html">Candidaturas</a></li>
-            <li><a href="index.html#testemunhos">Testemunhos</a></li>
-          </ul>
-        </nav>
-
-        <div class="auth-actions">
-          <a class="btn btn-outline" href="/login">Entrar</a>
-          <a class="btn btn-solid" href="/register">Registar</a>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <main id="conteudo" class="container section-space">
-    <div class="header-bar">
-      <h1 style="margin:0;">Animais para adoção</h1>
-      <p id="contagem-resultados" style="margin:0; color:var(--text-muted);" aria-live="polite">A carregar...</p>
-    </div>
-
-    <form class="filters-bar" aria-label="Filtrar animais">
-      <label>
-        <span>Espécie</span>
-        <select id="filtro-especie">
-          <option value="">Todas</option>
-        </select>
-      </label>
-
-      <label>
-        <span>Tamanho</span>
-        <select id="filtro-tamanho">
-          <option value="">Todos</option>
-        </select>
-      </label>
-
-      <label>
-        <span>Estado</span>
-        <select id="filtro-estado">
-          <option value="">Todos</option>
-        </select>
-      </label>
-
-      <button type="button" class="btn btn-outline" id="btn-limpar-filtros">Limpar filtros</button>
-    </form>
-
-    <div class="animals-grid" id="lista-animais" role="status" aria-busy="true">
-      <p>A carregar animais da API...</p>
-    </div>
+    <p>
+      <a href="/animals">
+        Consultar animais disponíveis
+      </a>
+    </p>
   </main>
 
-  <footer id="contactos" class="site-footer">
-    <div class="container footer-grid">
-      <div class="footer-col">
-        <h2>Morada</h2>
-        <p>Rua exemplo, Lisboa</p>
-      </div>
-      <div class="footer-col">
-        <h2>Horário</h2>
-        <p>Ter–Dom · 10h–18h</p>
-      </div>
-      <div class="footer-col">
-        <h2>Contactos</h2>
-        <p><a href="mailto:geral@novolar.pt">geral@novolar.pt</a></p>
-      </div>
-    </div>
-  </footer>
-
-  <script src="menu.js"></script>
-  <script src="config.js"></script>
-
-<script>
-    const CORES = ["#d7ece5", "#e4e2f0", "#fde2c4"];
-    const IMAGENS_LOCAIS = [
-      "/img/Labrador Retriever.jpg",
-      "/img/Beagle.jpg",
-      "/img/German Shepherd.jpg",
-      "/img/Poodle.jpg",
-      "/img/Siamese.jpg",
-      "/img/Persian.jpg",
-      "/img/Maine Coon.jpg",
-      "/img/British Shorthair.jpg"
-    ];
-
-    let animaisApi = [];
-    let favoritos = JSON.parse(localStorage.getItem("favoritosAnimais") || "[]");
-
-    const grid = document.getElementById("lista-animais");
-    const contagem = document.getElementById("contagem-resultados");
-    const fEspecie = document.getElementById("filtro-especie");
-    const fTamanho = document.getElementById("filtro-tamanho");
-    const fEstado = document.getElementById("filtro-estado");
-
-    function obterImagemAnimal(item, indice) {
-      const texto = `${item.breed ?? ""} ${item.raca ?? ""} ${item.name ?? ""} ${item.nome ?? ""}`.toLowerCase();
-      if (texto.includes("labrador")) return "/img/Labrador Retriever.jpg";
-      if (texto.includes("beagle")) return "/img/Beagle.jpg";
-      if (texto.includes("german") || texto.includes("pastor")) return "/img/German Shepherd.jpg";
-      if (texto.includes("poodle")) return "/img/Poodle.jpg";
-      if (texto.includes("siamese") || texto.includes("siam")) return "/img/Siamese.jpg";
-      if (texto.includes("persian") || texto.includes("persa")) return "/img/Persian.jpg";
-      if (texto.includes("maine")) return "/img/Maine Coon.jpg";
-      if (texto.includes("british")) return "/img/British Shorthair.jpg";
-      return IMAGENS_LOCAIS[indice % IMAGENS_LOCAIS.length];
-    }
-
-    function normalizarAnimal(item, indice) {
-      const idadeRaw = item.age ?? item.idade ?? "";
-      const idadeTexto =
-        typeof idadeRaw === "number"
-          ? `${idadeRaw} ${idadeRaw === 1 ? "ano" : "anos"}`
-          : String(idadeRaw || "Idade não indicada");
-
-      const id = item.id ?? indice + 1;
-      const titulo = item.name ?? item.nome ?? item.breed ?? item.raca ?? `Animal #${id}`;
-
-      return {
-        id,
-        nome: titulo,
-        especie: item.species ?? item.especie ?? "",
-        idade: idadeTexto,
-        tamanho: item.size ?? item.tamanho ?? "",
-        estado: item.status ?? item.estado ?? "",
-        imagem: obterImagemAnimal(item, indice),
-        cor: CORES[indice % CORES.length]
-      };
-    }
-
-    function preencherOpcoesSelect(selectEl, valores, rotuloTodos) {
-      const valorAnterior = selectEl.value;
-      const unicos = [...new Set(valores.filter(Boolean))];
-      selectEl.innerHTML =
-        `<option value="">${rotuloTodos}</option>` +
-        unicos.map((v) => `<option value="${v}">${v}</option>`).join("");
-      if (unicos.includes(valorAnterior)) {
-        selectEl.value = valorAnterior;
-      }
-    }
-
-    function atualizarFiltrosDisponiveis() {
-      preencherOpcoesSelect(fEspecie, animaisApi.map((a) => a.especie), "Todas");
-      preencherOpcoesSelect(fTamanho, animaisApi.map((a) => a.tamanho), "Todos");
-      preencherOpcoesSelect(fEstado, animaisApi.map((a) => a.estado), "Todos");
-    }
-
-    function renderizar() {
-      const filtrados = animaisApi.filter((a) =>
-        (!fEspecie.value || a.especie === fEspecie.value) &&
-        (!fTamanho.value || a.tamanho === fTamanho.value) &&
-        (!fEstado.value || a.estado === fEstado.value)
-      );
-
-      contagem.textContent = `${filtrados.length} resultados`;
-      grid.removeAttribute("aria-busy");
-      grid.innerHTML = filtrados.length
-        ? filtrados
-            .map((a) => {
-              const fav = favoritos.includes(a.id);
-              const metaPartes = [a.especie, a.idade, a.tamanho].filter(Boolean).join(" · ");
-              return `
-                <article class="animal-card">
-                  <div class="animal-thumb" style="background:${a.cor}">
-                    <button type="button" class="fav-btn" data-fav="${a.id}" aria-label="Favorito ${a.nome}" aria-pressed="${fav}">
-                      ${fav ? "♥" : "♡"}
-                    </button>
-                    <img src="${a.imagem}" alt="${a.nome} (${a.especie || "animal para adoção"})" />
-                  </div>
-                  <div class="animal-body">
-                    <h2>${a.nome}</h2>
-                    <p class="meta">${metaPartes}</p>
-                    ${a.estado ? `<span class="status-pill">${a.estado}</span>` : ""}
-                    <a class="btn btn-solid" style="width:100%; margin-top:0.75rem;" href="detalhe.html?id=${a.id}">Ver detalhe</a>
-                  </div>
-                </article>
-              `;
-            })
-            .join("")
-        : `<p>Sem resultados para os filtros selecionados.</p>`;
-
-      grid.querySelectorAll("[data-fav]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const id = Number(btn.dataset.fav);
-          favoritos = favoritos.includes(id) ? favoritos.filter((x) => x !== id) : [...favoritos, id];
-          localStorage.setItem("favoritosAnimais", JSON.stringify(favoritos));
-          renderizar();
-        });
-      });
-    }
-
-    async function carregarAnimaisDaApi() {
-      contagem.textContent = "A carregar...";
-      grid.setAttribute("aria-busy", "true");
-      grid.innerHTML = `<p>A carregar animais da API...</p>`;
-
-      try {
-        const resposta = await fetch(`${API_URL}/animals`, {
-          headers: { Accept: "application/json" }
-        });
-        if (!resposta.ok) {
-          throw new Error(`HTTP ${resposta.status}`);
-        }
-        const json = await resposta.json();
-        const lista = Array.isArray(json) ? json : Array.isArray(json.data) ? json.data : [];
-        animaisApi = lista.map(normalizarAnimal);
-        atualizarFiltrosDisponiveis();
-        renderizar();
-      } catch {
-        contagem.textContent = "0 resultados";
-        grid.removeAttribute("aria-busy");
-        grid.innerHTML = `
-          <p role="alert">
-            Não foi possível carregar os animais neste momento.
-            Por favor, tenta novamente mais tarde.
-          </p>
-        `;
-      }
-    }
-
-    [fEspecie, fTamanho, fEstado].forEach((el) => el.addEventListener("change", renderizar));
-    document.getElementById("btn-limpar-filtros").addEventListener("click", () => {
-      fEspecie.value = "";
-      fTamanho.value = "";
-      fEstado.value = "";
-      renderizar();
-    });
-
-    carregarAnimaisDaApi();
+  <script>
+    // Encaminhar os antigos acessos para a aplicação React
+    // preservando os parâmetros de pesquisa existentes
+    window.location.replace(
+      "/animals" + window.location.search
+    );
   </script>
 </body>
+
 </html>

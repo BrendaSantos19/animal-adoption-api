@@ -293,19 +293,6 @@ button { cursor: pointer; }
   border-bottom: 1px solid var(--border-soft);
 }
 
-.fav-btn {
-  position: absolute;
-  top: 0.65rem;
-  right: 0.65rem;
-  width: 2.2rem;
-  height: 2.2rem;
-  border-radius: 50%;
-  border: 1px solid var(--border-color);
-  background: #ffffff;
-  font-size: 1.1rem;
-  cursor: pointer;
-}
-
 .animal-body {
   padding: 1rem;
 }

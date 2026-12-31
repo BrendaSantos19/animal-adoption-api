@@ -88,6 +88,18 @@ function obterMensagemErro(status, data, operacao) {
 
         ANIMAL_NOT_FOUND:
           'O animal selecionado não foi encontrado.',
+
+        QUIZ_NOT_COMPLETED:
+          'Precisas de realizar a pré-avaliação antes de te candidatares.',
+
+        QUIZ_FAILED:
+          'Não obtiveste aprovação na pré-avaliação.',
+
+        QUIZ_EXPIRED:
+          'A tua pré-avaliação expirou. Realiza novamente o quiz.',
+
+        QUIZ_INVALID:
+          'Não tens uma pré-avaliação válida.',
       };
 
       if (Object.hasOwn(mensagens, codigo)) {

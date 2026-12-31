@@ -161,11 +161,20 @@ class AnimalVisibilityTest extends TestCase
     // Um animal adotado mantém-se no histórico das candidaturas
     public function test_animal_adotado_permanece_no_historico(): void
     {
-        // Autenticar um adotante
-        $this->actingAs(
-            Adopter::create($this->dados()),
-            'adopter'
-        );
+        // Criar um adotante com pré-avaliação válida
+        $adopter = Adopter::create($this->dados());
+
+        $adopter->quiz_score = Adopter::QUIZ_TOTAL_QUESTIONS;
+
+        $adopter->quiz_completed_at = now();
+
+        $adopter->quiz_valid_until = now()
+            ->addDays(Adopter::QUIZ_VALIDITY_DAYS);
+
+        $adopter->save();
+
+        // Autenticar o adotante
+        $this->actingAs($adopter, 'adopter');
 
         // Criar um animal disponível
         $animal = $this->animal('available');

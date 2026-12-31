@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Application;
 use App\Models\Animal;
+use App\Models\Adopter;
 use Illuminate\Http\Request;
 use App\Http\Responses\ApiResponse;
 use Illuminate\Support\Facades\DB;
@@ -23,13 +24,59 @@ class ApplicationController extends Controller
             ],
         ]);
 
-        // 2. Obter o identificador do adotante autenticado
-        $adopterId = $request->user('adopter')->getAuthIdentifier();
+        // 2. Obter o adotante autenticado
+        $adopter = $request->user('adopter');
+
+        if (!$adopter instanceof Adopter) {
+            return ApiResponse::error([
+                'code' => 'UNAUTHORIZED',
+                'message' => 'Precisas de iniciar sessão como adotante.',
+            ], 401);
+        }
+
+        $adopterId = $adopter->getAuthIdentifier();
 
         $animalId = (int) $data['animal_id'];
 
         // 3. Executar as verificações e a criação numa transação
         return DB::transaction(function () use ($adopterId, $animalId) {
+
+            // Recuperar os dados atuais do adotante
+            $adopter = Adopter::query()
+                ->lockForUpdate()
+                ->findOrFail($adopterId);
+
+            // Verificar o estado da pré-avaliação
+            $quizStatus = $adopter->quizStatus();
+
+            // Impedir candidaturas sem pré-avaliação válida
+            if ($quizStatus !== 'valid') {
+
+                $error = match ($quizStatus) {
+
+                    'not_completed' => [
+                        'code' => 'QUIZ_NOT_COMPLETED',
+                        'message' => 'Precisas de realizar a pré-avaliação antes de te candidatares.',
+                    ],
+
+                    'failed' => [
+                        'code' => 'QUIZ_FAILED',
+                        'message' => 'Não obtiveste aprovação na pré-avaliação.',
+                    ],
+
+                    'expired' => [
+                        'code' => 'QUIZ_EXPIRED',
+                        'message' => 'A tua pré-avaliação expirou. Realiza novamente o quiz.',
+                    ],
+
+                    default => [
+                        'code' => 'QUIZ_INVALID',
+                        'message' => 'Não tens uma pré-avaliação válida.',
+                    ],
+                };
+
+                return ApiResponse::error($error, 422);
+            }
 
             // Procurar o animal selecionado
             $animal = Animal::find($animalId);

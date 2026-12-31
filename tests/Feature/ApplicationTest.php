@@ -13,7 +13,8 @@ class ApplicationTest extends TestCase
     // Garante o isolamento dos dados entre os testes
     use RefreshDatabase;
 
-    // Criar um adotante fictício e simular a autenticação
+    // Criar um adotante fictício com pré-avaliação válida
+    // e simular a autenticação
     private function entrar(string $email = 'ana@example.com'): void
     {
         $user = Adopter::create([
@@ -21,6 +22,16 @@ class ApplicationTest extends TestCase
             'email' => $email,
             'password' => bcrypt('teste-local'),
         ]);
+
+        // Simular uma aprovação no quiz
+        $user->quiz_score = Adopter::QUIZ_TOTAL_QUESTIONS;
+
+        $user->quiz_completed_at = now();
+
+        $user->quiz_valid_until = now()
+            ->addDays(Adopter::QUIZ_VALIDITY_DAYS);
+
+        $user->save();
 
         $this->actingAs($user, 'adopter');
     }

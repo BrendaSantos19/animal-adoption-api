@@ -19,6 +19,9 @@ class Adopter extends Authenticatable
     // Validade da pré-avaliação em dias
     public const QUIZ_VALIDITY_DAYS = 180;
 
+    // Período de espera após reprovação no quiz
+    public const QUIZ_RETRY_DAYS = 30;
+
     // Campos que podem ser preenchidos em massa
     protected $fillable = [
         'name',
@@ -88,6 +91,48 @@ class Adopter extends Authenticatable
     }
 
     /**
+     * Calcular a data a partir da qual o adotante
+     * pode repetir o quiz após uma reprovação.
+     */
+    public function quizRetryAt(): ?\Illuminate\Support\Carbon
+    {
+        // Apenas as reprovações têm período de espera
+        if ($this->quizStatus() !== 'failed') {
+            return null;
+        }
+
+        return $this->quiz_completed_at
+            ->copy()
+            ->addDays(self::QUIZ_RETRY_DAYS);
+    }
+
+    /**
+     * Verificar se o adotante pode realizar
+     * uma nova pré-avaliação.
+     */
+    public function canTakeQuiz(): bool
+    {
+        $status = $this->quizStatus();
+
+        // Impedir a repetição durante uma aprovação válida
+        if ($status === 'valid') {
+            return false;
+        }
+
+        // Verificar o período de espera após reprovação
+        if ($status === 'failed') {
+            $retryAt = $this->quizRetryAt();
+
+            return $retryAt !== null
+                && $retryAt->lessThanOrEqualTo(now());
+        }
+
+        // Permitir a primeira tentativa ou a renovação
+        // de uma aprovação expirada
+        return true;
+    }
+
+    /**
      * Organizar os dados da pré-avaliação
      * para apresentação na API.
      */
@@ -95,13 +140,29 @@ class Adopter extends Authenticatable
     {
         $status = $this->quizStatus();
 
+        $retryAt = $this->quizRetryAt();
+
+        $canTakeQuiz = $this->canTakeQuiz();
+
         return [
             'status' => $status,
             'approved' => $status === 'valid',
             'score' => $this->quiz_score,
             'total' => self::QUIZ_TOTAL_QUESTIONS,
-            'completed_at' => $this->quiz_completed_at?->toISOString(),
-            'valid_until' => $this->quiz_valid_until?->toISOString(),
+
+            'completed_at' =>
+                $this->quiz_completed_at?->toISOString(),
+
+            'valid_until' =>
+                $this->quiz_valid_until?->toISOString(),
+
+            // Indicar se pode realizar o quiz
+            'can_take_quiz' => $canTakeQuiz,
+
+            // Data da próxima tentativa durante o período de espera
+            'retry_at' => !$canTakeQuiz
+                ? $retryAt?->toISOString()
+                : null,
         ];
     }
 }

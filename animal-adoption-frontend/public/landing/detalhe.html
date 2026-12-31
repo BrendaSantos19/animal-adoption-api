@@ -1,117 +1,48 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-PT">
+
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Detalhe do Animal | Novo Lar</title>
-  <link rel="stylesheet" href="styles.css" />
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <meta name="robots" content="noindex">
+
+  <title>Detalhes do animal | Novo Lar</title>
 </head>
-<body id="topo">
-  <a class="skip-link" href="#conteudo">Saltar para o conteúdo</a>
 
-  <header class="site-header">
-    <div class="container header-bar">
-      <a class="brand" href="/">Novo Lar</a>
+<body>
+  <main>
+    <p>A encaminhar para os detalhes do animal...</p>
 
-      <button
-        type="button"
-        class="menu-toggle"
-        aria-expanded="false"
-        aria-controls="menu-principal"
-        aria-label="Menu de navegação"
-      >
-        <span class="hamburger-icon" aria-hidden="true"></span>
-      </button>
-
-      <div class="header-menu" id="menu-principal">
-        <nav aria-label="Navegação principal">
-          <ul class="nav-links">
-            <li><a href="/animals">Animais</a></li>
-            <li><a href="como-adotar.html">Como adotar</a></li>
-            <li><a href="quiz.html">Quiz</a></li>
-            <li><a href="minhas-candidaturas.html">Candidaturas</a></li>
-            <li><a href="index.html#testemunhos">Testemunhos</a></li>
-          </ul>
-        </nav>
-
-        <div class="auth-actions">
-          <a class="btn btn-outline" href="/login">Entrar</a>
-          <a class="btn btn-solid" href="/register">Registar</a>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <main id="conteudo" class="container section-space">
-    <p><a href="/animals">← Voltar à lista de animais</a></p>
-    <div id="detalhe-animal" role="status" aria-busy="true">
-      <p>A carregar detalhe do animal...</p>
-    </div>
+    <p>
+      <a href="/animals">
+        Consultar animais disponíveis
+      </a>
+    </p>
   </main>
 
-  <footer id="contactos" class="site-footer">
-    <div class="container footer-grid">
-      <div class="footer-col">
-        <h2>Morada</h2>
-        <p>Rua exemplo, Lisboa</p>
-      </div>
-      <div class="footer-col">
-        <h2>Horário</h2>
-        <p>Ter–Dom · 10h–18h</p>
-      </div>
-      <div class="footer-col">
-        <h2>Contactos</h2>
-        <p><a href="mailto:geral@novolar.pt">geral@novolar.pt</a></p>
-      </div>
-    </div>
-  </footer>
+  <script>
+    // Preservar os antigos endereços da página de detalhes
+    const parametros = new URLSearchParams(
+      window.location.search
+    );
 
-  <script src="menu.js"></script>
-  <script src="config.js"></script>
+    const id = parametros.get("id");
 
-<script>
-
-
-    const params = new URLSearchParams(window.location.search);
-    const id = params.get("id");
-    const container = document.getElementById("detalhe-animal");
-
-    async function carregarDetalhe() {
-      if (!id) {
-        container.removeAttribute("aria-busy");
-        container.innerHTML = `<p role="alert">Animal não especificado.</p>`;
-        return;
-      }
-
-      try {
-        const resp = await fetch(`${API_URL}/animals/${id}`, {
-          headers: { Accept: "application/json" }
-        });
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-        const json = await resp.json();
-        const a = json.data ?? json;
-        const titulo = a.name ?? a.nome ?? a.breed ?? `Animal #${a.id ?? id}`;
-
-        document.title = `${titulo} | Novo Lar`;
-        container.removeAttribute("aria-busy");
-        container.innerHTML = `
-          <article class="animal-detail">
-            <h1>${titulo}</h1>
-            <p class="meta">Espécie: ${a.species ?? "-"} · Raça: ${a.breed ?? "-"} · Idade: ${a.age ?? "-"} · Tamanho: ${a.size ?? "-"}</p>
-            <p><span class="status-pill">${a.status ?? ""}</span></p>
-            <div class="hero-cta" style="margin-top: 1.25rem;">
-              <a class="btn btn-solid" href="candidatura.html?animalId=${a.id ?? id}">Candidatar-me</a>
-              <a class="btn btn-outline" href="/animals">Ver todos</a>
-            </div>
-          </article>
-        `;
-      } catch {
-        container.removeAttribute("aria-busy");
-        container.innerHTML = `<p role="alert">Não foi possível carregar os detalhes deste animal.</p>`;
-      }
+    // Validar o identificador antes do redirecionamento
+    if (
+      /^[1-9]\d*$/.test(id ?? "") &&
+      Number.isSafeInteger(Number(id))
+    ) {
+      window.location.replace(`/animals/${id}`);
+    } else {
+      window.location.replace("/animals");
     }
-
-    carregarDetalhe();
   </script>
 </body>
+
 </html>

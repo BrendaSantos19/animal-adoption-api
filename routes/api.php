@@ -7,7 +7,7 @@ use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\AnimalApplicationController;
 use App\Http\Controllers\ReportController;
-
+use App\Http\Controllers\QuizController;
 
 // 1. ROTAS PÚBLICAS
 
@@ -74,6 +74,12 @@ Route::middleware([
     'auth:adopter',
     'throttle:600,1'
 ])->group(function () {
+
+    // Submeter o quiz de pré-avaliação
+    Route::post('/quiz', [
+        QuizController::class,
+        'store'
+    ]);
 
     // Criar candidatura
     Route::post('/applications', [
